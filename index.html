@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title data-i18n="أذكار الصباح والمساء">أذكار الصباح والمساء</title>
+<meta name="description" data-i18n-attr="content" data-i18n="أذكار الصباح والمساء: نصّ كل ذكر، وعدّاد للتكرارات، وحفظ للتقدّم في المتصفح. ومعها حديثان يتغيّران كل يوم ووردٌ من القرآن، ومصحف كامل." content="أذكار الصباح والمساء: نصّ كل ذكر، وعدّاد للتكرارات، وحفظ للتقدّم في المتصفح. ومعها حديثان يتغيّران كل يوم ووردٌ من القرآن، ومصحف كامل.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title" data-i18n="أذكار الصباح والمساء">أذكار الصباح والمساء</h1>
+    <p class="masthead__note" data-i18n="اضغط على الذكر ليُحتسب تكرارًا. يُحفظ تقدّمك في هذا المتصفح.">اضغط على الذكر ليُحتسب تكرارًا. يُحفظ تقدّمك في هذا المتصفح.</p>
+
+    <div class="lang" role="group" data-i18n-aria="اللغة" aria-label="اللغة">
+      <button class="lang__btn" type="button" data-lang="ar" aria-pressed="true">عربي</button>
+      <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button class="lang__btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <button class="switch__btn" type="button" role="tab" id="tab-today"
+              data-view="today" aria-selected="true" aria-controls="panel" data-i18n="النهاردة">النهاردة</button>
+      <button class="switch__btn" type="button" role="tab" id="tab-morning"
+              data-view="morning" aria-selected="false" aria-controls="panel" data-i18n="أذكار الصباح">أذكار الصباح</button>
+      <button class="switch__btn" type="button" role="tab" id="tab-evening"
+              data-view="evening" aria-selected="false" aria-controls="panel" data-i18n="أذكار المساء">أذكار المساء</button>
+      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+    </nav>
+  </header>
+
+  <section class="today" id="today-panel" role="tabpanel" aria-labelledby="tab-today">
+    <div class="today__head">
+      <h2 class="kicker" id="today-title" data-i18n="النهاردة">النهاردة</h2>
+      <p class="today__date" id="today-date"></p>
+    </div>
+
+    <div class="today__stack" id="hadith-list"></div>
+
+    <article class="card card--portion" id="portion-card">
+      <header class="portion__head">
+        <h3 class="kicker" data-i18n="وردك من القرآن">وردك من القرآن</h3>
+        <p class="portion__where" id="portion-where"></p>
+      </header>
+      <div class="portion__text" id="portion-text"></div>
+      <div class="portion__foot">
+        <p class="portion__stat" id="portion-stat"></p>
+        <div class="portion__actions">
+          <button class="ghost ghost--gold" type="button" id="portion-done" data-i18n="تمّت القراءة">تمّت القراءة</button>
+          <a class="ghost" href="quran.html" id="portion-open" data-i18n="افتح المصحف">افتح المصحف</a>
+        </div>
+      </div>
+      <p class="portion__next" id="portion-next" hidden></p>
+    </article>
+  </section>
+
+  <div id="adhkar-view" hidden>
+    <section class="progress" aria-labelledby="progress-title">
+      <div class="progress__head">
+        <h2 class="progress__title" id="progress-title" data-i18n="التقدّم">التقدّم</h2>
+        <p class="progress__numbers">
+          <span id="progress-entries">٠ من ٠ ذكرًا</span>
+          <span class="progress__sep" aria-hidden="true"></span>
+          <span id="progress-reps" class="progress__reps">٠ من ٠ تكرارًا</span>
+        </p>
+      </div>
+      <div class="progress__track" id="progressbar" role="progressbar"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="progress-title">
+        <div class="progress__fill" id="progress-fill"></div>
+      </div>
+      <p class="progress__done" id="section-done" hidden data-i18n="تمّت أذكار هذا القسم. تقبّل الله.">تمّت أذكار هذا القسم. تقبّل الله.</p>
+    </section>
+
+    <main class="list" id="panel" role="tabpanel" aria-labelledby="tab-morning"></main>
+
+    <footer class="footer">
+      <button class="ghost" id="reset" type="button" data-i18n="إعادة ضبط هذا القسم">إعادة ضبط هذا القسم</button>
+      <p class="footer__source" data-source="adhkar"></p>
+    </footer>
+  </div>
+
+  <footer class="footer" id="today-footer" hidden>
+    <p class="footer__source" data-source="today"></p>
+  </footer>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script src="quran-data.js"></script>
+<script src="quran-tr.js"></script>
+<script src="hadith-data.js"></script>
+<script src="data.js"></script>
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
+<script src="nav.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

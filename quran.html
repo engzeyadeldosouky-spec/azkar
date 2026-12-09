@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title data-i18n="المصحف — أذكار الصباح والمساء">المصحف — أذكار الصباح والمساء</title>
+<meta name="description" data-i18n-attr="content" data-i18n="المصحف كاملًا: ١١٤ سورة برسم مصحف المدينة النبوية، مع موضع محفوظ يعود إليه القارئ." content="المصحف كاملًا: ١١٤ سورة برسم مصحف المدينة النبوية، مع موضع محفوظ يعود إليه القارئ.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title" data-i18n="المصحف">المصحف</h1>
+    <p class="masthead__note" data-i18n="١١٤ سورة · ٦٢٣٦ آية · رسم مصحف المدينة. اضغط على أي آية ليُحفظ موضعك.">١١٤ سورة · ٦٢٣٦ آية · رسم مصحف المدينة. اضغط على أي آية ليُحفظ موضعك.</p>
+
+    <div class="lang" role="group" data-i18n-aria="اللغة" aria-label="اللغة">
+      <button class="lang__btn" type="button" data-lang="ar" aria-pressed="true">عربي</button>
+      <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button class="lang__btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <a class="switch__btn switch__link" href="index.html#today" data-i18n="النهاردة">النهاردة</a>
+      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
+      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
+      <a class="switch__btn switch__link" href="quran.html" aria-current="page" aria-selected="true" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+    </nav>
+  </header>
+
+  <section class="resume" id="resume" hidden>
+    <p class="resume__label" id="resume-label"></p>
+    <a class="ghost resume__btn" id="resume-btn" href="#" data-i18n="متابعة القراءة">متابعة القراءة</a>
+  </section>
+
+  <main class="surahs" id="surahs" data-i18n-aria="قائمة السور" aria-label="قائمة السور"></main>
+
+  <section class="reader" id="reader" hidden aria-labelledby="reader-title">
+    <header class="reader__head">
+      <div>
+        <h2 class="reader__title" id="reader-title"></h2>
+        <p class="reader__latin" id="reader-latin"></p>
+        <p class="reader__meta" id="reader-meta"></p>
+      </div>
+      <div class="reader__tools">
+        <a class="ghost" href="quran.html" data-i18n="قائمة السور">قائمة السور</a>
+        <button class="ghost" type="button" id="bookmark-here" data-i18n="احفظ أول السورة">احفظ أول السورة</button>
+      </div>
+    </header>
+
+    <p class="basmala" id="basmala" hidden></p>
+    <p class="basmala__tr" id="basmala-tr" hidden></p>
+
+    <ol class="verses" id="verses"></ol>
+
+    <div class="reader__foot">
+      <button class="ghost" type="button" id="prev-surah" data-i18n="السورة السابقة">السورة السابقة</button>
+      <p class="portion__stat" id="reader-pos"></p>
+      <button class="ghost" type="button" id="next-surah" data-i18n="السورة التالية">السورة التالية</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p class="footer__source" data-source="quran"></p>
+  </footer>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<script src="quran-data.js"></script>
+<script src="quran-tr.js"></script>
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
+<script src="nav.js"></script>
+<script src="quran.js"></script>
+</body>
+</html>

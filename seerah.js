@@ -1,0 +1,550 @@
+/* السيرة النبوية: scrollytelling بـ GSAP + ScrollTrigger.
+   المسرح (السنة + خريطة الموضع) يثبت أعلى الصفحة، والبطاقات تمرّ تحته،
+   والخط الزمني الرأسي على جهة البداية يمتلئ مع التمرير.
+   التمرير تمرير الصفحة نفسها، فيعمل على أي مقاس وأي تكبير. */
+(function () {
+  'use strict';
+
+  var I18N = window.I18N;
+  var SRC = window.SEERAH_DATA;
+  var GEO = window.SEERAH_GEO;
+  if (!I18N || !SRC || !GEO) { return; }
+
+  var GSAP = window.gsap;
+  var ST = window.ScrollTrigger;
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var ANIM = !!(GSAP && ST && !REDUCED);
+  if (ANIM) {
+    GSAP.registerPlugin(ST);
+    ST.config({ ignoreMobileResize: true });
+  }
+
+  function T(key, params) { return I18N.t(key, params); }
+  function fmt(n) { return I18N.num(n); }
+  function fmtPlain(n) { return I18N.numPlain(n); }
+
+  var EVENTS = (SRC.events || SRC).slice();
+
+  /* رمزان هندسيان: الكعبة لمكّة، والقبّة للمدينة، حين لا يوجد موضع موثّق */
+  var GLYPH_CUBE = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M5.6 11.3 L5.6 20.4 L15 20.4 L15 11.3 Z"/>' +
+    '<path d="M5.6 11.3 L9.3 7.6 L18.7 7.6 L15 11.3"/>' +
+    '<path d="M15 20.4 L18.7 16.7 L18.7 7.6"/>' +
+    '<path d="M5.6 15 L15 15"/></svg>';
+  var GLYPH_DOME = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M5 20.4 L5 13.6 C5 9.2 8 6.2 12 6.2 C16 6.2 19 9.2 19 13.6 L19 20.4"/>' +
+    '<path d="M3.4 20.4 L20.6 20.4"/>' +
+    '<path d="M12 6.2 L12 3.4"/></svg>';
+
+  var root = document.documentElement;
+  var qEl = document.getElementById('seerah-q');
+  var listEl = document.getElementById('sm-list');
+  var railEl = document.getElementById('sm-rail');
+  var posEl = document.getElementById('sm-pos');
+  var prevBtn = document.getElementById('sm-prev');
+  var nextBtn = document.getElementById('sm-next');
+  var segBtns = document.querySelectorAll('.seg__btn');
+  var stageEl = document.getElementById('sm-stage');
+  var frameEl = document.getElementById('sm-frame');
+  var mapEl = document.getElementById('sm-map');
+  var landEl = document.getElementById('sm-land');
+  var gratEl = document.getElementById('sm-grat');
+  var refsEl = document.getElementById('sm-refs');
+  var pinEl = document.getElementById('sm-pin');
+  var glyphEl = document.getElementById('sm-glyph');
+  var creditEl = document.getElementById('sm-credit');
+  var yearEl = document.getElementById('sm-year');
+  var yearB = yearEl.querySelector('b');
+  var yearEm = yearEl.querySelector('em');
+  var sweepEl = document.getElementById('sm-sweep');
+
+  var state = {
+    phase: 'all', q: '', events: [], nodes: [], ticks: [],
+    tops: [], bottoms: [], index: -1, railYear: null
+  };
+
+  function scrollPos() { return window.pageYOffset || root.scrollTop || 0; }
+  function viewH() { return window.innerHeight || root.clientHeight || 600; }
+  function stageH() { return stageEl && !stageEl.hidden ? stageEl.offsetHeight : 0; }
+
+  function normalize(s) {
+    return String(s)
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0624/g, '\u0648')
+      .replace(/\u0626/g, '\u064A')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function phaseOf(ev) { return ev.yearH < 0 ? 'meccan' : 'medinan'; }
+  function yearLabel(y) {
+    if (y < 0) { return T('قبل الهجرة {y}', { y: fmtPlain(-y) }); }
+    return T('السنة {y} هـ', { y: fmtPlain(y) });
+  }
+  function ceLabel(y) { return '\u2248 ' + T('{y} م', { y: fmtPlain(y) }); }
+
+  /* ---------- الخريطة ---------- */
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function proj(lat, lon) {
+    return {
+      x: (lon - GEO.view.lon0) * GEO.view.sx,
+      y: (GEO.view.lat0 - lat) * GEO.view.sy
+    };
+  }
+  function svgEl(name, attrs) {
+    var el = document.createElementNS(NS, name);
+    for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) { el.setAttribute(k, attrs[k]); } }
+    return el;
+  }
+  function initMap() {
+    mapEl.setAttribute('viewBox', '0 0 ' + GEO.view.w + ' ' + GEO.view.h);
+    landEl.setAttribute('d', GEO.land || '');
+    var lon, lat, x, y, line;
+    for (lon = 35; lon <= 45; lon += 5) {
+      x = (lon - GEO.view.lon0) * GEO.view.sx;
+      line = svgEl('line', { x1: x.toFixed(1), y1: 0, x2: x.toFixed(1), y2: GEO.view.h });
+      gratEl.appendChild(line);
+    }
+    for (lat = 15; lat <= 30; lat += 5) {
+      y = (GEO.view.lat0 - lat) * GEO.view.sy;
+      line = svgEl('line', { x1: 0, y1: y.toFixed(1), x2: GEO.view.w, y2: y.toFixed(1) });
+      gratEl.appendChild(line);
+    }
+    for (var i = 0; i < GEO.refs.length; i++) {
+      var p = proj(GEO.refs[i].lat, GEO.refs[i].lon);
+      refsEl.appendChild(svgEl('circle', { class: 'sm__ref-dot', cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 1.9 }));
+      var t = svgEl('text', { class: 'sm__ref-label', x: p.x.toFixed(1), y: (p.y - 3.6).toFixed(1) });
+      t.textContent = GEO.refs[i].n;
+      refsEl.appendChild(t);
+    }
+  }
+
+  function coordCredit(src) {
+    return String(src || '').indexOf('wikipedia') > -1
+      ? T('الإحداثيات من ويكيبيديا')
+      : T('الإحداثيات من OpenStreetMap');
+  }
+
+  function placeOf(ev) {
+    var name = (ev.place && ev.place.name) || '';
+    return GEO.places[name] || null;
+  }
+
+  function movePin(p, animate) {
+    var q = proj(p.lat, p.lon);
+    if (ANIM && animate) {
+      GSAP.to(pinEl, { x: q.x, y: q.y, duration: 0.55, ease: 'power2.inOut' });
+    } else if (ANIM) {
+      GSAP.set(pinEl, { x: q.x, y: q.y });
+    } else {
+      pinEl.setAttribute('transform', 'translate(' + q.x.toFixed(2) + ',' + q.y.toFixed(2) + ')');
+    }
+  }
+
+  /* ---------- المسرح ---------- */
+
+  function showEvent(i) {
+    var ev = state.events[i];
+    if (!ev) { return; }
+    var first = state.index === -1 || !state.shownOnce;
+    var p = placeOf(ev);
+
+    yearB.textContent = yearLabel(ev.yearH);
+    yearEm.textContent = ceLabel(ev.yearCE);
+
+    if (p) {
+      frameEl.classList.remove('is-symbol');
+      movePin(p, !first);
+      creditEl.textContent = (p.tier === 'approx' ? T('موقع تقريبي') + ' · ' : '') + coordCredit(p.src);
+    } else {
+      frameEl.classList.add('is-symbol');
+      glyphEl.innerHTML = phaseOf(ev) === 'meccan' ? GLYPH_CUBE : GLYPH_DOME;
+      creditEl.textContent = T('الموقع غير محدَّد');
+    }
+    state.shownOnce = true;
+
+    if (ANIM && !first) {
+      GSAP.fromTo(yearEl, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out', overwrite: true });
+      if (p) {
+        var ring = pinEl.querySelector('.sm__pin-ring');
+        if (ring) { GSAP.fromTo(ring, { scale: 2.1, opacity: 0 }, { scale: 1, opacity: 0.8, duration: 0.6, ease: 'power2.out', overwrite: true }); }
+      }
+      GSAP.fromTo(sweepEl, { xPercent: -260, opacity: 0 }, { xPercent: 260, opacity: 1, duration: 0.9, ease: 'power2.inOut', overwrite: true });
+    }
+  }
+
+  /* ---------- البناء ---------- */
+
+  function northMark() {
+    var wrap = document.createElement('span');
+    wrap.className = 'tl__north';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = '<svg viewBox="0 0 14 20"><path d="M7 1.5 L11.4 12 L7 9.9 L2.6 12 Z"/><path d="M7 18.5 L7 11" class="tl__north-stem"/></svg>';
+    return wrap;
+  }
+
+  function labelNode(text) {
+    var el = document.createElement('span');
+    el.className = 'tl__label';
+    el.textContent = text;
+    return el;
+  }
+
+  function cardFor(ev) {
+    var card = document.createElement('div');
+    card.className = 'sm__card';
+
+    var meta = document.createElement('p');
+    meta.className = 'sm__meta';
+    var ph = document.createElement('span');
+    ph.className = 'sm__phase';
+    ph.textContent = T(phaseOf(ev) === 'meccan' ? 'مكية' : 'مدنية');
+    var my = document.createElement('span');
+    my.className = 'sm__meta-year';
+    my.textContent = yearLabel(ev.yearH);
+    var mc = document.createElement('span');
+    mc.className = 'sm__meta-ce';
+    mc.textContent = ceLabel(ev.yearCE);
+    meta.appendChild(ph);
+    meta.appendChild(my);
+    meta.appendChild(mc);
+    card.appendChild(meta);
+
+    var h = document.createElement('h2');
+    h.className = 'sm__title';
+    h.textContent = ev.title;
+    card.appendChild(h);
+
+    var note = null;
+    if (ev.dateNote) {
+      note = document.createElement('p');
+      note.className = 'tl__note sm__note';
+      note.hidden = true;
+      var nb = document.createElement('b');
+      nb.textContent = T('ملاحظة التاريخ');
+      note.appendChild(nb);
+      note.appendChild(document.createTextNode(': ' + ev.dateNote));
+    }
+
+    if (ev.disputed) {
+      var flag = document.createElement('button');
+      flag.type = 'button';
+      flag.className = 'tl__flag sm__flag';
+      flag.setAttribute('aria-expanded', 'false');
+      flag.textContent = T('تاريخ مختلف فيه');
+      flag.addEventListener('click', function () {
+        if (!note) { return; }
+        var open = note.hidden;
+        note.hidden = !open;
+        this.setAttribute('aria-expanded', open ? 'true' : 'false');
+        this.classList.toggle('is-on', open);
+        measure();
+        if (ANIM) { ST.refresh(); }
+      });
+      card.appendChild(flag);
+    }
+
+    if (note) { card.appendChild(note); }
+
+    if (ev.summary) {
+      var sum = document.createElement('p');
+      sum.className = 'sm__summary';
+      sum.textContent = ev.summary;
+      card.appendChild(sum);
+    }
+
+    if (ev.people && ev.people.length) {
+      var chips = document.createElement('div');
+      chips.className = 'tl__chips';
+      chips.appendChild(labelNode(T('الأشخاص')));
+      for (var p = 0; p < ev.people.length; p++) {
+        var c = document.createElement('span');
+        c.className = 'tl__chip';
+        c.textContent = ev.people[p];
+        chips.appendChild(c);
+      }
+      card.appendChild(chips);
+    }
+
+    if (ev.place && ev.place.name) {
+      var place = document.createElement('p');
+      place.className = 'tl__place';
+      place.appendChild(labelNode(T('المكان')));
+      var pname = document.createElement('span');
+      pname.className = 'tl__place-name';
+      pname.textContent = ev.place.name;
+      place.appendChild(pname);
+      place.appendChild(northMark());
+      card.appendChild(place);
+    }
+
+    if (ev.sources && ev.sources.length) {
+      var wrap = document.createElement('div');
+      wrap.className = 'tl__sources-wrap';
+      wrap.appendChild(labelNode(T('المصادر')));
+      var ul = document.createElement('ul');
+      ul.className = 'tl__sources';
+      for (var s = 0; s < ev.sources.length; s++) {
+        var li2 = document.createElement('li');
+        li2.textContent = ev.sources[s];
+        ul.appendChild(li2);
+      }
+      wrap.appendChild(ul);
+      card.appendChild(wrap);
+    }
+
+    return card;
+  }
+
+  function nodeFor(ev) {
+    var li = document.createElement('li');
+    li.className = 'sm__node';
+    li.appendChild(cardFor(ev));
+    return li;
+  }
+
+  function emptyNode() {
+    var li = document.createElement('li');
+    li.className = 'sm__node';
+    var p = document.createElement('p');
+    p.className = 'seerah__empty';
+    p.textContent = T('لا نتائج');
+    li.appendChild(p);
+    return li;
+  }
+
+  function buildRail(n) {
+    railEl.textContent = '';
+    state.ticks = [];
+    state.railYear = null;
+    railEl.hidden = n < 2;
+    for (var i = 0; i < n; i++) {
+      var t = document.createElement('span');
+      t.className = 'sm__tick';
+      railEl.appendChild(t);
+      state.ticks.push(t);
+    }
+    if (n >= 2) {
+      var lab = document.createElement('span');
+      lab.className = 'sm__rail-year';
+      railEl.appendChild(lab);
+      state.railYear = lab;
+    }
+  }
+
+  function measure() {
+    var n = state.nodes.length;
+    state.tops = [];
+    state.bottoms = [];
+    var sp = scrollPos();
+    for (var i = 0; i < n; i++) {
+      var r = state.nodes[i].getBoundingClientRect();
+      state.tops.push(r.top + sp);
+      state.bottoms.push(r.bottom + sp);
+    }
+  }
+
+  function setCurrent(i) {
+    var n = state.nodes.length;
+    if (!n) {
+      posEl.textContent = '';
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+      return;
+    }
+    i = Math.max(0, Math.min(n - 1, i));
+    if (state.index === i) { return; }
+    var prev = state.nodes[state.index];
+    if (prev) { prev.classList.remove('is-on'); prev.removeAttribute('aria-current'); }
+    var pt = state.ticks[state.index];
+    if (pt) { pt.classList.remove('is-on'); }
+    state.index = i;
+    state.nodes[i].classList.add('is-on');
+    state.nodes[i].setAttribute('aria-current', 'true');
+    if (state.ticks[i]) { state.ticks[i].classList.add('is-on'); }
+    posEl.textContent = T('{i} من {n}', { i: fmt(i + 1), n: fmt(n) });
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === n - 1;
+    if (state.railYear && state.ticks[i] && state.events[i]) {
+      state.railYear.textContent = yearLabel(state.events[i].yearH);
+      state.railYear.style.top = (state.ticks[i].offsetTop + state.ticks[i].offsetHeight / 2) + 'px';
+    }
+    showEvent(i);
+  }
+
+  /* أول بطاقة لا تزال ظاهرة تحت المسرح = الحدث الحالي.
+     يُقاس من الصفحة مباشرة (لا من أرقام محفوظة) حتى لا تفسد أي إعادة تخطيط الترتيب */
+  function activeIndex() {
+    var n = state.nodes.length;
+    if (!n) { return 0; }
+    var top = stageH() + 1;
+    var vh = viewH();
+    /* أول بطاقة لم ينتهِ آخرها فوق المسرح (بحث ثنائي على قياس حيّ) */
+    var lo = 0, hi = n - 1, first = n - 1;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (state.nodes[mid].getBoundingClientRect().bottom > top) { first = mid; hi = mid - 1; } else { lo = mid + 1; }
+    }
+    /* ثم نختار الأكثر ظهورًا بينها وبين التالية، حتى لا تُحسب ذيل البطاقة السابقة */
+    var next = Math.min(first + 1, n - 1);
+    function overlap(i) {
+      var r = state.nodes[i].getBoundingClientRect();
+      return Math.min(r.bottom, vh) - Math.max(r.top, top);
+    }
+    return (next !== first && overlap(next) > overlap(first)) ? next : first;
+  }
+
+  function go(i) {
+    var n = state.nodes.length;
+    if (!n) { return; }
+    i = Math.max(0, Math.min(n - 1, i));
+    measure();
+    var y = Math.max(0, state.tops[i] - stageH() - 14);
+    if (window.scrollTo) {
+      try { window.scrollTo({ top: y, behavior: ANIM ? 'smooth' : 'auto' }); }
+      catch (e) { window.scrollTo(0, y); }
+    }
+    setCurrent(i);
+  }
+
+  /* الحدث الحالي يُحسب من مصفوفة مقاسة مسبقًا: لا قراءة تخطيط هنا، فيمكن تنفيذه مباشرة */
+  function onScroll() {
+    setCurrent(activeIndex());
+  }
+
+  function shownEvents() {
+    var out = [];
+    for (var i = 0; i < EVENTS.length; i++) {
+      var ev = EVENTS[i];
+      if (state.phase !== 'all' && phaseOf(ev) !== state.phase) { continue; }
+      if (state.q && normalize(ev.title).indexOf(state.q) < 0) { continue; }
+      out.push(ev);
+    }
+    return out;
+  }
+
+  function buildAnimations() {
+    if (!ANIM) { return; }
+    ST.getAll().forEach(function (t) { t.kill(); });
+    for (var i = 0; i < state.nodes.length; i++) {
+      (function (node) {
+        var card = node.querySelector('.sm__card');
+        if (!card) { return; }
+        /* الحركة مربوطة بموضع التمرير (scrub) لا بمفتاح تشغيل/إيقاف،
+           فأي قفزة في التمرير تُظهر البطاقة في حالتها الصحيحة بدل أن تتركها مخفيّة */
+        var tl = GSAP.timeline({
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 98%',
+            end: 'top 62%',
+            scrub: 0.35
+          }
+        });
+        /* fromTo بقيم صريحة: from وحدها تُعيد قراءة الحالة الحالية عند كل تحديث فتبقى البطاقة مخفيّة */
+        tl.fromTo(card, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }, 0);
+        tl.fromTo(card.children, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.05, ease: 'power2.out' }, 0.06);
+      })(state.nodes[i]);
+    }
+    ST.create({
+      trigger: listEl,
+      start: 'top 70%',
+      end: 'bottom bottom',
+      scrub: true,
+      onUpdate: function (self) {
+        railEl.style.setProperty('--p', self.progress.toFixed(4));
+      }
+    });
+    ST.refresh();
+  }
+
+  function render(mode) {
+    var prevIndex = state.index;
+    var events = shownEvents();
+
+    listEl.textContent = '';
+    state.nodes = [];
+    state.index = -1;
+    state.shownOnce = false;
+    for (var i = 0; i < events.length; i++) {
+      var node = nodeFor(events[i]);
+      listEl.appendChild(node);
+      state.nodes.push(node);
+    }
+    state.events = events;
+    if (!events.length) { listEl.appendChild(emptyNode()); }
+    stageEl.hidden = !events.length;
+    buildRail(state.nodes.length);
+    measure();
+
+    if (!state.nodes.length) {
+      setCurrent(0);
+      posEl.textContent = '';
+      return;
+    }
+
+    var start = 0;
+    if (mode === 'keep' && prevIndex >= 0 && prevIndex < state.nodes.length) { start = prevIndex; }
+    setCurrent(start);
+    if (mode === 'top') {
+      window.scrollTo(0, 0);
+    } else {
+      window.scrollTo(0, Math.max(0, state.tops[start] - stageH() - 10));
+    }
+    measure();
+    buildAnimations();
+    setCurrent(activeIndex());
+  }
+
+  qEl.addEventListener('input', function () {
+    state.q = normalize(qEl.value);
+    render('index');
+  });
+
+  for (var b = 0; b < segBtns.length; b++) {
+    segBtns[b].addEventListener('click', function () {
+      for (var m = 0; m < segBtns.length; m++) {
+        segBtns[m].classList.toggle('is-on', segBtns[m] === this);
+        segBtns[m].setAttribute('aria-pressed', segBtns[m] === this ? 'true' : 'false');
+      }
+      state.phase = this.getAttribute('data-phase');
+      render('index');
+    });
+  }
+
+  prevBtn.addEventListener('click', function () { go(state.index - 1); });
+  nextBtn.addEventListener('click', function () { go(state.index + 1); });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () {
+    measure();
+    if (ANIM) { ST.refresh(); }
+    setCurrent(activeIndex());
+  });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () {
+      measure();
+      if (ANIM) { ST.refresh(); }
+      setCurrent(activeIndex());
+    }, 250);
+  });
+
+  initMap();
+  I18N.start(function () { render('keep'); });
+  render('index');
+
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(function () {
+      measure();
+      if (ANIM) { ST.refresh(); }
+      setCurrent(activeIndex());
+    });
+  }
+  window.addEventListener('load', function () {
+    measure();
+    if (ANIM) { ST.refresh(); }
+    setCurrent(activeIndex());
+  });
+})();

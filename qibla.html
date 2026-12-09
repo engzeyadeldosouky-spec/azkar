@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title data-i18n="القبلة — أذكار الصباح والمساء">القبلة — أذكار الصباح والمساء</title>
+<meta name="description" data-i18n-attr="content" data-i18n="اتجاه القبلة من موضعك، محسوبًا داخل الصفحة بلا شبكة." content="اتجاه القبلة من موضعك، محسوبًا داخل الصفحة بلا شبكة.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title" data-i18n="القبلة">القبلة</h1>
+    <p class="masthead__note" data-i18n="اتجاه القبلة من موضعك، محسوبًا داخل الصفحة بلا شبكة.">اتجاه القبلة من موضعك، محسوبًا داخل الصفحة بلا شبكة.</p>
+
+    <div class="lang" role="group" data-i18n-aria="اللغة" aria-label="اللغة">
+      <button class="lang__btn" type="button" data-lang="ar" aria-pressed="true">عربي</button>
+      <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button class="lang__btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <a class="switch__btn switch__link" href="index.html#today" data-i18n="النهاردة">النهاردة</a>
+      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
+      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
+      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" aria-current="page" aria-selected="true" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+    </nav>
+  </header>
+
+  <main class="panel panel--qibla">
+    <div class="qibla__top">
+      <label class="field">
+        <span class="field__label" data-i18n="المكان">المكان</span>
+        <select class="field__input" id="qibla-city"></select>
+      </label>
+      <button class="ghost" type="button" id="qibla-geo" data-i18n="استخدم موضعي">استخدم موضعي</button>
+    </div>
+
+    <p class="qibla__status" id="qibla-status" role="status"></p>
+
+    <div class="dial-wrap">
+      <svg class="dial" viewBox="0 0 240 240" role="img" aria-labelledby="dial-title">
+        <title id="dial-title" data-i18n="قرص القبلة">قرص القبلة</title>
+        <circle class="dial__ring" cx="120" cy="120" r="96"></circle>
+        <circle class="dial__ring dial__ring--inner" cx="120" cy="120" r="78"></circle>
+        <g id="qibla-ticks"></g>
+        <text class="dial__card dial__card--n" x="120" y="9" data-i18n="شمال">شمال</text>
+        <text class="dial__card dial__card--e" x="233" y="120" data-i18n="شرق">شرق</text>
+        <text class="dial__card" x="120" y="232" data-i18n="جنوب">جنوب</text>
+        <text class="dial__card dial__card--w" x="7" y="120" data-i18n="غرب">غرب</text>
+        <g id="qibla-needle" transform="rotate(0 120 120)">
+          <line class="dial__needle-line" x1="120" y1="120" x2="120" y2="62"></line>
+          <path class="dial__needle-head" d="M120 46 L126.5 64 L113.5 64 Z"></path>
+          <rect class="dial__kaaba" x="112" y="28" width="16" height="16" rx="2"></rect>
+          <circle class="dial__hub" cx="120" cy="120" r="4.5"></circle>
+        </g>
+      </svg>
+      <p class="dial__place" id="qibla-place"></p>
+    </div>
+
+    <dl class="qibla__stats">
+      <div class="qibla__stat"><dt data-i18n="الزاوية">الزاوية</dt><dd id="qibla-deg">—</dd></div>
+      <div class="qibla__stat"><dt data-i18n="الاتجاه">الاتجاه</dt><dd id="qibla-dir">—</dd></div>
+      <div class="qibla__stat"><dt data-i18n="المسافة إلى الكعبة">المسافة إلى الكعبة</dt><dd id="qibla-km">—</dd></div>
+    </dl>
+
+    <p class="qibla__hint" data-i18n="بوصلة الهاتف لا تعمل من ملف محلي. وجّه أعلى القرص نحو الشمال ببوصلة حقيقية أو بالشمس، ثم اتّبع السهم الذهبي.">بوصلة الهاتف لا تعمل من ملف محلي. وجّه أعلى القرص نحو الشمال ببوصلة حقيقية أو بالشمس، ثم اتّبع السهم الذهبي.</p>
+
+    <details class="manual">
+      <summary class="manual__sum" data-i18n="إحداثيات يدوية">إحداثيات يدوية</summary>
+      <div class="manual__row">
+        <label class="field">
+          <span class="field__label" data-i18n="خط العرض">خط العرض</span>
+          <input class="field__input" id="qibla-lat" type="text" inputmode="decimal" dir="ltr" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="خط الطول">خط الطول</span>
+          <input class="field__input" id="qibla-lon" type="text" inputmode="decimal" dir="ltr" autocomplete="off">
+        </label>
+        <button class="ghost" type="button" id="qibla-apply" data-i18n="طبّق">طبّق</button>
+      </div>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__source" data-i18n="الحساب يجري داخل الصفحة، ولا يُرسل موضعك إلى أي جهة.">الحساب يجري داخل الصفحة، ولا يُرسل موضعك إلى أي جهة.</p>
+  </footer>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
+<script src="nav.js"></script>
+<script src="qibla.js"></script>
+</body>
+</html>
