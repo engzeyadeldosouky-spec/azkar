@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title data-i18n="مكتبة الحديث — أذكار الصباح والمساء">مكتبة الحديث — أذكار الصباح والمساء</title>
-<meta name="description" data-i18n-attr="content" data-i18n="١٠٥٠ حديثًا من الكتب السبعة، ببحث في المتون ودرجة كل حديث وشرحه." content="١٠٥٠ حديثًا من الكتب السبعة، ببحث في المتون ودرجة كل حديث وشرحه.">
+<meta name="description" data-i18n-attr="content" data-i18n="ثلاثة آلاف وخمسمائة واثنان وثمانون حديثًا من موسوعة Hadeethenc: النصّ الكامل، والشرح، والفوائد، ومعاني الكلمات، ودرجة الحديث وتخريجه." content="ثلاثة آلاف وخمسمائة واثنان وثمانون حديثًا من موسوعة Hadeethenc: النصّ الكامل، والشرح، والفوائد، ومعاني الكلمات، ودرجة الحديث وتخريجه.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
   <header class="masthead">
     <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
     <h1 class="masthead__title" data-i18n="مكتبة الحديث">مكتبة الحديث</h1>
-    <p class="masthead__note" data-i18n="١٠٥٠ حديثًا من الكتب السبعة، ببحث في المتون ودرجة كل حديث وشرحه.">١٠٥٠ حديثًا من الكتب السبعة، ببحث في المتون ودرجة كل حديث وشرحه.</p>
+    <p class="masthead__note" data-i18n="ثلاثة آلاف وخمسمائة واثنان وثمانون حديثًا من موسوعة Hadeethenc: النصّ الكامل، والشرح، والفوائد، ومعاني الكلمات، ودرجة الحديث وتخريجه.">ثلاثة آلاف وخمسمائة واثنان وثمانون حديثًا من موسوعة Hadeethenc: النصّ الكامل، والشرح، والفوائد، ومعاني الكلمات، ودرجة الحديث وتخريجه.</p>
 
     <div class="lang" role="group" data-i18n-aria="اللغة" aria-label="اللغة">
       <button class="lang__btn" type="button" data-lang="ar" aria-pressed="true">عربي</button>
@@ -36,20 +36,20 @@
   <main class="panel panel--lib">
     <form class="lib__form" id="lib-form" role="search">
       <input class="field__input lib__q" id="lib-q" type="search" dir="auto" autocomplete="off"
-             data-i18n-attr="placeholder" data-i18n="ابحث في نصّ الحديث"
-             placeholder="ابحث في نصّ الحديث" aria-label="ابحث في نصّ الحديث">
+             data-i18n-attr="placeholder" data-i18n="ابحث في المتون والعناوين"
+             placeholder="ابحث في المتون والعناوين" aria-label="ابحث في المتون والعناوين">
       <div class="lib__filters">
         <label class="field field--inline">
-          <span class="field__label" data-i18n="الكتاب">الكتاب</span>
-          <select class="field__input" id="lib-book"></select>
+          <span class="field__label" data-i18n="القسم">القسم</span>
+          <select class="field__input" id="lib-cat"></select>
+        </label>
+        <label class="field field--inline" id="lib-subwrap" hidden>
+          <span class="field__label" data-i18n="القسم الفرعي">القسم الفرعي</span>
+          <select class="field__input" id="lib-sub"></select>
         </label>
         <label class="field field--inline">
           <span class="field__label" data-i18n="الدرجة">الدرجة</span>
           <select class="field__input" id="lib-grade"></select>
-        </label>
-        <label class="lib__check">
-          <input type="checkbox" id="lib-refs">
-          <span data-i18n="إظهار الإحالات">إظهار الإحالات</span>
         </label>
       </div>
     </form>
@@ -60,16 +60,18 @@
   </main>
 
   <footer class="footer">
-    <p class="footer__source" data-i18n="نصوص الأحاديث من hadith-api (نسخة سنّة.كوم)، والشروح والأحكام من ملفّ المكتبة المرفق. منقولة كما هي دون تغيير.">نصوص الأحاديث من hadith-api (نسخة سنّة.كوم)، والشروح والأحكام من ملفّ المكتبة المرفق. منقولة كما هي دون تغيير.</p>
+    <p class="footer__source"><span data-i18n="المصدر: Hadeethenc.com، منقولة كما هي دون تغيير.">المصدر: Hadeethenc.com، منقولة كما هي دون تغيير.</span>
+      <a class="footer__link" href="https://hadeethenc.com/ar" target="_blank" rel="noopener">hadeethenc.com</a>
+      <span class="footer__ver" id="he-ver"></span>
+    </p>
   </footer>
 
 </div>
 
 <p class="sr-only" id="live" aria-live="polite"></p>
 
-<script src="hadith-data.js"></script>
-<script src="hadith-meta.js"></script>
-<script src="hadith-i18n.js"></script>
+<script src="he/meta.js"></script>
+<script src="he/list.js"></script>
 <script src="i18n-data.js"></script>
 <script src="i18n.js"></script>
 <script src="nav.js"></script>

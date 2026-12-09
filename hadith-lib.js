@@ -1,75 +1,113 @@
-/* مكتبة الحديث: بحث في المتون، تصفية بالكتاب والدرجة، وشرح كل حديث */
+/* مكتبة الحديث: ٣٥٨٢ حديثًا من Hadeethenc.
+   الفهرس وحده يُحمَّل مع الصفحة، ونصّ كل حديث يُحمَّل في ملفّ صغير عند فتحه. */
 (function () {
   'use strict';
 
   var I18N = window.I18N;
-  var META = window.HADITH_META;
-  var DATA = window.HADITH_DATA;
-  var TRD = window.HADITH_I18N;
-  if (!I18N || !META || !DATA) { return; }
+  var META = window.HE_META;
+  var LIST = window.HE_LIST;
+  if (!I18N || !META || !LIST) { return; }
 
-  /* الترجمات: مفتاح كل حديث كما في hadith-data.js، والمداخل التي لا ترجمة لها تبقى عربية وحدها */
-  var TR = (TRD && TRD.entries) ? TRD.entries : {};
-
-  function T(key, params) { return I18N.t(key, params); }
+  function T(k, p) { return I18N.t(k, p); }
   function fmt(n) { return I18N.num(n); }
 
-  var PAGE = 25;
-  var BOOKS = DATA.meta.books;
+  /* ---------- تحميل ملفّات الأحاديث عند الطلب ---------- */
+  var CHUNKS = {}, waiting = {};
+  window.HE_CHUNK = function (name, arr) { CHUNKS[name] = arr; };
+  function chunkName(i) { return 'c' + ('000' + i).slice(-3); }
+  function loadChunk(i, cb) {
+    var n = chunkName(i);
+    if (CHUNKS[n]) { cb(CHUNKS[n]); return; }
+    if (waiting[n]) { waiting[n].push(cb); return; }
+    waiting[n] = [cb];
+    var s = document.createElement('script');
+    s.src = 'he/chunk/' + n + '.js';
+    s.async = true;
+    s.onload = function () {
+      var arr = CHUNKS[n] || [], q = waiting[n]; delete waiting[n];
+      for (var i = 0; i < q.length; i++) { q[i](arr); }
+    };
+    s.onerror = function () {
+      var q = waiting[n]; delete waiting[n];
+      for (var i = 0; i < q.length; i++) { q[i](null); }
+    };
+    document.head.appendChild(s);
+  }
 
-  var qEl = document.getElementById('lib-q');
-  var bookEl = document.getElementById('lib-book');
-  var gradeEl = document.getElementById('lib-grade');
-  var refsEl = document.getElementById('lib-refs');
-  var countEl = document.getElementById('lib-count');
-  var listEl = document.getElementById('lib-list');
-  var moreEl = document.getElementById('lib-more');
-  var formEl = document.getElementById('lib-form');
+  /* ---------- فهرس البحث في المتون، يُحمَّل عند أول بحث ---------- */
+  var SMAP = null, sLoading = false, sWaiters = [];
+  function loadSearch(cb) {
+    if (SMAP) { cb(SMAP); return; }
+    sWaiters.push(cb);
+    if (sLoading) { return; }
+    sLoading = true;
+    var s = document.createElement('script');
+    s.src = 'he/search.js';
+    s.async = true;
+    function done() {
+      var q = sWaiters; sWaiters = [];
+      for (var i = 0; i < q.length; i++) { q[i](SMAP); }
+    }
+    s.onload = function () { buildSMap(); done(); };
+    s.onerror = function () { SMAP = SMAP || {}; done(); };
+    document.head.appendChild(s);
+  }
+  function buildSMap() {
+    var arr = window.HE_SEARCH || [], m = {};
+    for (var i = 0; i < arr.length; i++) { m[arr[i][0]] = arr[i][1]; }
+    SMAP = m;
+    window.HE_SEARCH = null;
+  }
 
-  /* البحث لا يتأثر بالهمزات ولا بالحركات ولا بالألف المقصورة */
+  /* ---------- الأقسام ---------- */
+  var CAT = {}, KIDS = {}, TOPS = [];
+  (function () {
+    for (var i = 0; i < META.cats.length; i++) {
+      var c = META.cats[i];
+      CAT[c[0]] = { id: c[0], t: c[1], p: c[2], n: c[3] };
+      if (!c[2]) { TOPS.push(c[0]); } else { (KIDS[c[2]] = KIDS[c[2]] || []).push(c[0]); }
+    }
+  })();
+  var SUB = {};
+  function subtree(id) {
+    if (SUB[id]) { return SUB[id]; }
+    var out = {}, st = [id];
+    while (st.length) {
+      var cur = st.pop();
+      if (out[cur]) { continue; }
+      out[cur] = 1;
+      var k = KIDS[cur] || [];
+      for (var i = 0; i < k.length; i++) { st.push(k[i]); }
+    }
+    SUB[id] = out;
+    return out;
+  }
+
+  /* ---------- تطبيع للبحث ---------- */
   function normalize(s) {
     return String(s)
-      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200e\u200f]/g, '')
       .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
       .replace(/\u0649/g, '\u064A')
       .replace(/\u0629/g, '\u0647')
-      .replace(/\u0624/g, '\u0648')
-      .replace(/\u0626/g, '\u064A')
+      .replace(/[\u0624\u0626\u0621]/g, '')
       .replace(/[^\u0621-\u064A0-9a-zA-Z ]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
-
-  var bookIndex = {};
-  for (var bi = 0; bi < BOOKS.length; bi++) { bookIndex[BOOKS[bi].key] = bi; }
-
-  var items = [];
-  (function build() {
-    for (var i = 0; i < DATA.rotation.length; i++) {
-      var h = DATA.rotation[i];
-      var m = META.entries[h.b + ':' + h.num];
-      if (!m) { continue; }
-      items.push({
-        key: h.b + ':' + h.num,
-        b: h.b,
-        bn: h.bn,
-        num: h.num,
-        text: h.text,
-        meta: m,
-        norm: normalize(h.text)
-      });
+  var TNORM = [], ROWN = [];
+  (function () {
+    for (var i = 0; i < LIST.length; i++) {
+      TNORM.push(normalize(LIST[i][1]));
+      ROWN.push(LIST[i][3] ? LIST[i][3].split(',') : []);
     }
-    items.sort(function (a, b) {
-      var d = bookIndex[a.b] - bookIndex[b.b];
-      return d !== 0 ? d : a.num - b.num;
-    });
   })();
 
-  /* الدرجات المعروضة تُبنى من الحكم الفعلي لكل حديث كما في بيانات العلماء */
+  /* ---------- الدرجات ---------- */
   var GRADES = (function () {
     var seen = {}, out = [];
-    for (var i = 0; i < items.length; i++) {
-      var g = items[i].meta.grade;
+    for (var i = 0; i < LIST.length; i++) {
+      var g = LIST[i][2];
       if (!g) { continue; }
       if (!seen[g]) { seen[g] = 0; out.push(g); }
       seen[g]++;
@@ -78,224 +116,254 @@
     return out;
   })();
 
-  var state = { q: '', book: '', grade: '', refs: false, shown: PAGE, results: [] };
+  var PAGE = 30;
+  var state = { q: '', cat: '', sub: '', grade: '', shown: PAGE, results: [] };
 
-  function matches(it) {
-    var m = it.meta;
-    if (!state.refs && m.refOnly) { return false; }
-    if (state.book && it.b !== state.book) { return false; }
-    if (state.grade && m.grade !== state.grade) { return false; }
-    if (state.q && it.norm.indexOf(state.q) < 0) { return false; }
+  var qEl = document.getElementById('lib-q');
+  var catEl = document.getElementById('lib-cat');
+  var subEl = document.getElementById('lib-sub');
+  var subWrap = document.getElementById('lib-subwrap');
+  var gradeEl = document.getElementById('lib-grade');
+  var countEl = document.getElementById('lib-count');
+  var listEl = document.getElementById('lib-list');
+  var moreEl = document.getElementById('lib-more');
+  var formEl = document.getElementById('lib-form');
+
+  function matches(i) {
+    var row = LIST[i];
+    if (state.grade && row[2] !== state.grade) { return false; }
+    var set = state.sub ? subtree(state.sub) : (state.cat ? subtree(state.cat) : null);
+    if (set) {
+      var rc = ROWN[i], hit = false;
+      for (var j = 0; j < rc.length; j++) { if (set[rc[j]]) { hit = true; break; } }
+      if (!hit) { return false; }
+    }
+    if (state.q) {
+      var inTitle = TNORM[i].indexOf(state.q) >= 0;
+      var inText = SMAP && SMAP[row[0]] ? SMAP[row[0]].indexOf(state.q) >= 0 : false;
+      if (!inTitle && !inText) { return false; }
+    }
     return true;
   }
 
-  function chip(text, cls) {
-    var el = document.createElement('span');
-    el.className = 'hcard__tag' + (cls ? ' ' + cls : '');
-    el.textContent = text;
-    return el;
+  /* ---------- بطاقة حديث ---------- */
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (txt != null) { e.textContent = txt; }
+    return e;
   }
 
-  function card(it) {
-    var m = it.meta;
-    var art = document.createElement('article');
-    art.className = 'hcard' + (m.refOnly ? ' is-ref' : '');
+  function para(text) {
+    var p = el('p', 'he__para');
+    p.dir = 'rtl'; p.lang = 'ar';
+    p.textContent = text;
+    return p;
+  }
 
-    var p = document.createElement('p');
-    p.className = 'hcard__text';
-    p.dir = 'rtl';
-    p.lang = 'ar';
-    p.textContent = it.text;
-    art.appendChild(p);
+  function fill(row, body) {
+    body.textContent = '';
+    body.appendChild(el('p', 'he__loading', T('جارٍ التحميل…')));
+    loadChunk(row[4], function (arr) {
+      body.textContent = '';
+      if (!arr) { body.appendChild(el('p', 'he__loading', T('تعذّر تحميل الحديث.'))); return; }
+      var rec = null;
+      for (var i = 0; i < arr.length; i++) { if (String(arr[i][0]) === String(row[0])) { rec = arr[i]; break; } }
+      if (!rec) { body.appendChild(el('p', 'he__loading', T('تعذّر تحميل الحديث.'))); return; }
+      renderRecord(rec, body);
+    });
+  }
 
-    var trEntry = TR[it.key];
-    var trText = (!I18N.isAr() && trEntry) ? (trEntry[I18N.lang()] || '') : '';
-    if (trText) {
-      var trp = document.createElement('p');
-      trp.className = 'hcard__tr';
-      trp.lang = I18N.lang();
-      trp.dir = 'ltr';
-      trp.textContent = trText;
-      art.appendChild(trp);
+  function renderRecord(rec, body) {
+    var text = rec[2], expl = rec[3], wm = rec[4], ben = rec[5], grade = rec[6], takhrij = rec[7], link = rec[8], sch = rec[9];
+
+    var p = el('p', 'hcard__text');
+    p.dir = 'rtl'; p.lang = 'ar';
+    p.textContent = text;
+    body.appendChild(p);
+
+    var meta = el('div', 'hcard__meta');
+    var g = el('span', 'hcard__grade', T(grade));
+    g.title = T('حكم المحدث');
+    meta.appendChild(g);
+    if (takhrij) {
+      var sep = el('span', 'hcard__sep');
+      sep.setAttribute('aria-hidden', 'true');
+      meta.appendChild(sep);
+      var tk = el('span', 'he__takhrij', T('التخريج') + ': ' + takhrij);
+      meta.appendChild(tk);
     }
+    body.appendChild(meta);
 
-    if (m.textNote) {
-      var note = document.createElement('p');
-      note.className = 'hcard__note';
-      note.dir = 'rtl';
-      note.lang = 'ar';
-      note.textContent = m.textNote;
-      art.appendChild(note);
-    }
-
-    var row = document.createElement('div');
-    row.className = 'hcard__meta';
-
-    var book = document.createElement('span');
-    book.className = 'hcard__book';
-    book.textContent = T(it.bn);
-    row.appendChild(book);
-
-    var sep = document.createElement('span');
-    sep.className = 'hcard__sep';
-    sep.setAttribute('aria-hidden', 'true');
-    row.appendChild(sep);
-
-    var num = document.createElement('span');
-    num.className = 'hcard__num';
-    num.textContent = T('حديث {num}', { num: fmt(it.num) });
-    row.appendChild(num);
-
-    if (m.grade) {
-      var badge;
-      var hasDetail = m.gradeDetail && m.gradeDetail.length;
-      if (hasDetail) {
-        badge = document.createElement('button');
-        badge.type = 'button';
-        badge.className = 'hcard__grade' + (m.gradeConflict ? ' is-conflict' : '');
-        badge.setAttribute('aria-expanded', 'false');
-        if (m.gradeConflict) { badge.title = T('اختلاف الحكم'); }
-        badge.addEventListener('click', function () {
-          var open = detail.hidden;
-          detail.hidden = !open;
-          this.setAttribute('aria-expanded', open ? 'true' : 'false');
-          this.classList.toggle('is-open', open);
-        });
-      } else {
-        badge = document.createElement('span');
-        badge.className = 'hcard__grade';
-        badge.title = T('حكم الكتاب نفسه');
+    if (sch && sch.length) {
+      var box = el('div', 'he__scholars');
+      box.appendChild(el('p', 'he__scholars-h', T('درجات العلماء في مكتبتنا السابقة') + (sch.length > 1 ? ' (' + sch.length + ')' : '')));
+      for (var i = 0; i < sch.length; i++) {
+        var s = sch[i];
+        var line = el('p', 'he__scholar');
+        line.dir = 'rtl'; line.lang = 'ar';
+        var who = el('b', null, bookName(s.k) + ' — ' + T(s.g));
+        line.appendChild(who);
+        if (s.d && s.d.length) {
+          var parts = [];
+          for (var j = 0; j < s.d.length; j++) { parts.push(s.d[j][0] + ': ' + s.d[j][1]); }
+          line.appendChild(document.createTextNode(' \u00b7 ' + parts.join(' \u00b7 ')));
+        }
+        box.appendChild(line);
       }
-      badge.textContent = T(m.grade);
-      if (m.gradeConflict) {
-        var mark = document.createElement('span');
-        mark.className = 'hcard__grade-mark';
-        mark.setAttribute('aria-hidden', 'true');
-        mark.textContent = '\u00b7';
-        badge.appendChild(mark);
+      body.appendChild(box);
+    }
+
+    function det(label, value) {
+      if (!value || value === '....') { return; }
+      var d = document.createElement('details');
+      d.className = 'hcard__sharh';
+      var sm = el('summary', 'hcard__sharh-sum', T(label));
+      d.appendChild(sm);
+      var q = el('p', 'hcard__sharh-text');
+      q.dir = 'rtl'; q.lang = 'ar';
+      q.textContent = value;
+      d.appendChild(q);
+      body.appendChild(d);
+    }
+    det('الشرح', expl);
+    det('الفوائد', ben);
+    det('معاني الكلمات', wm);
+
+    var a = el('a', 'he__link', T('صفحة الحديث في Hadeethenc'));
+    a.href = link;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    body.appendChild(a);
+    body.appendChild(el('p', 'he__credit', T('المصدر: Hadeethenc.com، منقولة كما هي دون تغيير.')));
+  }
+
+  var BOOKAR = {
+    bukhari: 'صحيح البخاري', muslim: 'صحيح مسلم', abudawud: 'سنن أبي داود',
+    tirmidhi: 'سنن الترمذي', nasai: 'سنن النسائي', ibnmajah: 'سنن ابن ماجه', malik: 'موطأ مالك'
+  };
+  function bookName(key) {
+    var b = String(key || '').split(':')[0];
+    return BOOKAR[b] || b;
+  }
+
+  function card(i) {
+    var row = LIST[i];
+    var art = el('article', 'hcard he__card');
+    var btn = el('button', 'he__head');
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    var tt = el('span', 'he__title', row[1]);
+    tt.dir = 'rtl'; tt.lang = 'ar';
+    btn.appendChild(tt);
+    if (row[2] && row[2].length <= 20) { btn.appendChild(el('span', 'hcard__grade', T(row[2]))); }
+    var body = el('div', 'he__body');
+    body.hidden = true;
+    art.appendChild(btn);
+    art.appendChild(body);
+    btn.addEventListener('click', function () {
+      var open = body.hidden;
+      body.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      art.classList.toggle('is-open', open);
+      if (open && !body.getAttribute('data-filled')) {
+        body.setAttribute('data-filled', '1');
+        fill(row, body);
       }
-      row.appendChild(badge);
-    }
-
-    var noteVal = (trEntry && trEntry.note) ? String(trEntry.note) : '';
-    if (noteVal.indexOf('fragment') === 0) {
-      row.appendChild(chip(T('النص مبتور'), 'hcard__tag--fragment'));
-    }
-
-    if (m.refOnly) { row.appendChild(chip(T('إحالة'), 'hcard__tag--ref')); }
-
-    art.appendChild(row);
-
-    var detail;
-    if (m.gradeDetail && m.gradeDetail.length) {
-      detail = document.createElement('p');
-      detail.className = 'hcard__detail';
-      detail.dir = 'rtl';
-      detail.lang = 'ar';
-      detail.hidden = true;
-      var parts = [];
-      for (var i = 0; i < m.gradeDetail.length; i++) {
-        parts.push(m.gradeDetail[i].scholar + ': ' + m.gradeDetail[i].grade);
-      }
-      detail.textContent = parts.join(' \u00b7 ');
-      art.appendChild(detail);
-    }
-
-    var det = document.createElement('details');
-    det.className = 'hcard__sharh';
-    var sum = document.createElement('summary');
-    sum.className = 'hcard__sharh-sum';
-    sum.textContent = T('الشرح');
-    det.appendChild(sum);
-
-    var body = document.createElement('p');
-    body.className = 'hcard__sharh-text';
-    body.dir = 'rtl';
-    body.lang = 'ar';
-    body.textContent = m.sharh;
-    det.appendChild(body);
-
-    if (m.gharib) {
-      var gh = document.createElement('p');
-      gh.className = 'hcard__gharib';
-      gh.dir = 'rtl';
-      gh.lang = 'ar';
-      var lab = document.createElement('b');
-      lab.textContent = T('غريب');
-      gh.appendChild(lab);
-      gh.appendChild(document.createTextNode(' \u2014 ' + m.gharib.word + ': ' + m.gharib.meaning));
-      det.appendChild(gh);
-    }
-
-    art.appendChild(det);
+    });
     return art;
   }
 
   function render(reset) {
     if (reset) { state.shown = PAGE; listEl.textContent = ''; }
-    var slice = state.results.slice(reset ? 0 : listEl.childNodes.length, state.shown);
+    var start = reset ? 0 : listEl.childNodes.length;
     var frag = document.createDocumentFragment();
-    for (var i = 0; i < slice.length; i++) { frag.appendChild(card(slice[i])); }
+    for (var i = start; i < state.shown && i < state.results.length; i++) { frag.appendChild(card(state.results[i])); }
     listEl.appendChild(frag);
     moreEl.hidden = state.results.length <= state.shown;
   }
 
   function apply() {
-    state.results = items.filter(matches);
-    countEl.textContent = T('{n} نتيجة', { n: fmt(state.results.length) });
+    state.results = [];
+    for (var i = 0; i < LIST.length; i++) { if (matches(i)) { state.results.push(i); } }
+    var msg = T('{n} حديثًا', { n: fmt(state.results.length) });
+    if (state.q && !SMAP) { msg = T('جارٍ التحميل…'); }
+    countEl.textContent = msg;
     listEl.textContent = '';
     state.shown = PAGE;
     render(true);
   }
 
-  function paintFilters() {
-    var keepB = bookEl.value, keepG = gradeEl.value;
-    bookEl.textContent = '';
-    var allB = document.createElement('option');
-    allB.value = '';
-    allB.textContent = T('كل الكتب');
-    bookEl.appendChild(allB);
-    for (var i = 0; i < BOOKS.length; i++) {
-      var o = document.createElement('option');
-      o.value = BOOKS[i].key;
-      o.textContent = T(BOOKS[i].ar);
-      bookEl.appendChild(o);
+  function paintCats() {
+    var keepC = catEl.value, keepS = subEl.value;
+    catEl.textContent = '';
+    var all = el('option', null, T('كل الأقسام'));
+    all.value = '';
+    catEl.appendChild(all);
+    for (var i = 0; i < TOPS.length; i++) {
+      var o = el('option', null, CAT[TOPS[i]].t);
+      o.value = TOPS[i];
+      catEl.appendChild(o);
     }
-    bookEl.value = keepB || '';
+    catEl.value = keepC || '';
+    paintSubs(keepS);
+  }
 
-    gradeEl.textContent = '';
-    var allG = document.createElement('option');
-    allG.value = '';
-    allG.textContent = T('كل الدرجات');
-    gradeEl.appendChild(allG);
-    for (var j = 0; j < GRADES.length; j++) {
-      var g = document.createElement('option');
-      g.value = GRADES[j];
-      g.textContent = T(GRADES[j]);
-      gradeEl.appendChild(g);
+  function paintSubs(keep) {
+    subEl.textContent = '';
+    var kids = KIDS[state.cat] || [];
+    if (!kids.length) { subWrap.hidden = true; subEl.value = ''; state.sub = ''; return; }
+    subWrap.hidden = false;
+    var all = el('option', null, T('كل الأقسام الفرعية'));
+    all.value = '';
+    subEl.appendChild(all);
+    for (var i = 0; i < kids.length; i++) {
+      var o = el('option', null, CAT[kids[i]].t);
+      o.value = kids[i];
+      subEl.appendChild(o);
     }
-    gradeEl.value = keepG || '';
+    subEl.value = keep || '';
+    state.sub = subEl.value;
+  }
+
+  function paintGrades() {
+    var keep = gradeEl.value;
+    gradeEl.textContent = '';
+    var all = el('option', null, T('كل الدرجات'));
+    all.value = '';
+    gradeEl.appendChild(all);
+    for (var i = 0; i < GRADES.length; i++) {
+      var o = el('option', null, T(GRADES[i]));
+      o.value = GRADES[i];
+      gradeEl.appendChild(o);
+    }
+    gradeEl.value = keep || '';
   }
 
   qEl.addEventListener('input', function () {
     state.q = normalize(qEl.value);
+    if (state.q.length >= 2 && !SMAP) {
+      loadSearch(function () { apply(); });
+    }
     apply();
   });
   if (formEl) { formEl.addEventListener('submit', function (e) { e.preventDefault(); }); }
-  bookEl.addEventListener('change', function () { state.book = bookEl.value; apply(); });
-  gradeEl.addEventListener('change', function () { state.grade = gradeEl.value; apply(); });
-  refsEl.addEventListener('change', function () { state.refs = refsEl.checked; apply(); });
-  moreEl.addEventListener('click', function () {
-    state.shown += PAGE;
-    render(false);
-  });
-
-  function onLang() {
-    paintFilters();
+  catEl.addEventListener('change', function () {
+    state.cat = catEl.value;
+    paintSubs('');
     apply();
-  }
+  });
+  subEl.addEventListener('change', function () { state.sub = subEl.value; apply(); });
+  gradeEl.addEventListener('change', function () { state.grade = gradeEl.value; apply(); });
+  moreEl.addEventListener('click', function () { state.shown += PAGE; render(false); });
+
+  var verEl = document.getElementById('he-ver');
+  if (verEl && META.v) { verEl.textContent = T('نسخة {v}', { v: META.v }); }
+
+  function onLang() { paintCats(); paintGrades(); apply(); }
 
   I18N.start(onLang);
-  paintFilters();
+  paintCats();
+  paintGrades();
   apply();
 })();

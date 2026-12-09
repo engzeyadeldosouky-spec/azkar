@@ -42,6 +42,8 @@
     <input class="field__input seerah__q" id="seerah-q" type="search" dir="auto" autocomplete="off"
            data-i18n-attr="placeholder" data-i18n="ابحث في العناوين"
            placeholder="ابحث في العناوين" aria-label="ابحث في العناوين">
+    <button class="ghost she__open" type="button" id="she-open" aria-haspopup="dialog"
+            data-i18n="أحاديث السيرة والتاريخ">أحاديث السيرة والتاريخ</button>
   </div>
 </div>
 
@@ -82,6 +84,21 @@
   <button class="ghost sm__btn" type="button" id="sm-next" data-i18n="التالي">التالي</button>
 </div>
 
+<section class="she" id="she" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="she-h">
+  <div class="she__top">
+    <h2 class="she__h" id="she-h" data-i18n="أحاديث السيرة والتاريخ">أحاديث السيرة والتاريخ</h2>
+    <button class="ghost she__close" type="button" id="she-close" data-i18n="إغلاق">إغلاق</button>
+  </div>
+  <div class="she__tools">
+    <input class="field__input she__q" id="she-q" type="search" dir="auto" autocomplete="off"
+           data-i18n-attr="placeholder" data-i18n="ابحث في عناوين الأحاديث"
+           placeholder="ابحث في عناوين الأحاديث" aria-label="ابحث في عناوين الأحاديث">
+  </div>
+  <p class="she__count" id="she-count" role="status"></p>
+  <div class="she__list" id="she-list"></div>
+  <div class="she__foot"><button class="ghost lib__more" type="button" id="she-more" hidden data-i18n="المزيد">المزيد</button></div>
+</section>
+
 <p class="sr-only" id="live" aria-live="polite"></p>
 
 <script src="seerah-data.js"></script>
@@ -89,8 +106,11 @@
 <script src="i18n-data.js"></script>
 <script src="i18n.js"></script>
 <script src="nav.js"></script>
+<script src="he/meta.js"></script>
+<script src="he/s-list.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="seerah.js"></script>
+<script src="seerah-he.js"></script>
 </body>
 </html>

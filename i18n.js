@@ -12,9 +12,9 @@
   /* نصوص أضفتها بعد تغيير المصحف: المفتاح هو نصّ البناء العربي، ومعها ترجمتها */
   var EXTRA = {
     'اللغة': { en: 'Language', fr: 'Langue' },
-    'الأحاديث من hadith-api (نسخة سنّة.كوم)، والقرآن برسم مصحف المدينة النبوية من طبعة مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC Uthmani Hafs). كلّها منقولة كما هي دون تغيير.': {
-      en: 'Hadiths from hadith-api (the Sunnah.com edition); the Quran in the Madinah mushaf script, from the King Fahd Complex for the Printing of the Holy Quran edition (KFGQPC Uthmani Hafs). All reproduced unchanged.',
-      fr: 'Les hadiths proviennent de hadith-api (édition Sunnah.com) ; le Coran dans l\u2019écriture du mushaf de Médine, d\u2019après l\u2019édition du Complexe du Roi Fahd pour l\u2019impression du Saint Coran (KFGQPC Uthmani Hafs). Tout est reproduit sans modification.'
+    'الأحاديث من Hadeethenc.com (نسخة ١٫٨٫٠)، والقرآن برسم مصحف المدينة النبوية من طبعة مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC Uthmani Hafs). كلّها منقولة كما هي دون تغيير.': {
+      en: 'Hadiths from Hadeethenc.com (version 1.8.0); the Quran in the Madinah mushaf script, from the King Fahd Complex for the Printing of the Holy Quran edition (KFGQPC Uthmani Hafs). All reproduced unchanged.',
+      fr: 'Les hadiths proviennent de Hadeethenc.com (version 1.8.0) ; le Coran dans l\u2019écriture du mushaf de Médine, d\u2019après l\u2019édition du Complexe du Roi Fahd pour l\u2019impression du Saint Coran (KFGQPC Uthmani Hafs). Tout est reproduit sans modification.'
     },
     'النصّ برسم مصحف المدينة النبوية — طبعة مجمع الملك فهد لطباعة المصحف الشريف، KFGQPC Uthmani Hafs، منقول كما هو دون تغيير. ١١٤ سورة و٦٢٣٦ آية. الخطّ KFGQPC HAFS Uthmanic Script.': {
       en: 'Text in the Madinah mushaf script \u2014 the King Fahd Complex for the Printing of the Holy Quran edition, KFGQPC Uthmani Hafs, reproduced unchanged. 114 surahs and 6,236 verses. Font: KFGQPC HAFS Uthmanic Script.',
@@ -255,7 +255,7 @@
 
   /* ---------- أسطر المصدر ---------- */
 
-  var TODAY_FOOTER = 'الأحاديث من hadith-api (نسخة سنّة.كوم)، والقرآن برسم مصحف المدينة النبوية من طبعة مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC Uthmani Hafs). كلّها منقولة كما هي دون تغيير.';
+  var TODAY_FOOTER = 'الأحاديث من Hadeethenc.com (نسخة ١٫٨٫٠)، والقرآن برسم مصحف المدينة النبوية من طبعة مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC Uthmani Hafs). كلّها منقولة كما هي دون تغيير.';
   var QURAN_FOOTER = 'النصّ برسم مصحف المدينة النبوية — طبعة مجمع الملك فهد لطباعة المصحف الشريف، KFGQPC Uthmani Hafs، منقول كما هو دون تغيير. ١١٤ سورة و٦٢٣٦ آية. الخطّ KFGQPC HAFS Uthmanic Script.';
   var ADHKAR_FOOTER = 'النصّ من إسلام بوك، منقول كما هو دون تغيير.';
 
@@ -271,7 +271,7 @@
     }
     if (which === 'today') {
       return [
-        { text: 'hadith-api', href: 'https://github.com/fawazahmed0/hadith-api' },
+        { text: 'Hadeethenc.com', href: 'https://hadeethenc.com/ar' },
         { text: 'KFGQPC Uthmani Hafs', cls: 'latin' }
       ];
     }

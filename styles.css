@@ -2058,3 +2058,58 @@ html[dir="ltr"] .sm__summary { text-align: left; }
   .sm__title { font-size: 1.05rem; line-height: 1.6; }
   .sm__summary { font-size: 0.82rem; line-height: 1.78; }
 }
+
+/* ---------- مكتبة الحديث (Hadeethenc) ---------- */
+.he__card { padding: 0; overflow: hidden; }
+.he__card.is-open { border-color: var(--line-gold); }
+.he__head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 0.7rem;
+  width: 100%; padding: 0.85rem 0.95rem; background: none; border: 0; color: inherit;
+  font: inherit; text-align: start; cursor: pointer;
+}
+.he__head:focus-visible { outline: 2px solid var(--line-gold); outline-offset: -2px; }
+.he__title { font-size: 0.92rem; line-height: 1.75; color: var(--ink); }
+.he__body { padding: 0.15rem 0.95rem 1rem; border-top: 1px solid var(--line); }
+.he__para { margin: 0.5rem 0 0; font-size: 0.88rem; line-height: 1.85; color: var(--ink-soft); white-space: pre-wrap; }
+.he__loading { margin: 0.7rem 0 0; font-size: 0.82rem; color: var(--ink-faint); }
+.he__takhrij { font-size: 0.76rem; color: var(--ink-faint); }
+.he__scholars { margin-top: 0.75rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.02); }
+.he__scholars-h { margin: 0 0 0.35rem; font-size: 0.72rem; color: var(--gold); letter-spacing: 0.02em; }
+.he__scholar { margin: 0.2rem 0 0; font-size: 0.8rem; line-height: 1.75; color: var(--ink-soft); }
+.he__scholar b { color: var(--ink); font-weight: 600; }
+.he__link { display: inline-block; margin-top: 0.85rem; font-size: 0.8rem; color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
+.he__credit { margin: 0.55rem 0 0; font-size: 0.7rem; color: var(--ink-faint); }
+.footer__link { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
+.footer__ver { margin-inline-start: 0.4rem; color: var(--ink-faint); }
+
+/* ---------- لوحة أحاديث السيرة ---------- */
+.she__open { font-size: 0.74rem; white-space: nowrap; }
+.she {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(52, 73, 94, 0.55) 0%, rgba(24, 35, 45, 0) 62%),
+    var(--navy);
+  overflow: hidden;
+}
+.she[hidden] { display: none; }
+.she__top {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); flex: 0 0 auto;
+}
+.she__h { margin: 0; font-size: 0.95rem; color: var(--ink); }
+.she__close { font-size: 0.8rem; }
+.she__tools { display: flex; gap: 0.5rem; padding: 0.7rem 1rem 0; flex: 0 0 auto; }
+.she__q { flex: 1 1 auto; font-size: 0.9rem; }
+.she__count { margin: 0.6rem 1rem 0; font-size: 0.74rem; color: var(--ink-faint); flex: 0 0 auto; }
+.she__list { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.6rem 1rem 4.5rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.she__foot { flex: 0 0 auto; padding: 0 1rem 0.9rem; }
+
+/* إصلاحات عرض: العنصر المخفي لا يُعرض، وعناصر اللوحة لا تتقلّص */
+[hidden] { display: none !important; }
+.she__list > * { flex: 0 0 auto; }
+
+.he__title {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.he__card.is-open .he__title { -webkit-line-clamp: unset; overflow: visible; }
+.hadith__src { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); font-size: 0.78rem; }

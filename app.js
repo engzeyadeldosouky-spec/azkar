@@ -512,16 +512,39 @@
       T(MONTHS[d.getMonth()]) + ' ' + I18N.numPlain(d.getFullYear());
   }
 
+  /* حديثا اليوم من Hadeethenc: يُختار رقمهما هنا، ونصّهما يُحمَّل عند العرض */
+  var HE_CHUNKS = {}, HE_WAIT = {};
+  window.HE_CHUNK = function (name, arr) { HE_CHUNKS[name] = arr; };
+  function heLoad(i, cb) {
+    var n = 'c' + ('000' + i).slice(-3);
+    if (HE_CHUNKS[n]) { cb(HE_CHUNKS[n]); return; }
+    if (HE_WAIT[n]) { HE_WAIT[n].push(cb); return; }
+    HE_WAIT[n] = [cb];
+    var s = document.createElement('script');
+    s.src = 'he/chunk/' + n + '.js';
+    s.async = true;
+    s.onload = function () {
+      var a = HE_CHUNKS[n] || [], q = HE_WAIT[n]; delete HE_WAIT[n];
+      for (var i = 0; i < q.length; i++) { q[i](a); }
+    };
+    s.onerror = function () {
+      var q = HE_WAIT[n]; delete HE_WAIT[n];
+      for (var i = 0; i < q.length; i++) { q[i](null); }
+    };
+    document.head.appendChild(s);
+  }
+
   function hadithOfDay() {
-    if (!HADITH || !HADITH.rotation || !HADITH.rotation.length) { return []; }
-    var n = HADITH.rotation.length;
+    var L = window.HE_DAILY;
+    if (!L || !L.length) { return []; }
+    var n = L.length;
     var day = dayNumber();
     var i1 = ((day * 2) % n + n) % n;
     var i2 = ((day * 2 + 1) % n + n) % n;
-    return [HADITH.rotation[i1], HADITH.rotation[i2]];
+    return [L[i1], L[i2]];
   }
 
-  function hadithCard(item, index) {
+  function hadithCard(row, index) {
     var card = document.createElement('article');
     card.className = 'card card--hadith';
 
@@ -536,53 +559,60 @@
     text.className = 'card__text';
     text.dir = 'rtl';
     text.lang = 'ar';
-    text.textContent = item.text;
+    text.textContent = T('جارٍ التحميل…');
 
     var meta = document.createElement('div');
     meta.className = 'hadith__meta';
-
-    var book = document.createElement('span');
-    book.className = 'hadith__book';
-    book.textContent = T(item.bn);
-
-    var sep = document.createElement('span');
-    sep.className = 'hadith__sep';
-    sep.setAttribute('aria-hidden', 'true');
-
-    var num = document.createElement('span');
-    num.className = 'hadith__num';
-    num.textContent = T('حديث {num}', { num: fmt(item.num) });
-
-    meta.appendChild(book);
-    meta.appendChild(sep);
-    meta.appendChild(num);
-
-    if (item.g && item.g.length) {
-      var grade = document.createElement('span');
-      grade.className = 'hadith__grade';
-      var label = document.createElement('b');
-      label.textContent = T('الحكم: ');
-      grade.appendChild(label);
-      var order = [];
-      var byGrade = {};
-      for (var i = 0; i < item.g.length; i++) {
-        var g = item.g[i][1];
-        var who = item.g[i][0];
-        if (!byGrade[g]) { byGrade[g] = []; order.push(g); }
-        byGrade[g].push(who);
-      }
-      for (var j = 0; j < order.length; j++) {
-        if (j > 0) { grade.appendChild(document.createTextNode(' · ')); }
-        grade.setAttribute('dir', 'auto');
-        grade.appendChild(document.createTextNode(order[j] + ' — ' + byGrade[order[j]].join('، ')));
-      }
-      meta.appendChild(grade);
-    }
 
     body.appendChild(kicker);
     body.appendChild(text);
     body.appendChild(meta);
     card.appendChild(body);
+
+    heLoad(row[1], function (arr) {
+      var rec = null;
+      if (arr) {
+        for (var i = 0; i < arr.length; i++) {
+          if (String(arr[i][0]) === String(row[0])) { rec = arr[i]; break; }
+        }
+      }
+      if (!rec) { text.textContent = T('تعذّر تحميل الحديث.'); return; }
+      text.textContent = rec[2];
+      meta.textContent = '';
+
+      var grade = document.createElement('span');
+      grade.className = 'hadith__grade';
+      grade.dir = 'rtl';
+      grade.lang = 'ar';
+      var label = document.createElement('b');
+      label.textContent = T('الحكم: ');
+      grade.appendChild(label);
+      grade.appendChild(document.createTextNode(rec[6]));
+      meta.appendChild(grade);
+
+      if (rec[7]) {
+        var sep = document.createElement('span');
+        sep.className = 'hadith__sep';
+        sep.setAttribute('aria-hidden', 'true');
+        meta.appendChild(sep);
+        var tk = document.createElement('span');
+        tk.className = 'hadith__num';
+        tk.dir = 'rtl';
+        tk.lang = 'ar';
+        tk.textContent = T('التخريج') + ': ' + rec[7];
+        meta.appendChild(tk);
+      }
+
+      var a = document.createElement('a');
+      a.className = 'hadith__src';
+      a.href = rec[8];
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Hadeethenc.com';
+      meta.appendChild(document.createTextNode(' '));
+      meta.appendChild(a);
+    });
+
     return card;
   }
 
