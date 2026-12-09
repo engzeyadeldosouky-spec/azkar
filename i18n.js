@@ -48,13 +48,27 @@
     'المسافة إلى الكعبة': { en: 'Distance to the Kaaba', fr: 'Distance à la Kaaba' },
     '{km} كم': { en: '{km} km', fr: '{km} km' },
     'قرص القبلة': { en: 'Qibla dial', fr: 'Cadran de la Qibla' },
-    'بوصلة الهاتف لا تعمل من ملف محلي. وجّه أعلى القرص نحو الشمال ببوصلة حقيقية أو بالشمس، ثم اتّبع السهم الذهبي.': {
-      en: 'The phone compass does not work from a local file. Point the top of the dial north with a real compass or the sun, then follow the gold needle.',
-      fr: 'La boussole du téléphone ne fonctionne pas depuis un fichier local. Orientez le haut du cadran vers le nord avec une boussole ou le soleil, puis suivez l\u2019aiguille dorée.'
+    'القرص ثابت ويُدار باليد: وجّه أعلاه نحو الشمال ببوصلة حقيقية أو بالشمس، ثم اتّبع السهم الذهبي.': {
+      en: 'The dial is fixed and turned by hand: point its top at north with a real compass or the sun, then follow the gold arrow.',
+      fr: 'Le cadran est fixe et se tourne à la main : orientez son haut vers le nord avec une boussole ou le soleil, puis suivez la flèche dorée.'
     },
-    'المتصفح لا يسمح بالموقع من ملف محلي. اختر مدينتك أو أدخل إحداثياتك.': {
-      en: 'The browser does not allow location from a local file. Choose your city or enter your coordinates.',
-      fr: 'Le navigateur ne permet pas la localisation depuis un fichier local. Choisissez votre ville ou saisissez vos coordonnées.'
+    'شغّل البوصلة': { en: 'Start the compass', fr: 'Activer la boussole' },
+    'جارٍ تشغيل البوصلة…': { en: 'Starting the compass…', fr: 'Activation de la boussole…' },
+    'بوصلة الهاتف تعمل: القرص يدور مع جهازك، والسهم الذهبي يشير إلى القبلة.': {
+      en: 'The phone compass is live: the dial turns with your device and the gold arrow points at the Qibla.',
+      fr: 'La boussole du téléphone fonctionne : le cadran tourne avec votre appareil et la flèche dorée indique la Qibla.'
+    },
+    'لا بوصلة في هذا الجهاز. القرص ثابت: وجّه أعلاه نحو الشمال ببوصلة حقيقية أو بالشمس، ثم اتّبع السهم الذهبي.': {
+      en: 'No compass on this device. The dial is fixed: point its top at north with a real compass or the sun, then follow the gold arrow.',
+      fr: 'Pas de boussole sur cet appareil. Le cadran est fixe : orientez son haut vers le nord avec une boussole ou le soleil, puis suivez la flèche dorée.'
+    },
+    'لم يُسمح بالبوصلة. القرص ثابت: وجّه أعلاه نحو الشمال ببوصلة حقيقية أو بالشمس.': {
+      en: 'Compass permission was refused. The dial is fixed: point its top at north with a real compass or the sun.',
+      fr: 'Autorisation de boussole refusée. Le cadran est fixe : orientez son haut vers le nord avec une boussole ou le soleil.'
+    },
+    'المتصفح لا يمنح الموضع إلا على اتصال آمن (https). اختر مدينتك أو أدخل إحداثياتك.': {
+      en: 'The browser only shares your location over a secure (https) connection. Pick your city or enter your coordinates.',
+      fr: 'Le navigateur ne partage votre position que sur une connexion sécurisée (https). Choisissez votre ville ou saisissez vos coordonnées.'
     },
     'جارٍ تحديد موضعك…': { en: 'Finding your position…', fr: 'Localisation en cours…' },
     'لم يصل موضعك في الوقت المتوقع. اختر مدينتك أو أدخل إحداثياتك.': {

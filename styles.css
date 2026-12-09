@@ -1254,6 +1254,8 @@ select.field__input { padding-inline-end: 0.5rem; cursor: pointer; }
   margin: clamp(0.9rem, 3vw, 1.5rem) auto 0;
 }
 .dial { width: min(18.5rem, 76vw); height: auto; display: block; }
+.dial { transform-origin: 50% 50%; }
+.qibla__compass { margin-block: 0 0.6rem; }
 .dial__ring { fill: none; stroke: var(--line-soft); stroke-width: 1; }
 .dial__ring--inner { stroke: rgba(197, 164, 109, 0.20); stroke-dasharray: 1 5; }
 .dial__tick { stroke: rgba(245, 240, 230, 0.16); stroke-width: 1; }
@@ -1301,7 +1303,7 @@ select.field__input { padding-inline-end: 0.5rem; cursor: pointer; }
 }
 .qibla__hint {
   max-width: 26rem;
-  margin: 1.05rem auto 0;
+  margin: 0.55rem auto 0.15rem;
   font-size: 0.77rem;
   line-height: 1.95;
   color: var(--ink-faint);

@@ -1,4 +1,4 @@
-/* القبلة: حساب محلي بالكامل، لا شبكة ولا إرسال للموضع */
+/* القبلة: الحساب داخل الصفحة، لا شبكة ولا إرسال للموضع. والبوصلة إن وُجدت في الجهاز تدير القرص. */
 (function () {
   'use strict';
 
@@ -74,6 +74,9 @@
   var lonIn = document.getElementById('qibla-lon');
   var applyBtn = document.getElementById('qibla-apply');
   var ticksEl = document.getElementById('qibla-ticks');
+  var dialEl = document.querySelector('.dial');
+  var hintEl = document.getElementById('qibla-hint');
+  var compBtn = document.getElementById('qibla-compass');
 
   function rad(d) { return d * Math.PI / 180; }
 
@@ -198,7 +201,7 @@
   function useGeo(auto) {
     if (geoBusy) { return; }
     if (!navigator.geolocation || !window.isSecureContext) {
-      if (!auto) { setStatus('المتصفح لا يسمح بالموقع من ملف محلي. اختر مدينتك أو أدخل إحداثياتك.'); }
+      if (!auto) { setStatus('المتصفح لا يمنح الموضع إلا على اتصال آمن (https). اختر مدينتك أو أدخل إحداثياتك.'); }
       return;
     }
     geoBusy = true;
@@ -223,11 +226,108 @@
     }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
   }
 
+  /* ---------- البوصلة الحيّة ---------- */
+
+  /* القرص يدور عكس اتجاه الجهاز بمقدار الزاوية التي يشير إليها أعلاه، فيبقى السهم على القبلة */
+  var COMPASS = { state: 'idle', heading: null, smooth: null, raf: 0, listening: false, saw: false, timer: 0 };
+
+  var HINT = {
+    idle: 'القرص ثابت ويُدار باليد: وجّه أعلاه نحو الشمال ببوصلة حقيقية أو بالشمس، ثم اتّبع السهم الذهبي.',
+    pending: 'جارٍ تشغيل البوصلة…',
+    live: 'بوصلة الهاتف تعمل: القرص يدور مع جهازك، والسهم الذهبي يشير إلى القبلة.',
+    unsupported: 'لا بوصلة في هذا الجهاز. القرص ثابت: وجّه أعلاه نحو الشمال ببوصلة حقيقية أو بالشمس، ثم اتّبع السهم الذهبي.',
+    denied: 'لم يُسمح بالبوصلة. القرص ثابت: وجّه أعلاه نحو الشمال ببوصلة حقيقية أو بالشمس.'
+  };
+
+  function setCompassState(st) {
+    COMPASS.state = st;
+    if (hintEl) { hintEl.textContent = T(HINT[st] || HINT.idle); }
+    if (compBtn) { compBtn.hidden = !(st === 'idle' || st === 'denied'); }
+  }
+
+  /* الاتجاه من الشمال الحقيقي: webkitCompassHeading إن وُجد، وإلا alpha مع علامة absolute */
+  function headingOf(e) {
+    if (e && typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading) && e.webkitCompassHeading >= 0) {
+      return e.webkitCompassHeading;
+    }
+    if (e && e.absolute === true && typeof e.alpha === 'number' && isFinite(e.alpha)) {
+      return (360 - e.alpha) % 360;
+    }
+    return null;
+  }
+
+  function applyDial() {
+    if (dialEl && COMPASS.smooth !== null) {
+      dialEl.style.transform = 'rotate(' + (-COMPASS.smooth).toFixed(2) + 'deg)';
+    }
+  }
+
+  function onOrient(e) {
+    var h = headingOf(e);
+    if (h === null) { return; }
+    COMPASS.saw = true;
+    COMPASS.heading = h;
+    if (COMPASS.state !== 'live') { setCompassState('live'); }
+    /* أول قراءة تُطبَّق فورًا، ثم يتولّى التنعيم بقية الحركة */
+    if (COMPASS.smooth === null) { COMPASS.smooth = h; applyDial(); }
+    if (!COMPASS.raf) { COMPASS.raf = requestAnimationFrame(tick); }
+  }
+
+  /* تنعيم دائري: أقصر مسار بين الزاويتين، فلا يقفز القرص عند عبور ٠/٣٦٠ */
+  function tick() {
+    COMPASS.raf = 0;
+    if (COMPASS.heading === null) { return; }
+    if (COMPASS.smooth === null) { COMPASS.smooth = COMPASS.heading; }
+    var d = ((COMPASS.heading - COMPASS.smooth + 540) % 360) - 180;
+    if (Math.abs(d) < 0.12) {
+      COMPASS.smooth = COMPASS.heading;
+    } else {
+      COMPASS.smooth = (COMPASS.smooth + d * 0.22 + 360) % 360;
+    }
+    applyDial();
+    if (Math.abs(d) >= 0.12) { COMPASS.raf = requestAnimationFrame(tick); }
+  }
+
+  function listenOrient() {
+    if (COMPASS.listening) { return; }
+    COMPASS.listening = true;
+    if ('ondeviceorientationabsolute' in window) {
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+    }
+    window.addEventListener('deviceorientation', onOrient, true);
+  }
+
+  /* iOS ١٣+ لا يمنح البوصلة إلا من لمسة المستخدم، فلا تُطلب إلا من زر */
+  function startCompass() {
+    if (COMPASS.state === 'live' || COMPASS.state === 'pending') { return; }
+    setCompassState('pending');
+    /* نُصغي أولًا: على iOS لا تصل الأحداث قبل الإذن، وعلى غيره تصل فورًا */
+    listenOrient();
+    var ask;
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        ask = DeviceOrientationEvent.requestPermission();
+      } else {
+        ask = 'granted';
+      }
+    } catch (err) { ask = 'granted'; }
+
+    Promise.resolve(ask).then(function (res) {
+      if (res !== 'granted') { setCompassState('denied'); return; }
+      COMPASS.saw = false;
+      clearTimeout(COMPASS.timer);
+      COMPASS.timer = setTimeout(function () {
+        if (!COMPASS.saw && COMPASS.state !== 'live') { setCompassState('unsupported'); }
+      }, 1500);
+    }).catch(function () { setCompassState('denied'); });
+  }
+
   /* ---------- التشغيل ---------- */
 
   function onLang() {
     paintCityOptions();
     renderStatus();
+    setCompassState(COMPASS.state);
     var p = read();
     if (p) { paint(p); }
   }
@@ -248,7 +348,8 @@
       if (sel.value) { chooseCity(sel.value); }
     });
 
-    if (geoBtn) { geoBtn.addEventListener('click', function () { useGeo(false); }); }
+    if (geoBtn) { geoBtn.addEventListener('click', function () { startCompass(); useGeo(false); }); }
+    if (compBtn) { compBtn.addEventListener('click', function () { startCompass(); }); }
 
     if (applyBtn) {
       applyBtn.addEventListener('click', function () {
@@ -265,12 +366,16 @@
       });
     }
 
-    /* من ملف محلّي لا يُطلب الموضع تلقائيًا: المتصفح لا يمنحه، فلا نترك القارئ أمام رسالة خطأ عند كل فتح */
-    if (!navigator.geolocation || !window.isSecureContext || location.protocol === 'file:') {
-      setStatus('المتصفح لا يسمح بالموقع من ملف محلي. اختر مدينتك أو أدخل إحداثياتك.');
+    /* لا يُطلب الموضع تلقائيًا إن كان المتصفح لا يمنحه هنا، فلا نترك القارئ أمام رسالة خطأ عند كل فتح */
+    var canGeo = !!navigator.geolocation && window.isSecureContext && location.protocol !== 'file:';
+    if (!canGeo) {
+      setStatus('المتصفح لا يمنح الموضع إلا على اتصال آمن (https). اختر مدينتك أو أدخل إحداثياتك.');
     } else {
       useGeo(true);
     }
+
+    /* القرص يبدأ ثابتًا ويُدار باليد حتى يصل اتجاه من البوصلة */
+    setCompassState('idle');
   }
 
   start();
