@@ -1,0 +1,36 @@
+/* نصّ الطبعة: اقتباسات حرفية من المصدر تحت ملخّص كل حدث */
+.sm__detail {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.sm__detail-h {
+  margin: 0;
+  font-family: var(--ui);
+  font-size: 0.74rem;
+  color: var(--gold);
+}
+.sm__quote {
+  margin: 0;
+  padding: 0.55rem 0.75rem 0.5rem;
+  border-inline-start: 2px solid var(--line-gold);
+  border-radius: 0 0.55rem 0.55rem 0;
+  background: var(--gold-wash);
+}
+.sm__quote blockquote {
+  margin: 0;
+  font-family: var(--dhikr);
+  font-size: 0.95rem;
+  line-height: 2.05;
+  color: var(--ink);
+  text-align: start;
+  text-wrap: pretty;
+}
+.sm__qsrc {
+  margin-top: 0.45rem;
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}

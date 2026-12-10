@@ -257,6 +257,30 @@
       card.appendChild(sum);
     }
 
+    if (ev.detail && ev.detail.length) {
+      var det = document.createElement('div');
+      det.className = 'sm__detail';
+      var dh = document.createElement('p');
+      dh.className = 'sm__detail-h';
+      dh.textContent = T('نصّ من الطبعة');
+      det.appendChild(dh);
+      for (var d = 0; d < ev.detail.length; d++) {
+        var fig = document.createElement('figure');
+        fig.className = 'sm__quote';
+        var bq = document.createElement('blockquote');
+        bq.dir = 'rtl';
+        bq.lang = 'ar';
+        bq.textContent = ev.detail[d].t;
+        fig.appendChild(bq);
+        var cap = document.createElement('figcaption');
+        cap.className = 'sm__qsrc';
+        cap.textContent = ev.detail[d].s;
+        fig.appendChild(cap);
+        det.appendChild(fig);
+      }
+      card.appendChild(det);
+    }
+
     if (ev.people && ev.people.length) {
       var chips = document.createElement('div');
       chips.className = 'tl__chips';
