@@ -407,6 +407,7 @@
 
   /* نصف صفحة مصحف: من موضع الوقوف حتى نبلغ نصف حروف الصفحة التي يبدأ منها */
   function portionFrom(s, a) {
+    if (!flat.length) { return null; }
     var idx = indexOfAyah(s, a);
     if (idx < 0) { idx = 0; }
     var page = flat[idx].p;
@@ -433,10 +434,54 @@
     }
     var c = cursor();
     var p = portionFrom(c.s, c.a);
+    if (!p) { return null; }        /* نصّ القرآن لسه ما وصلش */
     w = { date: todayKey(), s0: p.s0, a0: p.a0, s1: p.s1, a1: p.a1,
           start: p.start, end: p.end, done: false };
     write(WARD_KEY, w);
     return w;
+  }
+
+  /* نصّ القرآن ملف كبير (١.٤ م.ب) مش محتاجينه عشان الصفحة تظهر:
+     بنجيبه بعد أول رسم، وبنعيد رسم كارت الورد لما يوصل.
+     والترجمة كمان بتيجي وقت الحاجة بس. */
+  function loadScript(src, done) {
+    var el = document.createElement('script');
+    el.src = src;
+    el.async = true;
+    el.onload = done;
+    el.onerror = done;
+    document.head.appendChild(el);
+  }
+
+  function needTranslation() {
+    try { return !!(I18N && I18N.lang && I18N.lang() !== 'ar'); } catch (e) { return false; }
+  }
+
+  function afterQuranLoaded(after) {
+    QURAN = window.QURAN_DATA;
+    flat = [];
+    surahStart = {};
+    buildIndex();
+    if (!window.QURAN_TR && needTranslation()) {
+      loadScript('quran-tr.js', function () { after(); });
+      return;
+    }
+    after();
+  }
+
+  function ensureQuran(after) {
+    if (window.QURAN_DATA) { after(); return; }
+    var cache = window.QuranCache;
+    var cached = cache ? cache.get() : null;
+    if (cached) {
+      cache.inject(cached);
+      afterQuranLoaded(after);
+      return;
+    }
+    loadScript('quran-data.js', function () {
+      if (cache) { cache.prime(); }
+      afterQuranLoaded(after);
+    });
   }
 
   function surahName(n) { return QURAN.surahs[n - 1].name; }
@@ -816,6 +861,10 @@
 
   load();
   buildIndex();
+  ensureQuran(function () {
+    if (state.view === 'today') { renderToday(); }
+    else { render(); }
+  });
   I18N.start(applyLang);
   if (/^#(today|morning|evening)$/.test(location.hash || '')) {
     state.view = location.hash.slice(1);

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title data-i18n="الدروس — بنيان">الدروس — بنيان</title>
 <meta name="description" data-i18n-attr="content" data-i18n="دروس مسجّلة بصوت الشيخ، تُحدَّث من غير ما تنزّل التطبيق من جديد." content="دروس مسجّلة بصوت الشيخ، تُحدَّث من غير ما تنزّل التطبيق من جديد.">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.min.css">
 </head>
 <body class="page-lessons">
 <div class="page">
@@ -30,8 +30,6 @@
       <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
       <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
       <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
-      <a class="switch__btn switch__link" href="halia.html" data-i18n="حلية طالب العلم">حلية طالب العلم</a>
-      <a class="switch__btn switch__link" href="riyad.html" data-i18n="رياض الصالحين">رياض الصالحين</a>
       <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
       <a class="switch__btn switch__link" href="lessons.html" aria-current="page" aria-selected="true" data-i18n="الدروس">الدروس</a>
     </nav>
@@ -65,7 +63,16 @@
         <button class="ghost" type="button" id="ls-refresh" data-i18n="تحديث">تحديث</button>
       </span>
     </div>
-    <div class="ls__list" id="ls-courses-list"></div>
+        <a class="resume" id="ls-resume" href="#" hidden>
+      <span class="resume__body">
+        <span class="resume__kicker" data-i18n="كمّل من هنا">كمّل من هنا</span>
+        <span class="resume__title" id="ls-resume-title"></span>
+        <span class="resume__meta" id="ls-resume-meta"></span>
+      </span>
+      <span class="resume__chev" aria-hidden="true">›</span>
+    </a>
+
+<div class="ls__list" id="ls-courses-list"></div>
 
     <div class="ls__empty" id="ls-empty" hidden>
       <p class="ls__empty-title" id="ls-empty-title"></p>
@@ -136,10 +143,10 @@
 <p class="sr-only" id="live" aria-live="polite"></p>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
-<script src="i18n-data.js"></script>
-<script src="i18n.js"></script>
-<script src="nav.js"></script>
-<script src="lessons.js"></script>
-<script src="player-bar.js"></script>
+<script defer src="i18n-data.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="nav.min.js"></script>
+<script defer src="lessons.min.js"></script>
+<script defer src="player-bar.min.js"></script>
 </body>
 </html>

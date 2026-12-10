@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title data-i18n="بنيان — أذكار الصباح والمساء">بنيان — أذكار الصباح والمساء</title>
 <meta name="description" data-i18n-attr="content" data-i18n="أذكار الصباح والمساء: نصّ كل ذكر، وعدّاد للتكرارات، وحفظ للتقدّم في المتصفح. ومعها حديثان يتغيّران كل يوم ووردٌ من القرآن، ومصحف كامل." content="أذكار الصباح والمساء: نصّ كل ذكر، وعدّاد للتكرارات، وحفظ للتقدّم في المتصفح. ومعها حديثان يتغيّران كل يوم ووردٌ من القرآن، ومصحف كامل.">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.min.css">
 </head>
 <body>
 <div class="page">
@@ -33,8 +33,6 @@
       <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
       <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
       <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
-      <a class="switch__btn switch__link" href="halia.html" data-i18n="حلية طالب العلم">حلية طالب العلم</a>
-      <a class="switch__btn switch__link" href="riyad.html" data-i18n="رياض الصالحين">رياض الصالحين</a>
       <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
       <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
     </nav>
@@ -98,14 +96,30 @@
 
 <p class="sr-only" id="live" aria-live="polite"></p>
 
-<script src="quran-data.js"></script>
-<script src="quran-tr.js"></script>
-<script src="he/daily.js"></script>
-<script src="data.js"></script>
-<script src="i18n-data.js"></script>
-<script src="i18n.js"></script>
-<script src="nav.js"></script>
-<script src="app.js"></script>
-<script src="player-bar.js"></script>
+<script defer src="he/daily.js"></script>
+<script defer src="data.js"></script>
+<script defer src="i18n-data.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="nav.min.js"></script>
+<script defer src="quran-cache.js"></script>
+<script defer src="app.min.js"></script>
+<section class="reminders" id="reminders" hidden>
+  <h2 class="reminders__title" data-i18n="تذكير الأذكار">تذكير الأذكار</h2>
+  <p class="reminders__note" data-i18n="تنبيه يومي على جهازك. غيّر الوقت أو اقفله من هنا.">تنبيه يومي على جهازك. غيّر الوقت أو اقفله من هنا.</p>
+  <div class="reminders__row">
+    <span class="reminders__label" data-i18n="أذكار الصباح">أذكار الصباح</span>
+    <input class="reminders__time" type="time" id="rm-morning-at" value="06:00" aria-label="وقت أذكار الصباح" />
+    <label class="reminders__switch"><input type="checkbox" id="rm-morning-on" /><span data-i18n="مفعّل">مفعّل</span></label>
+  </div>
+  <div class="reminders__row">
+    <span class="reminders__label" data-i18n="أذكار المساء">أذكار المساء</span>
+    <input class="reminders__time" type="time" id="rm-evening-at" value="18:00" aria-label="وقت أذكار المساء" />
+    <label class="reminders__switch"><input type="checkbox" id="rm-evening-on" /><span data-i18n="مفعّل">مفعّل</span></label>
+  </div>
+  <p class="reminders__state" id="rm-state" hidden></p>
+</section>
+
+<script defer src="player-bar.min.js"></script>
+<script defer src="reminders.min.js"></script>
 </body>
 </html>

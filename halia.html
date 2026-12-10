@@ -6,7 +6,8 @@
 <meta name="color-scheme" content="dark">
 <title>حلية طالب العلم — بنيان</title>
 <meta name="description" content="حلية طالب العلم لبكر بن عبد الله أبو زيد: نصّ الكتاب كاملًا، فصوله كما في الطبعة، بالتشكيل، ومع كلّ فصلٍ صفحاته من الطبعة.">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.min.css">
+<link rel="stylesheet" href="book-reader.css">
 <style>
 .hl__book { display: flex; flex-direction: column; gap: 0.55rem; }
 .hl__book-h { margin: 0; font-family: var(--dhikr); font-size: 1.2rem; line-height: 1.8; color: var(--gold); }
@@ -79,8 +80,6 @@
       <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
       <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
       <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
-      <a class="switch__btn switch__link" href="riyad.html" data-i18n="رياض الصالحين">رياض الصالحين</a>
-      <a class="switch__btn switch__link" href="halia.html" aria-current="page" aria-selected="true" data-i18n="حلية طالب العلم">حلية طالب العلم</a>
       <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
       <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
     </nav>
@@ -119,11 +118,13 @@
 
 <p class="sr-only" id="live" aria-live="polite"></p>
 
-<script src="halia-data.js"></script>
-<script src="i18n-data.js"></script>
-<script src="i18n.js"></script>
-<script src="nav.js"></script>
-<script src="halia.js"></script>
-<script src="player-bar.js"></script>
+<script defer src="halia-data.js"></script>
+<script defer src="i18n-data.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="nav.min.js"></script>
+<script defer src="halia.min.js"></script>
+<script defer src="vendor/page-flip.browser.js"></script>
+<script defer src="book-reader.js"></script>
+<script defer src="player-bar.min.js"></script>
 </body>
 </html>

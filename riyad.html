@@ -6,7 +6,8 @@
 <meta name="color-scheme" content="dark">
 <title data-i18n="رياض الصالحين — بنيان">رياض الصالحين — بنيان</title>
 <meta name="description" data-i18n-attr="content" data-i18n="من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته." content="من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته.">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.min.css">
+<link rel="stylesheet" href="book-reader.css">
 <style>
 .rd__tools { display: flex; flex-direction: column; gap: 0.7rem; }
 .rd__chap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
@@ -89,8 +90,6 @@
       <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
       <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
       <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
-      <a class="switch__btn switch__link" href="halia.html" data-i18n="حلية طالب العلم">حلية طالب العلم</a>
-      <a class="switch__btn switch__link" href="riyad.html" aria-current="page" aria-selected="true" data-i18n="رياض الصالحين">رياض الصالحين</a>
       <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
       <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
     </nav>
@@ -123,11 +122,13 @@
 
 <p class="sr-only" id="live" aria-live="polite"></p>
 
-<script src="riyad-data.js"></script>
-<script src="i18n-data.js"></script>
-<script src="i18n.js"></script>
-<script src="nav.js"></script>
-<script src="riyad.js"></script>
-<script src="player-bar.js"></script>
+<script defer src="riyad-data.js"></script>
+<script defer src="i18n-data.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="nav.min.js"></script>
+<script defer src="riyad.min.js"></script>
+<script defer src="vendor/page-flip.browser.js"></script>
+<script defer src="book-reader.js"></script>
+<script defer src="player-bar.min.js"></script>
 </body>
 </html>

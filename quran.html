@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title data-i18n="المصحف — بنيان">المصحف — بنيان</title>
 <meta name="description" data-i18n-attr="content" data-i18n="المصحف كاملًا: ١١٤ سورة برسم مصحف المدينة النبوية، مع موضع محفوظ يعود إليه القارئ." content="المصحف كاملًا: ١١٤ سورة برسم مصحف المدينة النبوية، مع موضع محفوظ يعود إليه القارئ.">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.min.css">
 </head>
 <body>
 <div class="page">
@@ -30,8 +30,6 @@
       <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
       <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
       <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
-      <a class="switch__btn switch__link" href="halia.html" data-i18n="حلية طالب العلم">حلية طالب العلم</a>
-      <a class="switch__btn switch__link" href="riyad.html" data-i18n="رياض الصالحين">رياض الصالحين</a>
       <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
       <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
     </nav>
@@ -79,13 +77,14 @@
 <p class="sr-only" id="live" aria-live="polite"></p>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
-<script src="quran-data.js"></script>
-<script src="quran-tr.js"></script>
-<script src="i18n-data.js"></script>
-<script src="i18n.js"></script>
-<script src="nav.js"></script>
-<script src="quran.js"></script>
-<script src="tilawa.js"></script>
-<script src="player-bar.js"></script>
+<script src="quran-cache.js" data-boot="1"></script>
+<script>/* الترجمة (١.٨ م.ب) بتيجي بس لو اللغة مش عربي */
+try { var __l = localStorage.getItem('adhkar.lang.v1'); if (__l && __l !== 'ar') { document.write('<scr' + 'ipt defer src="quran-tr.js"><\/scr' + 'ipt>'); } } catch (e) { }</script>
+<script defer src="i18n-data.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="nav.min.js"></script>
+<script defer src="quran.min.js"></script>
+<script defer src="tilawa.min.js"></script>
+<script defer src="player-bar.min.js"></script>
 </body>
 </html>
