@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title data-i18n="المصحف — أذكار الصباح والمساء">المصحف — أذكار الصباح والمساء</title>
+<title data-i18n="المصحف — بنيان">المصحف — بنيان</title>
 <meta name="description" data-i18n-attr="content" data-i18n="المصحف كاملًا: ١١٤ سورة برسم مصحف المدينة النبوية، مع موضع محفوظ يعود إليه القارئ." content="المصحف كاملًا: ١١٤ سورة برسم مصحف المدينة النبوية، مع موضع محفوظ يعود إليه القارئ.">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -30,6 +30,7 @@
       <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
       <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
       <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+      <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
     </nav>
   </header>
 
@@ -48,6 +49,7 @@
         <p class="reader__meta" id="reader-meta"></p>
       </div>
       <div class="reader__tools">
+        <button class="ghost ghost--gold" type="button" id="tilawa-start" data-i18n="تلاوة السورة">تلاوة السورة</button>
         <a class="ghost" href="quran.html" data-i18n="قائمة السور">قائمة السور</a>
         <button class="ghost" type="button" id="bookmark-here" data-i18n="احفظ أول السورة">احفظ أول السورة</button>
       </div>
@@ -80,5 +82,7 @@
 <script src="i18n.js"></script>
 <script src="nav.js"></script>
 <script src="quran.js"></script>
+<script src="tilawa.js"></script>
+<script src="player-bar.js"></script>
 </body>
 </html>

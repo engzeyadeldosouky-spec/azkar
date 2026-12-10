@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title data-i18n="الدروس — بنيان">الدروس — بنيان</title>
+<meta name="description" data-i18n-attr="content" data-i18n="دروس مسجّلة بصوت الشيخ، تُحدَّث من غير ما تنزّل التطبيق من جديد." content="دروس مسجّلة بصوت الشيخ، تُحدَّث من غير ما تنزّل التطبيق من جديد.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-lessons">
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title" data-i18n="الدروس">الدروس</h1>
+    <p class="masthead__note" data-i18n="دروس مسجّلة بصوت الشيخ. تُحدَّث من غير ما تنزّل التطبيق من جديد.">دروس مسجّلة بصوت الشيخ. تُحدَّث من غير ما تنزّل التطبيق من جديد.</p>
+
+    <div class="lang" role="group" data-i18n-aria="اللغة" aria-label="اللغة">
+      <button class="lang__btn" type="button" data-lang="ar" aria-pressed="true">عربي</button>
+      <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button class="lang__btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <a class="switch__btn switch__link" href="index.html#today" data-i18n="النهاردة">النهاردة</a>
+      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
+      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
+      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+      <a class="switch__btn switch__link" href="lessons.html" aria-current="page" aria-selected="true" data-i18n="الدروس">الدروس</a>
+    </nav>
+  </header>
+
+  <p class="ls__banner" id="ls-banner" hidden></p>
+  <p class="ls__pull" id="ls-pull" hidden></p>
+
+  <!-- ---------- شاشة الكود ---------- -->
+  <section class="ls" id="ls-code" hidden>
+    <div class="ls__head">
+      <h2 class="kicker" data-i18n="أدخل كود الدروس">أدخل كود الدروس</h2>
+    </div>
+    <p class="ls__code-note" data-i18n="الكود اللي وصلك من اللي بعتلك التطبيق.">الكود اللي وصلك من اللي بعتلك التطبيق.</p>
+    <div class="ls__code-form">
+      <input class="ls__code-input" id="code-input" type="text" dir="ltr" inputmode="latin"
+             autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"
+             placeholder="XXXX-XXXX" aria-label="كود الدروس" />
+      <button class="ghost ghost--gold" type="button" id="code-save" data-i18n="دخول">دخول</button>
+    </div>
+    <p class="ls__code-err" id="code-err" hidden></p>
+    <p class="ls__code-diag" id="code-diag" hidden></p>
+  </section>
+
+  <!-- ---------- الشاشة الأولى: الدورات ---------- -->
+  <section class="ls" id="ls-courses">
+    <div class="ls__head">
+      <h2 class="kicker" data-i18n="الدورات">الدورات</h2>
+      <span class="ls__head-actions">
+        <button class="ghost" type="button" id="ls-code-change" data-i18n="تغيير الكود">تغيير الكود</button>
+        <button class="ghost" type="button" id="ls-refresh" data-i18n="تحديث">تحديث</button>
+      </span>
+    </div>
+    <div class="ls__list" id="ls-courses-list"></div>
+
+    <div class="ls__empty" id="ls-empty" hidden>
+      <p class="ls__empty-title" id="ls-empty-title"></p>
+      <p class="ls__empty-text" id="ls-empty-text"></p>
+      <button class="ghost ghost--gold" type="button" id="ls-retry" data-i18n="حاول مرة أخرى">حاول مرة أخرى</button>
+    </div>
+  </section>
+
+  <!-- ---------- الشاشة الثانية: دروس الدورة ---------- -->
+  <section class="ls" id="ls-course" hidden>
+    <div class="ls__head">
+      <a class="ghost" href="lessons.html" data-i18n="الدورات">الدورات</a>
+      <button class="ghost" type="button" id="ls-refresh-2" data-i18n="تحديث">تحديث</button>
+    </div>
+    <header class="ls__course-head">
+      <h2 class="ls__course-title" id="ls-course-title"></h2>
+      <p class="ls__course-meta" id="ls-course-meta"></p>
+    </header>
+    <ol class="ls__lessons" id="ls-lessons-list"></ol>
+    <p class="ls__none" id="ls-no-lessons" hidden data-i18n="لا توجد دروس في هذه الدورة بعد.">لا توجد دروس في هذه الدورة بعد.</p>
+  </section>
+
+  <!-- ---------- الشاشة الثالثة: الدرس ---------- -->
+  <section class="ls" id="ls-lesson" hidden>
+    <div class="ls__head">
+      <a class="ghost" id="ls-back" href="#" data-i18n="رجوع">رجوع</a>
+      <span class="ls__badge" id="ls-cached" hidden data-i18n="نسخة محفوظة">نسخة محفوظة</span>
+    </div>
+
+    <article class="lp">
+      <p class="lp__course" id="lp-course"></p>
+      <h2 class="lp__title" id="lp-title"></h2>
+      <p class="lp__meta" id="lp-meta"></p>
+
+      <div class="lp__seek">
+        <span class="lp__t" id="lp-cur">٠:٠٠</span>
+        <input class="lp__range" id="lp-range" type="range" min="0" max="1000" value="0" step="1" aria-label="موضع الدرس">
+        <span class="lp__t" id="lp-dur">٠:٠٠</span>
+      </div>
+
+      <div class="lp__controls">
+        <button class="lp__skip" type="button" id="lp-back15" aria-label="رجوع ١٥ ثانية">−١٥</button>
+        <button class="lp__play" type="button" id="lp-play" aria-label="تشغيل">▶</button>
+        <button class="lp__skip" type="button" id="lp-fwd15" aria-label="تقديم ١٥ ثانية">+١٥</button>
+      </div>
+
+      <div class="lp__row">
+        <div class="lp__speeds" id="lp-speeds" role="group" aria-label="سرعة التشغيل"></div>
+        <button class="ghost" type="button" id="lp-dl" data-i18n="تحميل">تحميل</button>
+      </div>
+
+      <p class="lp__summary" id="lp-summary" hidden></p>
+
+      <nav class="lp__foot">
+        <button class="ghost" type="button" id="lp-prev" data-i18n="الدرس السابق">الدرس السابق</button>
+        <span class="lp__pos" id="lp-pos"></span>
+        <button class="ghost" type="button" id="lp-next" data-i18n="الدرس التالي">الدرس التالي</button>
+      </nav>
+    </article>
+  </section>
+
+  <footer class="footer">
+    <p class="footer__source" data-source="lessons"></p>
+  </footer>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
+<script src="nav.js"></script>
+<script src="lessons.js"></script>
+<script src="player-bar.js"></script>
+</body>
+</html>
