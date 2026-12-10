@@ -45,11 +45,22 @@
   wrap.className = 'bk';
   wrap.innerHTML =
     '<div class="bk__bar">' +
-      '<button class="bk__btn" type="button" id="bk-prev">‹ السابق</button>' +
+      '<button class="bk__btn bk__nav" type="button" id="bk-prev">' +
+        '<span class="bk__ico" aria-hidden="true">‹</span>' +
+        '<span class="bk__nav-txt">السابق</span>' +
+      '</button>' +
       '<span class="bk__pos" id="bk-pos" role="status" aria-live="polite"></span>' +
-      '<button class="bk__btn" type="button" id="bk-next">التالي ›</button>' +
-      '<button class="bk__btn bk__fs" type="button" id="bk-fs" aria-pressed="false">' +
-        '<span class="bk__fs-ico" aria-hidden="true">⛶</span>' +
+      '<button class="bk__btn bk__nav" type="button" id="bk-next">' +
+        '<span class="bk__nav-txt">التالي</span>' +
+        '<span class="bk__ico" aria-hidden="true">›</span>' +
+      '</button>' +
+      '<button class="bk__btn bk__fs" type="button" id="bk-fs" aria-pressed="false" aria-label="ملء الشاشة">' +
+        '<svg class="bk__fs-ico bk__fs-ico--open" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+          '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>' +
+        '<svg class="bk__fs-ico bk__fs-ico--close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+          '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>' +
         '<span class="bk__fs-txt">ملء الشاشة</span>' +
       '</button>' +
     '</div>' +
@@ -329,6 +340,7 @@
     if (fsBtn) {
       fsBtn.setAttribute('aria-pressed', full ? 'true' : 'false');
       fsBtn.setAttribute('aria-label', full ? 'إغلاق ملء الشاشة' : 'ملء الشاشة');
+      fsBtn.classList.toggle('is-on', full);
       var t = fsBtn.querySelector('.bk__fs-txt');
       if (t) { t.textContent = full ? 'إغلاق' : 'ملء الشاشة'; }
     }
