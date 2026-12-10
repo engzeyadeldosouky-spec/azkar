@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>كتب — بنيان</title>
+<meta name="description" content="كتب بنيان في مكان واحد: لكلّ كتابٍ غلافه وبطاقته، وما فيه، وما توفّر منه حتى الآن، ونصّه كما في طبعته.">
+<link rel="stylesheet" href="styles.css">
+<style>
+.kt__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+.kt__card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: rgba(24, 35, 45, 0.28);
+  overflow: hidden;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.kt__card:hover { border-color: var(--line); }
+.kt__card:active { transform: translateY(1px); }
+.kt__card:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+.kt__cover { display: block; }
+.kt__svg { display: block; width: 100%; height: auto; }
+.kt__body { display: flex; flex-direction: column; gap: 0.28rem; padding: 0.6rem 0.65rem 0.7rem; }
+.kt__title { font-family: var(--dhikr); font-size: 1rem; line-height: 1.5; color: var(--ivory); }
+.kt__author { font-size: 0.68rem; color: var(--ink-faint); }
+.kt__desc { font-size: 0.73rem; line-height: 1.75; color: var(--ink-soft); }
+.kt__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.1rem; }
+.kt__tag {
+  font-size: 0.63rem;
+  color: var(--gold);
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  padding: 0.02rem 0.45rem;
+  background: var(--gold-wash);
+  white-space: nowrap;
+}
+.kt__go { margin-top: 0.35rem; font-size: 0.7rem; color: var(--gold); }
+.kt__note {
+  margin: 1.3rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.9;
+  color: var(--ink-faint);
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .kt__grid { gap: 0.7rem; }
+  .kt__desc { font-size: 0.7rem; }
+}
+</style>
+</head>
+<body class="page-hadith">
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title" data-i18n="كتب">كتب</h1>
+    <p class="masthead__note" data-i18n="الكتب في مكانٍ واحد: لكلّ كتابٍ غلافه وبطاقته، وما فيه، وما توفّر منه حتى الآن.">الكتب في مكانٍ واحد: لكلّ كتابٍ غلافه وبطاقته، وما فيه، وما توفّر منه حتى الآن.</p>
+
+    <div class="lang" role="group" data-i18n-aria="اللغة" aria-label="اللغة">
+      <button class="lang__btn" type="button" data-lang="ar" aria-pressed="true">عربي</button>
+      <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button class="lang__btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <a class="switch__btn switch__link" href="index.html#today" data-i18n="النهاردة">النهاردة</a>
+      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
+      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
+      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="kutub.html" aria-current="page" aria-selected="true" data-i18n="كتب">كتب</a>
+      <a class="switch__btn switch__link" href="riyad.html" data-i18n="رياض الصالحين">رياض الصالحين</a>
+      <a class="switch__btn switch__link" href="halia.html" data-i18n="حلية طالب العلم">حلية طالب العلم</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+      <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
+    </nav>
+  </header>
+
+  <main class="panel panel--lib">
+    <p class="lib__count" id="kt-count" role="status"></p>
+    <div class="kt__grid" id="kt-grid"></div>
+    <p class="kt__note">كلّ نصٍّ يُنقل من طبعته كما هو، بالتشكيل، ومع كلّ نصٍّ مصدره. والكتب تُضاف واحدةً بعد واحدة.</p>
+  </main>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script src="kutub-data.js"></script>
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
+<script src="nav.js"></script>
+<script src="kutub.js"></script>
+<script src="player-bar.js"></script>
+</body>
+</html>
