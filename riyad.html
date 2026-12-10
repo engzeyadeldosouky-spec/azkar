@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title data-i18n="رياض الصالحين — بنيان">رياض الصالحين — بنيان</title>
+<meta name="description" data-i18n-attr="content" data-i18n="من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته." content="من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته.">
+<link rel="stylesheet" href="styles.css">
+<style>
+.rd__tools { display: flex; flex-direction: column; gap: 0.7rem; }
+.rd__chap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.rd__h {
+  margin: 1.6rem 0 0;
+  font-family: var(--dhikr);
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
+  line-height: 1.9;
+  color: var(--gold);
+  border-block-end: 1px solid var(--line-soft);
+  padding-block-end: 0.5rem;
+}
+.rd__h:first-of-type { margin-top: 0.4rem; }
+.rd__basmala {
+  margin: 0.7rem 0 0;
+  font-family: var(--dhikr);
+  font-size: 1.02rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.rd__open { margin: 0.7rem 0 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.rd__open p {
+  margin: 0;
+  font-family: var(--dhikr);
+  font-size: 0.98rem;
+  line-height: 1.95;
+  color: var(--ink-soft);
+  padding-inline-start: 0.65rem;
+  border-inline-start: 2px solid var(--line-gold);
+}
+.rd__list { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.9rem; }
+.rd__card { position: relative; padding-inline-start: 2.9rem; }
+.rd__num {
+  position: absolute;
+  inset-inline-start: 0.85rem;
+  inset-block-start: 0.95rem;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  color: var(--gold);
+  background: var(--gold-wash);
+  padding: 0 0.3rem;
+}
+.rd__copy {
+  margin-inline-start: auto;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.55rem;
+}
+.rd__copy.is-done { color: var(--gold); border-color: var(--line-gold); }
+@media (max-width: 480px) {
+  .rd__card { padding-inline-start: 2.4rem; }
+  .rd__num { inset-inline-start: 0.55rem; }
+}
+</style>
+</head>
+<body class="page-hadith">
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title" data-i18n="رياض الصالحين">رياض الصالحين</h1>
+    <p class="masthead__note" data-i18n="من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته.">من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته.</p>
+
+    <div class="lang" role="group" data-i18n-aria="اللغة" aria-label="اللغة">
+      <button class="lang__btn" type="button" data-lang="ar" aria-pressed="true">عربي</button>
+      <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button class="lang__btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <a class="switch__btn switch__link" href="index.html#today" data-i18n="النهاردة">النهاردة</a>
+      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
+      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
+      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="riyad.html" aria-current="page" aria-selected="true" data-i18n="رياض الصالحين">رياض الصالحين</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+      <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
+    </nav>
+  </header>
+
+  <main class="panel panel--lib">
+    <form class="rd__tools" id="rd-form" role="search">
+      <input class="field__input lib__q" id="rd-q" type="search" dir="auto" autocomplete="off"
+             data-i18n-attr="placeholder" data-i18n="ابحث في نصوص الأبواب"
+             placeholder="ابحث في نصوص الأبواب" aria-label="ابحث في نصوص الأبواب">
+      <div class="rd__chap">
+        <label class="field field--inline">
+          <span class="field__label" data-i18n="الباب">الباب</span>
+          <select class="field__input" id="rd-chap"></select>
+        </label>
+      </div>
+    </form>
+
+    <p class="lib__count" id="rd-count" role="status"></p>
+    <div class="rd__list" id="rd-list"></div>
+
+    <footer class="footer">
+      <p class="footer__source"><span data-i18n="النصّ منقول كما هو من رياض الصالحين، طبعة مؤسسة الرسالة (ت الرسالة الثاني)، بالتشكيل، دون تغيير. رقم كلّ حديث هو ترقيمه في هذه الطبعة، والصفحة صفحة الطبعة.">النصّ منقول كما هو من رياض الصالحين، طبعة مؤسسة الرسالة (ت الرسالة الثاني)، بالتشكيل، دون تغيير. رقم كلّ حديث هو ترقيمه في هذه الطبعة، والصفحة صفحة الطبعة.</span>
+        <a class="footer__link" href="https://shamela.ws/book/12014" target="_blank" rel="noopener">shamela.ws</a>
+      </p>
+    </footer>
+  </main>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script src="riyad-data.js"></script>
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
+<script src="nav.js"></script>
+<script src="riyad.js"></script>
+<script src="player-bar.js"></script>
+</body>
+</html>
