@@ -9,31 +9,72 @@
 .bk__btn:disabled { opacity: 0.35; cursor: default; }
 .bk__pos { font-family: var(--ui, system-ui, sans-serif); font-size: 0.74rem; color: var(--ink-faint, #9b9384); }
 .bk__flip { margin: 0 auto; }
+/* ورق: عاجي دافئ + نسيج ألياف خفيف (SVG مضمّن، صفر طلبات شبكة) + ظلّ عند الكعب */
 .bk__page {
   position: relative; box-sizing: border-box; height: 100%; overflow: hidden;
-  padding: 1.05rem 1.05rem 2rem; color: #2a2118; background: #f7f0e2;
+  padding: 1.05rem 1.05rem 2rem; color: #2b221a;
   font-family: var(--dhikr, "Amiri", serif); font-size: 1rem; line-height: 2.02;
   direction: rtl; text-align: start;
+  background-color: #f8f1e3;
+  background-image:
+    radial-gradient(140% 100% at 50% -10%, rgba(255, 253, 246, 0.95) 0%, rgba(247, 238, 221, 0.92) 45%, rgba(237, 225, 202, 0.96) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23f)' opacity='0.085'/></svg>");
+  background-blend-mode: multiply, normal;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(146, 116, 74, 0.15);
 }
+/* ظلّ الثنية من ناحية الكعب، وخفّة عند الحافة الخارجية */
+.bk__page--r { box-shadow: inset 0 0 0 1px rgba(146, 116, 74, 0.15), inset 26px 0 34px -24px rgba(88, 62, 34, 0.5); }
+.bk__page--l { box-shadow: inset 0 0 0 1px rgba(146, 116, 74, 0.15), inset -26px 0 34px -24px rgba(88, 62, 34, 0.5); }
 .bk__page::after {
   content: ""; position: absolute; inset: 0.45rem; pointer-events: none;
   border: 1px solid rgba(120, 96, 62, 0.14); border-radius: 0.35rem;
 }
 .bk__body > * { margin: 0.5rem 0 0; }
 .bk__body > *:first-child { margin-top: 0; }
-/* نصوص الكتاب ألوانها في الصفحة الأصلية فاتحة للمظهر الغامق، فنعيدها هنا */
-.bk__body, .bk__body p, .bk__body h2, .bk__body h3, .bk__body span, .bk__body div, .bk__body dl, .bk__body dd, .bk__body dt {
-  color: #2a2118;
+/* نصوص الكتاب: كلّها على لون الحبر نفسه، ولا بطاقات داكنة داخل الورقة */
+.bk__body, .bk__body * { color: #241c14 !important; opacity: 1 !important; text-shadow: none !important; }
+.bk__body article, .bk__body .hcard, .bk__body .rd__card, .bk__body section, .bk__body .hl__sec,
+.bk__body div, .bk__body dl, .bk__body dd, .bk__body .hcard__sharh {
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 0 !important; padding: 0 !important; margin: 0.5rem 0 0 !important;
 }
-.bk__body .hl__h, .bk__body .rd__title { font-family: var(--ui, system-ui, sans-serif); font-size: 1rem; color: #6b4f26; }
-.bk__body .hl__range, .bk__body .rd__range { font-family: var(--ui, system-ui, sans-serif); font-size: 0.66rem; color: #8a7a5f; }
-.bk__body .hl__sub { font-family: var(--ui, system-ui, sans-serif); font-size: 0.9rem; color: #4a3a26; }
-.bk__body .hl__cite, .bk__body .hcard__meta, .bk__body .rd__num { font-family: var(--ui, system-ui, sans-serif); font-size: 0.64rem; color: #8a7a5f; }
-.bk__body .hcard__text { font-family: var(--dhikr, "Amiri", serif); font-size: 1rem; line-height: 2.02; color: #2a2118; }
-.bk__body .bk__hit { background: rgba(214, 178, 96, 0.3); border-radius: 0.3rem; }
+.bk__body > *:first-child { margin-top: 0 !important; }
+.bk__body .hcard__text, .bk__body p { font-family: var(--dhikr, "Amiri", serif); font-size: 1rem; line-height: 2.02; }
+.bk__body .hl__h, .bk__body .rd__title { font-family: var(--ui, system-ui, sans-serif); font-size: 1rem; color: #6b4f26 !important; }
+.bk__body .hl__range, .bk__body .rd__range { font-family: var(--ui, system-ui, sans-serif); font-size: 0.66rem; color: #8a7a5f !important; }
+.bk__body .hl__sub { font-family: var(--ui, system-ui, sans-serif); font-size: 0.9rem; color: #4a3a26 !important; }
+.bk__body .hl__cite, .bk__body .hcard__meta, .bk__body .rd__num, .bk__body .rd__copy { font-family: var(--ui, system-ui, sans-serif); font-size: 0.64rem; color: #8a7a5f !important; }
+.bk__body .rd__copy, .bk__body .hcard__grade { display: none !important; }
+.bk__body .bk__hit { background: rgba(214, 178, 96, 0.3) !important; border-radius: 0.3rem; }
 .bk__num {
   position: absolute; bottom: 0.6rem; left: 0; right: 0; text-align: center;
   font-family: var(--ui, system-ui, sans-serif); font-size: 0.64rem; color: #9a8a6d;
+}
+/* زر ملء الشاشة */
+.bk__bar { flex-wrap: wrap; }
+.bk__fs {
+  display: inline-flex; align-items: center; gap: 0.32rem;
+  border-color: rgba(214, 178, 96, 0.55); color: #e8cf9a;
+}
+.bk__fs-ico { font-size: 0.95rem; line-height: 1; }
+.bk__fs[aria-pressed="true"] { background: rgba(214, 178, 96, 0.18); color: #f6e3b8; }
+/* الشاشة الكاملة: الكتاب وحده يغطّي الشاشة، بلا شريط ولا رأس ولا بحث */
+html.bk-full, html.bk-full body { overflow: hidden; }
+html.bk-full .bk {
+  position: fixed; inset: 0; z-index: 400; margin: 0;
+  padding: 0.4rem 0.4rem 0.55rem;
+  background: var(--bg, #0d141a);
+  display: flex; flex-direction: column; gap: 0.3rem;
+}
+html.bk-full .bk__bar { margin: 0; }
+html.bk-full .bk__flip { margin: auto; }
+html.bk-full .bk__hint { margin: 0; }
+html.bk-full .bk__btn { background: rgba(255, 255, 255, 0.09); }
+html.bk-full .bk__fs { background: rgba(214, 178, 96, 0.2); }
+@media (max-width: 430px) {
+  .bk__fs-txt { display: none; }
+  .bk__fs { padding: 0.45rem 0.6rem; }
 }
 .bk__hint { margin: 0.55rem 0 0; text-align: center; font-family: var(--ui, system-ui, sans-serif); font-size: 0.68rem; color: var(--ink-faint, #9b9384); }
 .bk__src { display: none !important; }

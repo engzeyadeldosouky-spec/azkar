@@ -16,11 +16,6 @@
     <h1 class="masthead__title" data-i18n="المصحف">المصحف</h1>
     <p class="masthead__note" data-i18n="١١٤ سورة · ٦٢٣٦ آية · رسم مصحف المدينة. اضغط على أي آية ليُحفظ موضعك.">١١٤ سورة · ٦٢٣٦ آية · رسم مصحف المدينة. اضغط على أي آية ليُحفظ موضعك.</p>
 
-    <div class="lang" role="group" data-i18n-aria="اللغة" aria-label="اللغة">
-      <button class="lang__btn" type="button" data-lang="ar" aria-pressed="true">عربي</button>
-      <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
-      <button class="lang__btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
-    </div>
 
     <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
       <a class="switch__btn switch__link" href="index.html#today" data-i18n="النهاردة">النهاردة</a>
@@ -78,8 +73,6 @@
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
 <script src="quran-cache.js" data-boot="1"></script>
-<script>/* الترجمة (١.٨ م.ب) بتيجي بس لو اللغة مش عربي */
-try { var __l = localStorage.getItem('adhkar.lang.v1'); if (__l && __l !== 'ar') { document.write('<scr' + 'ipt defer src="quran-tr.js"><\/scr' + 'ipt>'); } } catch (e) { }</script>
 <script defer src="i18n-data.js"></script>
 <script defer src="i18n.min.js"></script>
 <script defer src="nav.min.js"></script>

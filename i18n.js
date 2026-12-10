@@ -251,6 +251,24 @@
     "تعذّر قراءة معرّف الجهاز. اقفل التطبيق وافتحه تاني، ولو المشكلة فضلت كلّم اللي بعتلك التطبيق.": { en: "Could not read this device's ID. Close the app and open it again; if it still fails, contact whoever gave you the app.", fr: "Impossible de lire l’identifiant de cet appareil. Fermez l’application et rouvrez-la ; si le problème persiste, contactez la personne qui vous a donné l’application." },
     "الخادم رفض الطلب: بيانات الكود أو الجهاز ناقصة (400). خُد سكرين شوت للشاشة دي وابعتها.": { en: "The server rejected the request: the code or device details were missing (400). Take a screenshot of this screen and send it.", fr: "Le serveur a refusé la demande : le code ou les informations de l’appareil manquaient (400). Faites une capture de cet écran et envoyez-la." },
     "تعذّر تحميل الدروس": { en: "Could not load the lessons", fr: "Impossible de charger les leçons" },
+    "كمّل من هنا": { en: "Continue where you stopped", fr: "Reprendre où vous vous êtes arrêté" },
+    "خلصت": { en: "Finished", fr: "Terminé" },
+    "في النص": { en: "In progress", fr: "En cours" },
+    "لسه": { en: "Not yet", fr: "Pas encore" },
+    "باقي {r}": { en: "{r} left", fr: "{r} restantes" },
+    "وقفت عند {t}": { en: "Stopped at {t}", fr: "Arrêté à {t}" },
+    "وقفت عند {t} · باقي {r}": { en: "Stopped at {t} · {r} left", fr: "Arrêté à {t} · {r} restantes" },
+    "{a} من {b} خلصتهم": { en: "{a} of {b} finished", fr: "{a} sur {b} terminés" },
+    "لسه ما بدأتش": { en: "Not started yet", fr: "Pas encore commencé" },
+    "علّم كمخلص": { en: "Mark as finished", fr: "Marquer comme terminé" },
+    "إلغاء التعليم": { en: "Unmark", fr: "Retirer la marque" },
+    "اتعلّم كمخلص": { en: "Marked as finished", fr: "Marqué comme terminé" },
+    "اتشال التعليم": { en: "Mark removed", fr: "Marque retirée" },
+    "تذكير الأذكار": { en: "Adhkar reminders", fr: "Rappels des adhkar" },
+    "تنبيه يومي على جهازك. غيّر الوقت أو اقفله من هنا.": { en: "A daily reminder on your device. Change the time or turn it off here.", fr: "Un rappel quotidien sur votre appareil. Modifiez l’heure ou désactivez-le ici." },
+    "مفعّل": { en: "On", fr: "Activé" },
+    "اتحفظ التوقيت.": { en: "Time saved.", fr: "Heure enregistrée." },
+    "تعذّر الحفظ.": { en: "Could not save.", fr: "Enregistrement impossible." },
     "الخادم ردّ برد غير متوقّع. جرّب تاني بعد شوية.": { en: "The server sent an unexpected response. Try again in a little while.", fr: "Le serveur a renvoyé une réponse inattendue. Réessayez dans un moment." },
     "اكتب الكود الأول.": { en: "Type the code first.", fr: "Saisissez d’abord le code." },
     "تعذّر الاتصال. تحقّق من الشبكة وجرّب تاني.": { en: "Could not connect. Check your network and try again.", fr: "Connexion impossible. Vérifiez le réseau et réessayez." },
@@ -457,15 +475,15 @@
   }
 
   function set(next, silent) {
-    if (next !== 'ar' && next !== 'en' && next !== 'fr') { return; }
-    lang = next;
-    store(next);
+    /* الموقع مقفول على العربية: لا تبديل لغة */
+    lang = 'ar';
+    try { store('ar'); } catch (e) { }
     var html = document.documentElement;
-    html.setAttribute('lang', next);
-    html.setAttribute('dir', next === 'ar' ? 'rtl' : 'ltr');
+    html.setAttribute('lang', 'ar');
+    html.setAttribute('dir', 'rtl');
     paintLangButtons();
     applyStatic();
-    if (!silent && typeof onChange === 'function') { onChange(next); }
+    if (!silent && typeof onChange === 'function') { onChange('ar'); }
   }
 
   function start(fn) {
@@ -477,8 +495,7 @@
         set(this.getAttribute('data-lang'));
       });
     }
-    var saved = stored();
-    set(saved === 'en' || saved === 'fr' ? saved : 'ar', true);
+    set('ar', true);
   }
 
   window.I18N = {

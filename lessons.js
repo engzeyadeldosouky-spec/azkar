@@ -415,6 +415,9 @@
   var courseMeta = document.getElementById('ls-course-meta');
   var noLessons = document.getElementById('ls-no-lessons');
   var cachedBadge = document.getElementById('ls-cached');
+  var resumeEl = document.getElementById('ls-resume');
+  var resumeTitle = document.getElementById('ls-resume-title');
+  var resumeMeta = document.getElementById('ls-resume-meta');
   var toastEl = document.getElementById('toast');
 
   var lpCourse = document.getElementById('lp-course');
@@ -558,6 +561,7 @@
         courseCache[cat.courses[i].id] = cat.courses[i];
       }
       indexData = cat;
+      publishToBackground(cat);
       return { data: cat, fromCache: res.fromCache, failed: res.failed, at: res.at };
     }).catch(function (err) {
       var msg = String(err && err.message);
@@ -574,6 +578,25 @@
     });
   }
 
+  /* الشغل في الخلفية (فحص الدروس الجديدة) محتاج يعرف الكود والرابط
+     وقائمة اللي اتشاف، فبنحفظهم في التطبيق مرة واحدة بعد كل تحديث للقائمة. */
+  function publishToBackground(cat) {
+    try {
+      if (!window.AzkarAudio || !window.AzkarAudio.saveLessons) { return; }
+      var items = [];
+      for (var i = 0; i < cat.courses.length; i++) {
+        for (var j = 0; j < cat.courses[i].lessons.length; j++) {
+          items.push(cat.courses[i].lessons[j].key);
+        }
+      }
+      window.AzkarAudio.saveLessons(JSON.stringify({
+        code: LESSONS_SOURCE.code(),
+        endpoint: LESSONS_SOURCE.endpoint,
+        items: items
+      }));
+    } catch (e) { /* المتصفح: مفيش جسر */ }
+  }
+
   /* الدرس محتاج رابط جديد؟ (الروابط الموقّعة بتخلص بعد ٣ ساعات) */
   function isStale(l) {
     if (!l) { return true; }
@@ -583,6 +606,53 @@
 
   function lessonName(l) {
     return l.title || T('الدرس {n}', { n: fmt(l.n) });
+  }
+
+  /* حالة الدرس من الموضع المحفوظ: خلص / وقف في النص / لسه ما بدأش */
+  function lessonState(l) {
+    var e = l ? positions[l.key] : null;
+    /* مدّة الدرس اللي في القائمة هي المرجع (المدة المقاسة من الملف ممكن تكون
+       أقل لو الملف ناقص أو عيّنة)، والمقاسة بديل لو القائمة مفيهاش مدّة */
+    var declared = l ? parseDuration(l.duration) * 1000 : 0;
+    var measured = (e && e.dur) ? e.dur : 0;
+    var dur = declared > 0 ? declared : measured;
+    if (e && e.finished) { return { state: 'done', pos: dur, dur: dur, left: 0 }; }
+    var pos = e ? (e.pos || 0) : 0;
+    if (pos > 5000) { return { state: 'part', pos: pos, dur: dur, left: Math.max(0, dur - pos) }; }
+    return { state: 'new', pos: 0, dur: dur, left: dur };
+  }
+
+  function stateText(st) {
+    if (st.state === 'done') { return T('خلصت'); }
+    if (st.state === 'part') {
+      return st.left > 0
+        ? T('وقفت عند {t} · باقي {r}', { t: timeText(st.pos / 1000), r: timeText(st.left / 1000) })
+        : T('وقفت عند {t}', { t: timeText(st.pos / 1000) });
+    }
+    return T('لسه ما بدأتش');
+  }
+
+  function savePositionsAndPaint() {
+    savePositions();
+    paintRowStates();
+    renderResume();
+  }
+
+  /* تعليم الدرس خلص أو إلغاء التعليم، بإيده */
+  function toggleDone(key, lesson) {
+    var e = entryFor(key);
+    if (e.finished) {
+      e.finished = false;
+      e.pos = 0;
+    } else {
+      e.finished = true;
+      e.dur = e.dur || parseDuration(lesson && lesson.duration) * 1000;
+      e.pos = e.dur;
+    }
+    e.at = Date.now();
+    savePositionsAndPaint();
+    if (!secCourses.hidden) { renderCourses(lastNet.fromCache, lastNet.failed, lastNet.at); }
+    toast(e.finished ? T('اتعلّم كمخلص') : T('اتشال التعليم'));
   }
 
   /* ---------- الشاشة الأولى ---------- */
@@ -648,7 +718,9 @@
       var parts = [];
       if (pr.total) {
         parts.push(T('{n} درسًا', { n: fmt(pr.total) }));
-        if (pr.finished) { parts.push(T('تم منها {n}', { n: fmt(pr.finished) })); }
+        parts.push(pr.finished
+          ? T('{a} من {b} خلصتهم', { a: fmt(pr.finished), b: fmt(pr.total) })
+          : T('لسه ما بدأتش'));
       } else {
         parts.push(T('اضغط لعرض الدروس'));
       }
@@ -663,6 +735,7 @@
       a.appendChild(chev);
       coursesList.appendChild(a);
     }
+    renderResume();
   }
 
   /* ---------- الشاشة الثانية ---------- */
@@ -683,26 +756,73 @@
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
       var url = row.getAttribute('data-url');
-      var e = positions[url];
       var bar = row.querySelector('.lrow__bar');
       var meta = row.querySelector('.lrow__meta');
+      var chip = row.querySelector('.lrow__state');
+      var btn = row.querySelector('.lrow__done');
       if (!bar || !meta) { continue; }
       var base = row.getAttribute('data-meta') || '';
+      var st = lessonState({ key: url, duration: row.getAttribute('data-dur') || '' });
       function withBase(extra) { return base ? base + ' · ' + extra : extra; }
-      if (e && e.finished) {
+      if (st.state === 'done') {
         bar.style.width = '100%';
         bar.parentNode.hidden = false;
-        meta.textContent = withBase(T('تم'));
-      } else if (e && e.pos > 5000 && e.dur > 0) {
-        var pct = Math.min(100, Math.round((e.pos / e.dur) * 100));
-        bar.style.width = pct + '%';
+      } else if (st.state === 'part' && st.dur > 0) {
+        bar.style.width = Math.min(100, Math.round((st.pos / st.dur) * 100)) + '%';
         bar.parentNode.hidden = false;
-        meta.textContent = withBase(T('توقفت عند {t}', { t: timeText(e.pos / 1000) }));
       } else {
         bar.parentNode.hidden = true;
-        meta.textContent = base;
+      }
+      var extra = '';
+      if (st.state === 'part' && st.left > 0) { extra = T('باقي {r}', { r: timeText(st.left / 1000) }); }
+      meta.textContent = extra ? withBase(extra) : base;
+      if (chip) {
+        chip.textContent = st.state === 'done' ? T('خلصت') : (st.state === 'part' ? T('في النص') : T('لسه'));
+        chip.setAttribute('data-state', st.state);
+        chip.hidden = false;
+      }
+      if (btn) {
+        btn.setAttribute('aria-pressed', st.state === 'done' ? 'true' : 'false');
+        btn.setAttribute('aria-label', st.state === 'done' ? T('إلغاء التعليم') : T('علّم كمخلص'));
+        btn.classList.toggle('is-on', st.state === 'done');
       }
     }
+  }
+
+  /* «كمّل من هنا»: آخر درس سمع منه ولسه ما خلصوش */
+  function lastTouched() {
+    if (!indexData || !indexData.courses) { return null; }
+    var best = null;
+    for (var i = 0; i < indexData.courses.length; i++) {
+      var c = indexData.courses[i];
+      var data = courseCache[c.id];
+      var list = data && data.lessons ? data.lessons : [];
+      for (var j = 0; j < list.length; j++) {
+        var l = list[j];
+        var e = positions[l.key];
+        if (!e || e.finished || !(e.pos > 5000)) { continue; }
+        if (!best || (e.at || 0) > (best.e.at || 0)) {
+          best = { lesson: l, course: c, e: e };
+        }
+      }
+    }
+    return best;
+  }
+
+  function renderResume() {
+    if (!resumeEl) { return; }
+    var hit = lastTouched();
+    if (!hit || secCourses.hidden) {
+      resumeEl.hidden = true;
+      return;
+    }
+    var st = lessonState(hit.lesson);
+    resumeEl.hidden = false;
+    resumeEl.setAttribute('href', '#l/' + encodeURIComponent(hit.course.id) + '/' + hit.lesson.n);
+    resumeTitle.textContent = lessonName(hit.lesson);
+    resumeMeta.textContent = (hit.course.title || '') + ' · ' +
+      T('باقي {r}', { r: timeText(st.left / 1000) }) + ' · ' +
+      T('وقفت عند {t}', { t: timeText(st.pos / 1000) });
   }
 
   function renderCourse(id, fromCache, failed, at) {
@@ -733,6 +853,7 @@
       if (l.date) { base.push(dateText(l.date)); }
       if (l.duration) { base.push(durText(l.duration)); }
       row.setAttribute('data-meta', base.join(' · '));
+      row.setAttribute('data-dur', l.duration || '');
 
       var a = document.createElement('a');
       a.className = 'lrow__link';
@@ -755,6 +876,11 @@
       metaEl.textContent = base.join(' · ');
       body.appendChild(metaEl);
 
+      var chip = document.createElement('span');
+      chip.className = 'lrow__state';
+      chip.hidden = true;
+      body.appendChild(chip);
+
       var track = document.createElement('span');
       track.className = 'lrow__track';
       track.hidden = true;
@@ -774,6 +900,20 @@
       }
 
       row.appendChild(a);
+
+      var doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = 'lrow__done';
+      doneBtn.textContent = '✓';
+      doneBtn.setAttribute('aria-pressed', 'false');
+      (function (lesson) {
+        doneBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          toggleDone(lesson.key, lesson);
+        });
+      })(l);
+      row.appendChild(doneBtn);
 
       if (isDownloaded(l.key)) {
         var del = document.createElement('button');

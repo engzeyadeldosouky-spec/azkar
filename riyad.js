@@ -69,6 +69,7 @@
   function card(ch, h) {
     var art = el('article', 'hcard rd__card');
     art.id = 'h-' + h.n;
+    if (h.page) { art.setAttribute('data-page', String(h.page)); }   /* صفحة الطبعة */
     art.appendChild(el('span', 'rd__num', fmt(h.n)));
 
     var p = el('p', 'hcard__text', h.text);

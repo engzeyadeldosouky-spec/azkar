@@ -30,9 +30,9 @@
         } else if (n.tagName === 'H2' || /hl__h|hl__range|rd__title|rd__range|lib__head/.test(cls)) {
           flow.push({ node: n, kind: 'head', sec: sec });
         } else if (n.tagName === 'H3' || /hl__sub/.test(cls)) {
-          flow.push({ node: n, kind: 'sub', sec: sec });
+          flow.push({ node: n, kind: 'sub', sec: sec, page: n.getAttribute('data-page') });
         } else {
-          flow.push({ node: n, kind: 'block', sec: sec });
+          flow.push({ node: n, kind: 'block', sec: sec, page: n.getAttribute('data-page') });
         }
       });
     }
@@ -48,6 +48,10 @@
       '<button class="bk__btn" type="button" id="bk-prev">‹ السابق</button>' +
       '<span class="bk__pos" id="bk-pos" role="status" aria-live="polite"></span>' +
       '<button class="bk__btn" type="button" id="bk-next">التالي ›</button>' +
+      '<button class="bk__btn bk__fs" type="button" id="bk-fs" aria-pressed="false">' +
+        '<span class="bk__fs-ico" aria-hidden="true">⛶</span>' +
+        '<span class="bk__fs-txt">ملء الشاشة</span>' +
+      '</button>' +
     '</div>' +
     '<div class="bk__flip" id="bk-flip"></div>' +
     '<p class="bk__hint">اسحب الورقة بإصبعك، أو اضغط على طرف الصفحة</p>';
@@ -62,6 +66,7 @@
   var pf = null;
   var pages = [];
   var cur = 0;
+  var hasPrinted = false;
 
   function visible(f) {
     if (f.node.hidden) { return false; }
@@ -71,48 +76,126 @@
 
   /* ---------- ٣) التوزيع على الصفحات ---------- */
   function paginate(pageW, pageH) {
-    Array.prototype.forEach.call(flow, function (f) {
-      if (!f.node.__home) { f.node.__home = f.node.parentNode; }
-      else if (f.kind !== 'sec' && f.node.parentNode !== f.node.__home) { f.node.__home.appendChild(f.node); }
-    });
-
+    /* الأصل يبقى مكانه (مخفيًا) وكل صفحة تأخذ نسخة منه: إعادة البناء لا تُفقد شيئًا */
     var pad = 30;
     var probe = document.createElement('div');
     probe.className = 'bk__body bk__probe';
     probe.style.width = (pageW - pad * 2) + 'px';
     document.body.appendChild(probe);
 
+    /* العنوان أو السطر اللي مالهوش رقم صفحة يلحق بأول فقرة بعده */
+    (function inheritPages() {
+      var next = null;
+      for (var i = flow.length - 1; i >= 0; i--) {
+        if (flow[i].page) { next = flow[i].page; }
+        else if (flow[i].kind !== 'sec' && next) { flow[i].page = next; }
+      }
+    })();
+
     pages = [];
     var nodes = [], count = 0;
     var budget = pageH - pad * 2 - 22;
+    var printed = null;        /* رقم صفحة الطبعة للصفحة الحالية */
+    var curPrinted = null;     /* رقم آخر فقرة أُضيفت */
 
     function closePage() {
-      if (count) { pages.push(nodes); }
+      if (count) { pages.push({ nodes: nodes, printed: printed }); }
       probe.textContent = '';
-      nodes = []; count = 0;
+      nodes = []; count = 0; printed = null;
+    }
+
+    /* تقسيم فقرة أطول من الصفحة عند نهايات الجمل، بلا حذف حرف */
+    function textTarget(node) {
+      if (!node.querySelector) { return node; }
+      return node.querySelector('.hcard__text') || node.querySelector('p') || node;
+    }
+    function sentences(t) {
+      var out = [], buf = '', enders = '.!?:;؟،…';
+      for (var i = 0; i < t.length; i++) {
+        var ch = t.charAt(i); buf += ch;
+        if (enders.indexOf(ch) >= 0 && (i + 1 >= t.length || /\s/.test(t.charAt(i + 1)))) {
+          if (buf.trim()) { out.push(buf.trim()); }
+          buf = '';
+        }
+      }
+      if (buf.trim()) { out.push(buf.trim()); }
+      return out.length ? out : [t];
+    }
+    function splitLong(node, budget) {
+      var target = textTarget(node);
+      var full = target.textContent;
+      var parts = sentences(full), chunks = [], cur = '';
+      for (var i = 0; i < parts.length; i++) {
+        var trial = cur ? cur + ' ' + parts[i] : parts[i];
+        target.textContent = trial;
+        if (cur && probe.scrollHeight > budget) {
+          chunks.push(cur); cur = parts[i]; target.textContent = cur;
+        } else { cur = trial; }
+      }
+      if (cur) { chunks.push(cur); }
+      target.textContent = full;
+      return chunks.length > 1 ? chunks : null;
+    }
+    function continuation(node, txt) {
+      var c = node.cloneNode(true);
+      c.removeAttribute('id');
+      var meta = c.querySelector('.hcard__meta'); if (meta) { meta.parentNode.removeChild(meta); }
+      var num = c.querySelector('.rd__num'); if (num) { num.parentNode.removeChild(num); }
+      var t = textTarget(c); t.textContent = txt;
+      c.className = c.className + ' bk__cont';
+      return c;
     }
 
     for (var i = 0; i < flow.length; i++) {
       var f = flow[i];
       if (f.kind === 'sec' || !visible(f)) { continue; }
-      probe.appendChild(f.node);
-      count++;
-      if (probe.scrollHeight > budget && count > 1) {
-        probe.removeChild(f.node);
-        count--;
+      /* صفحة الطبعة: لو الفقرة على صفحة مطبوعة جديدة نبدأ صفحة جديدة عندها */
+      if (f.page && f.page !== curPrinted && count > 0) {
         closePage();
-        probe.appendChild(f.node);
-        count = 1;
       }
-      nodes.push(f.node);
+      if (f.page) { curPrinted = f.page; }
+      if (!printed) { printed = curPrinted; }
+      var node = f.node.cloneNode(true);
+      node.__flowIdx = i;
+      probe.appendChild(node);
+      count++;
+      if (probe.scrollHeight > budget) {
+        if (count > 1) {
+          probe.removeChild(node);
+          count--;
+          closePage();
+          probe.appendChild(node);
+          count = 1;
+          printed = curPrinted;
+        } else {
+          /* فقرة واحدة أطول من الورقة: تُكمَّل في ورقة تالية بنفس رقم صفحة الطبعة */
+          var chunks = splitLong(node, budget);
+          probe.removeChild(node); count--;
+          if (chunks) {
+            textTarget(node).textContent = chunks[0];
+            var parts = [node];
+            for (var k = 1; k < chunks.length; k++) { parts.push(continuation(node, chunks[k])); }
+            for (var q = 0; q < parts.length; q++) {
+              probe.appendChild(parts[q]);
+              count = 1; printed = curPrinted;
+              parts[q].__flowIdx = i;
+              nodes.push(parts[q]);
+              closePage(); count = 0;
+            }
+            continue;
+          }
+          probe.appendChild(node); count = 1; printed = curPrinted;
+        }
+      }
+      nodes.push(node);
     }
     closePage();
     document.body.removeChild(probe);
-    return pages.length ? pages : [[]];
+    return pages.length ? pages : [{ nodes: [], printed: null }];
   }
 
   /* ---------- ٤) بناء الكتاب ---------- */
-  function pageEl(list, idx) {
+  function pageEl(list, idx, printedNum) {
     var p = document.createElement('div');
     p.className = 'bk__page';
     var b = document.createElement('div');
@@ -120,23 +203,32 @@
     list.forEach(function (n) { b.appendChild(n); });
     var num = document.createElement('span');
     num.className = 'bk__num';
-    num.textContent = fmt(idx + 1);
+    num.textContent = printedNum ? fmt(printedNum) : fmt(idx + 1);
     p.appendChild(b);
     p.appendChild(num);
     return p;
   }
 
   function build() {
+    /* مضيف جديد في كل بناء: المحرّك لا يعيد الرسم على مضيف أُفرغ */
+    var oldHost = host;
+    var fresh = document.createElement('div');
+    fresh.className = 'bk__flip';
+    fresh.id = 'bk-flip';
+    if (oldHost && oldHost.parentNode) { oldHost.parentNode.replaceChild(fresh, oldHost); }
+    host = fresh;
     if (pf) { try { pf.destroy(); } catch (e) { } pf = null; }
-    host.textContent = '';
 
     var W = Math.max(280, wrap.clientWidth || host.clientWidth || 360);
     var portrait = window.innerWidth < 700;      /* طولي: صفحة واحدة، عرضي: صفحتان */
-    var pageW = portrait ? Math.min(W, window.innerWidth - 24) : Math.floor((Math.min(W, 980) - 10) / 2);
-    var pageH = Math.min(Math.round(window.innerHeight * 0.66), Math.round(pageW * 1.5));
+    var maxW = full ? Math.min(W, window.innerWidth - 8, 1600) : Math.min(W, 980);
+    var pageW = portrait ? Math.min(maxW, window.innerWidth - 24) : Math.floor((maxW - 10) / 2);
+    var avail = full ? (window.innerHeight - 104) : Math.round(window.innerHeight * 0.66);
+    var pageH = Math.max(220, Math.min(Math.round(avail), Math.round(pageW * 1.5)));
 
     var lists = paginate(pageW, pageH);
-    var els = lists.map(function (l, i) { return pageEl(l, i); });
+    var els = lists.map(function (l, i) { return pageEl(l.nodes, i, l.printed); });
+    hasPrinted = lists.some(function (l) { return !!l.printed; });
     /* الكتاب العربي: أول صفحة على اليمين. نعكس ترتيب العناصر حتى يضعها المحرّك
        بالترتيب الصحيح من اليمين لليسار، وبنقلب اتجاه التقليب معه. */
     var N = els.length;
@@ -165,8 +257,15 @@
       startPage: stOfBook(cur, M)
     });
     pf.loadFromHTML(els);
-    pf.on('flip', function () { cur = bookOfSt(pf.getCurrentPageIndex(), M, pf); updatePos(); });
+    pf.on('flip', function () {
+      cur = bookOfSt(pf.getCurrentPageIndex(), M, pf);
+      updatePos();
+      setTimeout(updatePos, 60);
+      setTimeout(updatePos, 420);
+      setTimeout(updatePos, 820);
+    });
     pf.on('changeOrientation', function () { updatePos(); });
+    setTimeout(updatePos, 80);
     updatePos();
   }
 
@@ -182,23 +281,79 @@
     return Math.max(0, Math.min(M - 1, portrait ? (M - 1 - j) : (M - 2 - j)));
   }
 
+  /* أرقام الصفحات الظاهرة كما هي مطبوعة على الورق (من اليمين لليسار) */
+  function visiblePages() {
+    var list = [].slice.call(document.querySelectorAll('#bk-flip .bk__page'));
+    return list.map(function (e) {
+      var r = e.getBoundingClientRect();
+      var num = e.querySelector('.bk__num');
+      return { left: r.left, w: r.width, num: num ? num.textContent : '', el: e };
+    }).filter(function (o) { return o.w > 10; })
+      .sort(function (a, b) { return a.left - b.left; });
+  }
+
   function updatePos() {
     var total = pages.length;
-    var M = pf ? pf.getPageCount() : total;
-    var s = pf ? pf.getCurrentPageIndex() : 0;
-    var spread = pf ? pf.getOrientation() === 'landscape' : false;
-    var right = spread ? (M - 2 - s) : (M - 1 - s);      /* صفحة الكتاب على اليمين */
-    var left = spread ? (M - 1 - s) : right;
-    var first = Math.max(0, Math.min(total - 1, right));
-    var last = Math.max(0, Math.min(total - 1, left));
-    posEl.textContent = (first === last)
-      ? 'صفحة ' + fmt(first + 1) + ' من ' + fmt(total)
-      : 'صفحة ' + fmt(first + 1) + '–' + fmt(last + 1) + ' من ' + fmt(total);
+    var vis = visiblePages();
+    var rightNum = vis.length ? vis[vis.length - 1].num : '';
+    var leftNum = vis.length > 1 ? vis[0].num : '';
+
+    if (rightNum && (hasPrinted || /[٠-٩0-9]/.test(rightNum))) {
+      posEl.textContent = (!leftNum || leftNum === rightNum)
+        ? 'صفحة ' + rightNum + (hasPrinted ? ' من الطبعة' : ' من ' + fmt(total))
+        : 'صفحة ' + rightNum + '–' + leftNum + (hasPrinted ? ' من الطبعة' : ' من ' + fmt(total));
+    } else {
+      var s = pf ? pf.getCurrentPageIndex() : 0;
+      var M = pf ? pf.getPageCount() : total;
+      var spread = pf ? pf.getOrientation() === 'landscape' : false;
+      var first = Math.max(0, Math.min(total - 1, spread ? (M - 2 - s) : (M - 1 - s)));
+      var last = Math.max(0, Math.min(total - 1, spread ? (M - 1 - s) : first));
+      posEl.textContent = (first === last)
+        ? 'صفحة ' + fmt(first + 1) + ' من ' + fmt(total)
+        : 'صفحة ' + fmt(first + 1) + '–' + fmt(last + 1) + ' من ' + fmt(total);
+    }
     if (pf) {
       prevBtn.disabled = cur <= 0;
       nextBtn.disabled = cur >= total - 1;
     }
     try { localStorage.setItem(POS_KEY, String(cur)); } catch (e) { }
+  }
+
+  /* ---------- ٤ب) ملء الشاشة ---------- */
+  var fsBtn = document.getElementById('bk-fs');
+  var full = false;
+
+  function setFull(on) {
+    full = !!on;
+    document.documentElement.classList.toggle('bk-full', full);
+    if (fsBtn) {
+      fsBtn.setAttribute('aria-pressed', full ? 'true' : 'false');
+      fsBtn.setAttribute('aria-label', full ? 'إغلاق ملء الشاشة' : 'ملء الشاشة');
+      var t = fsBtn.querySelector('.bk__fs-txt');
+      if (t) { t.textContent = full ? 'إغلاق' : 'ملء الشاشة'; }
+    }
+    build();                       /* يقيس المساحة الجديدة ويعيد التوزيع */
+    setTimeout(build, 320);        /* بعد اكتمال انتقال المتصفّح */
+  }
+
+  if (fsBtn) {
+    fsBtn.addEventListener('click', function () {
+      var want = !full;
+      setFull(want);
+      try {
+        if (want && document.documentElement.requestFullscreen) {
+          var pr = document.documentElement.requestFullscreen();
+          if (pr && pr.catch) { pr.catch(function () { }); }
+        } else if (!want && document.fullscreenElement && document.exitFullscreen) {
+          var pr2 = document.exitFullscreen();
+          if (pr2 && pr2.catch) { pr2.catch(function () { }); }
+        }
+      } catch (e) { }
+    });
+    document.addEventListener('fullscreenchange', function () {
+      var on = !!document.fullscreenElement;
+      if (on !== full) { setFull(on); }
+    });
   }
 
   /* ---------- ٥) التحكّم ---------- */
@@ -216,9 +371,11 @@
   var chapEl = document.getElementById('hl-chap') || document.getElementById('rd-chap');
   var qEl = document.getElementById('hl-q') || document.getElementById('rd-q');
 
-  function pageOf(node) {
+  function pageOfIdx(idx) {
     for (var i = 0; i < pages.length; i++) {
-      if (pages[i].indexOf(node) !== -1) { return i; }
+      for (var j = 0; j < pages[i].nodes.length; j++) {
+        if (pages[i].nodes[j].__flowIdx === idx) { return i; }
+      }
     }
     return -1;
   }
@@ -233,7 +390,7 @@
         if (!target) { return; }
         for (var i = 0; i < flow.length; i++) {
           if (flow[i].sec === target.node && flow[i].kind !== 'sec' && visible(flow[i])) {
-            var pg = pageOf(flow[i].node);
+            var pg = pageOfIdx(i);
             if (pg >= 0 && pf) { pf.turnToPage(stOfBook(pg, pages.length)); }
             return;
           }
@@ -249,8 +406,8 @@
         var q = norm(qEl.value || '');
         if (!q) { return; }
         for (var i = 0; i < pages.length; i++) {
-          for (var j = 0; j < pages[i].length; j++) {
-            var n = pages[i][j];
+          for (var j = 0; j < pages[i].nodes.length; j++) {
+            var n = pages[i].nodes[j];
             if (norm(n.textContent).indexOf(q) !== -1) {
               if (pf) { pf.turnToPage(stOfBook(i, pages.length)); }
               n.classList.add('bk__hit');

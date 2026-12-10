@@ -2621,3 +2621,76 @@ body.has-tl .np { bottom: 9.5rem; }
   font-size: 0.72rem;
 }
 .ls__pull[hidden] { display: none; }
+
+/* ---------- تذكير الأذكار (في التطبيق فقط) ---------- */
+.reminders {
+  margin: 1.2rem auto 0;
+  max-width: 34rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: rgba(52, 73, 94, 0.18);
+}
+.reminders__title { margin: 0 0 0.3rem; font-size: 1rem; color: var(--ivory); }
+.reminders__note { margin: 0 0 0.9rem; font-size: 0.76rem; color: var(--ink-faint); line-height: 1.7; }
+.reminders__row { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0; }
+.reminders__label { flex: 1; font-size: 0.86rem; color: var(--ivory); }
+.reminders__time {
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--ivory);
+  background: rgba(24, 35, 45, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  color-scheme: dark;
+}
+.reminders__switch { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--ink-faint); }
+.reminders__switch input { accent-color: #C5A46D; width: 1.05rem; height: 1.05rem; }
+.reminders__state { margin: 0.7rem 0 0; font-size: 0.74rem; color: var(--gold, #C5A46D); }
+
+/* ---------- كمّل من هنا ---------- */
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 0.95rem;
+  background: linear-gradient(180deg, rgba(197, 164, 109, 0.16), rgba(52, 73, 94, 0.18));
+  text-decoration: none;
+}
+.resume__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.resume__kicker { font-size: 0.7rem; letter-spacing: 0.02em; color: #C5A46D; }
+.resume__title { font-size: 0.95rem; color: var(--ivory); overflow-wrap: anywhere; }
+.resume__meta { font-size: 0.72rem; color: var(--ink-faint); }
+.resume__chev { flex: none; color: var(--ink-faint); font-size: 1.1rem; }
+
+/* ---------- حالة الدرس ---------- */
+.lrow__state {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  font-size: 0.64rem;
+  color: var(--ink-faint);
+}
+.lrow__state[data-state="done"] { color: #C5A46D; border-color: rgba(197, 164, 109, 0.55); }
+.lrow__state[data-state="part"] { color: var(--ivory); }
+.lrow__done {
+  flex: none;
+  align-self: center;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-end: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.lrow__done.is-on { color: #18232D; background: #C5A46D; border-color: #C5A46D; }

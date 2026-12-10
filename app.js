@@ -462,10 +462,6 @@
     flat = [];
     surahStart = {};
     buildIndex();
-    if (!window.QURAN_TR && needTranslation()) {
-      loadScript('quran-tr.js', function () { after(); });
-      return;
-    }
     after();
   }
 

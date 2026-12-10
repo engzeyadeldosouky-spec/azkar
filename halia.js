@@ -80,6 +80,7 @@
       for (var i = 0; i < ch.blocks.length; i++) {
         var b = ch.blocks[i];
         var node = b.h ? el('h3', 'hl__sub', b.h) : el('p', 'hl__p', b.t);
+        if (b.p) { node.setAttribute('data-page', String(b.p)); }   /* صفحة الطبعة */
         sec.appendChild(node);
         items.push({ node: node, key: normalize(b.h || b.t) });
       }
