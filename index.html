@@ -7,8 +7,44 @@
 <title data-i18n="بنيان — أذكار الصباح والمساء">بنيان — أذكار الصباح والمساء</title>
 <meta name="description" data-i18n-attr="content" data-i18n="أذكار الصباح والمساء: نصّ كل ذكر، وعدّاد للتكرارات، وحفظ للتقدّم في المتصفح. ومعها حديثان يتغيّران كل يوم ووردٌ من القرآن، ومصحف كامل." content="أذكار الصباح والمساء: نصّ كل ذكر، وعدّاد للتكرارات، وحفظ للتقدّم في المتصفح. ومعها حديثان يتغيّران كل يوم ووردٌ من القرآن، ومصحف كامل.">
 <link rel="stylesheet" href="styles.min.css">
+<style>.intro { display: none; }</style>
+<link rel="stylesheet" href="intro.css">
+<script>
+/* المقدّمة تُعرض مرة واحدة في المتصفّح. الصنف يُضاف قبل الرسم فلا تظهر ثم تختفي.
+   ?intro=0 يمنعها، و?intro=1 يعيدها. */
+(function () {
+  var want = null;
+  try { want = new URLSearchParams(window.location.search).get('intro'); } catch (e) { }
+  if (want === '0') { return; }
+  var seen = false;
+  try { seen = !!window.localStorage.getItem('bunyan.intro.v1'); } catch (e) { seen = false; }
+  if (want !== '1' && seen) { return; }
+  var root = document.documentElement;
+  root.className += ' intro-on';
+  /* إن لم يصل intro.js لأي سبب، لا نترك الصفحة محجوبة */
+  window.setTimeout(function () {
+    if (!window.__bunyanIntro) {
+      root.className = root.className.replace(/\s*intro-on\b/, '');
+    }
+  }, 6000);
+})();
+</script>
 </head>
 <body>
+<div class="intro" id="intro" role="dialog" aria-labelledby="intro-title" aria-describedby="intro-line">
+  <div class="intro__card">
+    <svg class="intro__arch" viewBox="0 0 120 104" aria-hidden="true" focusable="false">
+      <path class="intro__arch-line" pathLength="1" d="M12 100 V52 A48 48 0 0 1 108 52 V100"/>
+      <path class="intro__arch-base" pathLength="1" d="M4 100 H116"/>
+      <path class="intro__arch-dot" d="M60 41 l4.5 4.5 -4.5 4.5 -4.5 -4.5 Z"/>
+    </svg>
+    <h2 class="intro__title" id="intro-title">بنيان</h2>
+    <p class="intro__line" id="intro-line">مكتبة كتب إسلامية وأذكار، تُبنى كتابًا بعد كتاب.</p>
+    <a class="intro__enter" href="kutub.html">تصفّح الكتب</a>
+    <p class="intro__hint">المس أو مرّر لتتخطّاه</p>
+  </div>
+</div>
+
 <div class="page">
 
   <header class="masthead">
@@ -117,5 +153,6 @@
 
 <script defer src="player-bar.min.js"></script>
 <script defer src="reminders.min.js"></script>
+<script defer src="intro.js"></script>
 </body>
 </html>

@@ -1,0 +1,180 @@
+/* ---------- مقدّمة الصفحة الأولى: بنيان ----------
+   طبقة واحدة فوق الصفحة: قوس ذهبي يُرسم، ثم الاسم، ثم السطر، ثم الزرّ يستقرّ.
+   تُغلق بالنقرة أو بالتمرير أو من نفسها بعد لحظات، ولا تعود مع كل زيارة (intro.js).
+   لا تُعرض إن كان الجافاسكربت معطّلًا: الصنف intro-on يضيفه سكربت الرأس. */
+
+.intro { display: none; }
+
+/* مساحة شريط التمرير محفوظة دائمًا: إخفاء التمرير أثناء المقدّمة لا يزحزح الصفحة */
+html { scrollbar-gutter: stable; }
+
+/* لوحة الخلفية كلها بلون الموقع، فلا يبان حدّ الطبقة عند مساحة شريط التمرير */
+html.intro-on { background-color: #18232d; }
+
+html.intro-on,
+html.intro-on body { overflow: hidden; }
+
+html.intro-on .intro {
+  display: grid;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  place-items: center;
+  padding: clamp(1.1rem, 5vw, 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* تدرّج خفيف ينتهي إلى نفس لون اللوحة، فالحافة غير مرئية */
+  background:
+    radial-gradient(72% 56% at 50% 44%, rgba(52, 73, 94, 0.62) 0%, rgba(52, 73, 94, 0) 72%),
+    #18232d;
+  -webkit-tap-highlight-color: transparent;
+  animation: intro-veil 420ms ease-out both;
+}
+
+html.intro-on .intro.is-out {
+  animation: intro-veil-out 520ms ease-in both;
+  pointer-events: none;
+}
+
+.intro__card {
+  width: min(100%, 27rem);
+  margin: auto;
+  padding: clamp(1.8rem, 6vw, 2.9rem) clamp(1.3rem, 5vw, 2.4rem);
+  text-align: center;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-strong), var(--surface));
+  box-shadow: 0 28px 60px -42px rgba(0, 0, 0, 0.95);
+  animation: intro-card 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* القوس: يُرسم خطًّا واحدًا ثم تظهر نقطته */
+
+.intro__arch {
+  display: block;
+  width: clamp(62px, 17vw, 76px);
+  height: auto;
+  margin: 0 auto 0.3rem;
+  overflow: visible;
+}
+
+.intro__arch path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.intro__arch .intro__arch-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: intro-draw 1000ms cubic-bezier(0.45, 0.05, 0.25, 1) 160ms forwards;
+}
+
+.intro__arch .intro__arch-base {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.5;
+  animation: intro-draw 520ms ease-out 880ms forwards;
+}
+
+.intro__arch path.intro__arch-dot {
+  fill: var(--gold);
+  stroke: none;
+  opacity: 0;
+  animation: intro-fade 440ms ease-out 1020ms forwards;
+}
+
+.intro__title {
+  margin: 0;
+  font-family: var(--dhikr);
+  font-weight: 700;
+  font-size: clamp(2.35rem, 1.5rem + 4.4vw, 3.4rem);
+  line-height: 1.4;
+  color: var(--ivory);
+  animation: intro-rise 620ms cubic-bezier(0.22, 0.61, 0.36, 1) 620ms backwards;
+}
+
+.intro__line {
+  margin: 0.5rem auto 0;
+  max-width: 21rem;
+  font-family: var(--ui);
+  font-size: clamp(0.92rem, 0.85rem + 0.4vw, 1rem);
+  line-height: 2.05;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+  animation: intro-rise 620ms cubic-bezier(0.22, 0.61, 0.36, 1) 880ms backwards;
+}
+
+.intro__enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(1.35rem, 4vw, 1.8rem);
+  padding: 0.78rem 1.9rem;
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  background: var(--gold-wash);
+  color: var(--gold);
+  font-family: var(--ui);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color 200ms ease, background-color 220ms ease, border-color 220ms ease, transform 140ms ease;
+  animation: intro-settle 640ms cubic-bezier(0.22, 0.61, 0.36, 1) 1180ms backwards;
+}
+.intro__enter:hover { color: var(--ivory); border-color: var(--gold); background: var(--gold-wash-strong); }
+.intro__enter:active { transform: scale(0.985); }
+.intro__enter:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 3px; }
+
+.intro__hint {
+  margin: 1.05rem 0 0;
+  font-size: 0.7rem;
+  color: rgba(245, 240, 230, 0.42);
+  animation: intro-fade 520ms ease-out 1500ms backwards;
+}
+
+@keyframes intro-veil { from { opacity: 0; } to { opacity: 1; } }
+@keyframes intro-veil-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes intro-card {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-settle {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* شاشات قصيرة: نقلّل الحشو والقياسات حتى لا يحتاج تمريرًا */
+@media (max-height: 40rem) {
+  .intro__card { padding: 1.5rem 1.25rem; }
+  .intro__arch { width: 54px; }
+  .intro__title { font-size: clamp(2rem, 1.3rem + 4vw, 2.5rem); }
+  .intro__line { line-height: 1.95; }
+  .intro__enter { margin-top: 1.1rem; padding: 0.7rem 1.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.intro-on .intro,
+  html.intro-on .intro.is-out,
+  .intro__card,
+  .intro__arch path,
+  .intro__title,
+  .intro__line,
+  .intro__enter,
+  .intro__hint {
+    animation: none !important;
+  }
+  .intro__arch .intro__arch-line,
+  .intro__arch .intro__arch-base { stroke-dashoffset: 0; }
+  .intro__arch path.intro__arch-dot { opacity: 1; }
+}
