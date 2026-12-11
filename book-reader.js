@@ -105,6 +105,28 @@
       }
     })();
 
+    /* ارتفاع مقدّمة كلّ باب: العنوان وما قبله من سطور أوّل باب، وأوّل حديث/فقرة كاملة.
+       تُستعمل لتقرير: هل يبدأ الباب في ورقة جديدة أم يتبع ما قبله. */
+    var secPrefix = {};
+    (function measurePrefixes() {
+      for (var si = 0; si < flow.length; si++) {
+        if (flow[si].kind !== 'sec') { continue; }
+        probe.textContent = '';
+        var tmp = [];
+        for (var j = si + 1; j < flow.length && flow[j].kind !== 'sec'; j++) {
+          if (!visible(flow[j])) { continue; }
+          var c = flow[j].node.cloneNode(true);
+          probe.appendChild(c);
+          tmp.push(c);
+          if (/hl__hadith|hcard/.test(flow[j].node.className || '')) { break; }
+        }
+        var h = probe.scrollHeight;
+        for (var k = 0; k < tmp.length; k++) { probe.removeChild(tmp[k]); }
+        probe.textContent = '';
+        secPrefix[si] = h;
+      }
+    })();
+
     pages = [];
     var nodes = [], count = 0;
     var budget = pageH - pad * 2 - 22;
@@ -169,9 +191,18 @@
       return c;
     }
 
+    var newSec = -1;
     for (var i = 0; i < flow.length; i++) {
       var f = flow[i];
-      if (f.kind === 'sec' || !visible(f)) { continue; }
+      if (f.kind === 'sec') { newSec = i; continue; }
+      if (!visible(f)) { continue; }
+      /* بداية باب: لا نقطع الورقة إلا إذا لم يبقَ فيها مكان لعنوان الباب وأوّل حديث فيه */
+      if (newSec >= 0) {
+        if (count > 0 && secPrefix[newSec] && probe.scrollHeight + secPrefix[newSec] > budget) {
+          closePage();
+        }
+        newSec = -1;
+      }
       /* التدفّق متّصل: صفحة الطبعة الجديدة لا تقطع الورقة، تُعلَّم عند أوّل فقرة فيها */
       if (f.page) { curPrinted = f.page; }
       var node = f.node.cloneNode(true);
@@ -229,6 +260,15 @@
     }
     closePage();
     document.body.removeChild(probe);
+
+    /* ورقة تبدأ بعنوان بلا صفحة: تأخذ صفحة الطبعة من الورقة التالية (أو السابقة) */
+    for (var bI = 0; bI < pages.length; bI++) {
+      if (pages[bI].from) { continue; }
+      for (var nI2 = bI + 1; nI2 < pages.length; nI2++) {
+        if (pages[nI2].from) { pages[bI].from = pages[nI2].from; pages[bI].to = pages[nI2].from; break; }
+      }
+      if (!pages[bI].from && bI > 0) { pages[bI].from = pages[bI - 1].to; pages[bI].to = pages[bI - 1].to; }
+    }
 
     /* علامة صفحة الطبعة داخل النصّ: تظهر عند أوّل فقرة تبدأ فيها الصفحة */
     function markAt(node, pageNum) {
