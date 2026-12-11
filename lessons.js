@@ -10,6 +10,11 @@
   var CACHE = 'lessons-v3';
   var CODE_KEY = 'lessons.code.v1';
   var DEVICE_KEY = 'lessons.device.v1';
+  var SESSION_KEY = 'lessons.session.v1';
+  /* نفس القيم بنكتبها في كوكي كمان: بعض المتصفحات والتطبيقات بتفضّي
+     localStorage، والكوكي بيفضل، فالدخول ما يضيعش. */
+  var COOKIE_NAME = 'lessons_auth';
+  var COOKIE_DAYS = 400;
 
   /* ================= مصدر الدروس — كل اللي يتغيّر مكانه هنا =================
      دلوقتي: Cloudflare Worker بكود دخول. اللي بيتغيّر هنا وبس:
@@ -21,8 +26,21 @@
   var LESSONS_SOURCE = {
     endpoint: window.LESSONS_API || 'https://azkar-lessons.engzeyadeldosouky-f17.workers.dev/list',
 
-    code: function () { return String(read(CODE_KEY, '') || '').trim(); },
-    setCode: function (v) { write(CODE_KEY, String(v || '')); },
+    code: function () { return String(savedValue(CODE_KEY, 'code') || '').trim(); },
+    setCode: function (v) {
+      var c = String(v || '');
+      write(CODE_KEY, c);
+      cookiePatch({ code: c });
+    },
+
+    /* الجلسة: توكن طويل الأجل بيرجّعه الخادم بعد أول دخول ناجح.
+       بيفتح الدروس من غير كود، وحتى لو معرّف الجهاز اتغيّر. */
+    session: function () { return String(savedValue(SESSION_KEY, 'session') || ''); },
+    setSession: function (v) {
+      var s = String(v || '');
+      write(SESSION_KEY, s);
+      cookiePatch({ session: s });
+    },
 
     /* معرّف الجهاز: Settings.Secure.ANDROID_ID من التطبيق.
        في المتصفح (الموقع) مفيش جسر، فبنعمل معرّف عشوائي ثابت للمتصفح. */
@@ -35,11 +53,12 @@
           return '';            /* جسر موجود لكن رجّع فاضي: نبلّغ المستخدم */
         }
       } catch (e) { /* تجاهل */ }
-      var saved = read(DEVICE_KEY, '') || '';
+      var saved = savedValue(DEVICE_KEY, 'deviceId') || '';
       if (!saved) {
         saved = 'web-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
         write(DEVICE_KEY, saved);
       }
+      cookiePatch({ deviceId: saved });
       return saved;
     },
 
@@ -47,10 +66,13 @@
 
     /* الكود ومعرّف الجهاز، في هيدرز، زي ما الـ Worker بيطلب */
     headers: function () {
-      return {
+      var h = {
         'X-Lesson-Code': LESSONS_SOURCE.code(),
         'X-Device-ID': LESSONS_SOURCE.deviceId()
       };
+      var sess = LESSONS_SOURCE.session();
+      if (sess) { h['X-Lesson-Session'] = sess; }
+      return h;
     },
 
     /* الصوت: الرابط الموقّع اللي جاي من المصدر، من غير أي تعديل */
@@ -90,6 +112,41 @@
   }
   function write(key, value) {
     try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* التخزين غير متاح */ }
+  }
+
+  /* كوكي واحد فيه الكود والجهاز والجلسة، كنسخة احتياطية للتخزين المحلي */
+  function cookieGet() {
+    try {
+      var raw = String(document.cookie || '');
+      var parts = raw.split(';');
+      for (var i = 0; i < parts.length; i++) {
+        var eq = parts[i].indexOf('=');
+        if (eq < 0) { continue; }
+        if (parts[i].slice(0, eq).trim() !== COOKIE_NAME) { continue; }
+        var body = parts[i].slice(eq + 1).trim();
+        if (!body) { return null; }
+        return JSON.parse(decodeURIComponent(body));
+      }
+    } catch (e) { /* كوكي مش مقروء */ }
+    return null;
+  }
+  function cookiePatch(patch) {
+    try {
+      var cur = cookieGet() || {};
+      for (var k in patch) {
+        if (Object.prototype.hasOwnProperty.call(patch, k)) { cur[k] = patch[k]; }
+      }
+      document.cookie = COOKIE_NAME + '=' + encodeURIComponent(JSON.stringify(cur)) +
+        '; Max-Age=' + (COOKIE_DAYS * 86400) + '; Path=/; SameSite=Lax';
+    } catch (e) { /* كوكي مش متاح */ }
+  }
+  /* القيمة من التخزين المحلي، ولو مش موجودة من الكوكي */
+  function savedValue(key, cookieKey) {
+    var v = read(key, null);
+    if (v !== null && typeof v !== 'undefined' && v !== '') { return v; }
+    var c = cookieGet();
+    if (c && c[cookieKey]) { return c[cookieKey]; }
+    return '';
   }
 
   /* ---------- نصوص مساعدة ---------- */
@@ -552,9 +609,11 @@
 
   /* يجيب القائمة من المصدر. بيرجّع auth:'missing' أو 'wrong' لو الكود ناقص أو غلط. */
   function loadCatalog() {
-    if (!LESSONS_SOURCE.code()) { return Promise.resolve({ auth: 'missing' }); }
-    if (!LESSONS_SOURCE.deviceId()) { return Promise.resolve({ auth: 'nodevice' }); }
+    var hasSession = !!LESSONS_SOURCE.session();
+    if (!hasSession && !LESSONS_SOURCE.code()) { return Promise.resolve({ auth: 'missing' }); }
+    if (!hasSession && !LESSONS_SOURCE.deviceId()) { return Promise.resolve({ auth: 'nodevice' }); }
     return getJson(LESSONS_SOURCE.listUrl(), true, LESSONS_SOURCE.headers()).then(function (res) {
+      if (res.data && res.data.session) { LESSONS_SOURCE.setSession(String(res.data.session)); }
       var cat = buildCatalog(res.data);
       courseCache = {};
       for (var i = 0; i < cat.courses.length; i++) {
@@ -568,6 +627,7 @@
       var code = (err && err.code) || '';
       var status = (err && err.status) || 0;
       var info = { status: status, code: code, msg: msg };
+      if (/invalid_session/.test(code) || /invalid_session/.test(msg)) { info.auth = 'missing'; return info; }
       if (/code_bound/.test(code) || /code_bound/.test(msg)) { info.auth = 'bound'; return info; }
       if (/code_revoked/.test(code) || /code_revoked/.test(msg)) { info.auth = 'revoked'; return info; }
       if (/invalid_code/.test(code) || /invalid_code/.test(msg)) { info.auth = 'wrong'; return info; }
@@ -1299,7 +1359,7 @@
         if (res.auth === 'wrong' && i + 1 < attempts.length) { return tryAt(i + 1); }
         codeSave.disabled = false;
         codeSave.textContent = T('دخول');
-        if (res.auth === 'wrong') { LESSONS_SOURCE.setCode(''); }
+        if (res.auth === 'wrong') { LESSONS_SOURCE.setCode(''); LESSONS_SOURCE.setSession(''); }
         showCode(res.auth, res);
       });
     }
@@ -1416,7 +1476,7 @@
   loadCatalog().then(function (res) {
     if (res.auth) {
       /* كود اتلغى أو بقى غلط: ما ينفعش نفضل نجرّبه كل مرة */
-      if (res.auth === 'wrong') { LESSONS_SOURCE.setCode(''); }
+      if (res.auth === 'wrong') { LESSONS_SOURCE.setCode(''); LESSONS_SOURCE.setSession(''); }
       showCode(res.auth, res);
       return;
     }
