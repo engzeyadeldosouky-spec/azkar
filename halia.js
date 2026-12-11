@@ -4,6 +4,7 @@
   'use strict';
 
   var D = window.HALIA_DATA;
+  var SH = window.HALIA_SHARH_DATA;
   var I18N = window.I18N;
   if (!D || !D.chapters) { return; }
 
@@ -81,8 +82,26 @@
         var b = ch.blocks[i];
         var node = b.h ? el('h3', 'hl__sub', b.h) : el('p', 'hl__p', b.t);
         if (b.p) { node.setAttribute('data-page', String(b.p)); }   /* صفحة الطبعة */
+
+        /* تعليق الشيخ ابن عثيمين على هذه الفقرة، إن كان لها تعليق في الشرح */
+        var cm = SH && SH.blocks ? SH.blocks[c + ':' + i] : null;
+        var key = normalize(b.h || b.t);
+        if (!cm) {
+          sec.appendChild(node);
+          items.push({ node: node, key: key });
+          continue;
+        }
+        var box = el('div', 'hl__sharh');
+        box.setAttribute('data-page', String(cm.p));
+        box.appendChild(el('p', 'hl__sharh-h', 'شرح الشيخ ابن عثيمين · ص ' + fmt(cm.p)));
+        var paras = String(cm.t).split('\n');
+        for (var j = 0; j < paras.length; j++) {
+          if (paras[j].trim()) { box.appendChild(el('p', 'hl__sharh-p', paras[j].trim())); }
+        }
         sec.appendChild(node);
-        items.push({ node: node, key: normalize(b.h || b.t) });
+        sec.appendChild(box);
+        items.push({ node: node, key: key + ' ' + normalize(cm.t) });
+        items.push({ node: box, key: key + ' ' + normalize(cm.t) });
       }
 
       var cite = el('p', 'hl__cite',
@@ -104,7 +123,8 @@
   function setCount(shown, q) {
     if (!q) {
       countEl.textContent = fmt(D.chapters.length) + ' فصول · ' + fmt(totalBlocks()) +
-        ' فقرة وعنوانًا · ص ' + fmt(D.from) + '–' + fmt(D.to);
+        ' فقرة وعنوانًا · ص ' + fmt(D.from) + '–' + fmt(D.to) +
+        (SH && SH.blocks ? ' · ومعه تعليق الشيخ ابن عثيمين في ' + fmt(Object.keys(SH.blocks).length) + ' موضعًا' : '');
     } else {
       countEl.textContent = shown === 0 ? 'لا موضع فيه هذه الكلمة' : fmt(shown) + ' موضعًا';
     }
@@ -136,6 +156,15 @@
 
   build();
   paint();
+
+  var togEl = document.getElementById('hl-sharh');
+  if (togEl) {
+    togEl.addEventListener('click', function () {
+      var off = listEl.classList.toggle('no-sharh');
+      togEl.setAttribute('aria-pressed', off ? 'false' : 'true');
+      togEl.textContent = off ? 'الشرح: مخفي' : 'الشرح: ظاهر';
+    });
+  }
 
   qEl.addEventListener('input', paint);
   chapEl.addEventListener('change', paint);

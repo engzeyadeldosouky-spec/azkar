@@ -111,8 +111,8 @@
     var c = D.chapters[want] || D.chapters[0];
     if (!q) {
       countEl.textContent = c.title + ': ' + fmt(shown) + ' فقرة وعنوانًا · ' +
-        'القسم كله ' + fmt(D.chapters.length) + ' كتب · ' + fmt(totalBlocks()) +
-        ' فقرة · ' + fmt(D.pagesCount) + ' صفحة من الطبعة في أربعة أجزاء';
+        'القسم كله ' + fmt(D.chapters.length) + ' ' + (D.unitLabel || 'كتب') + ' · ' + fmt(totalBlocks()) +
+        ' فقرة · ' + fmt(D.pagesCount) + ' صفحة من الطبعة ' + (D.volNote || 'في أربعة أجزاء');
     } else {
       countEl.textContent = shown === 0 ? 'لا موضع فيه هذه الكلمة في ' + c.title
         : fmt(shown) + ' موضعًا في ' + c.title;
