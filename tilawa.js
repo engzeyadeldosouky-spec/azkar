@@ -1,6 +1,6 @@
-/* تلاوة القرآن للشيخ محمد صديق المنشاوي — مشغّل داخل صفحة المصحف.
-   الصوت يُبثّ من mp3quran.net (لا شيء منه داخل التطبيق)، وكل سورة
-   يحمّلها المستخدم تُخزَّن في المتصفح فتُشغَّل بلا إنترنت. */
+/* تلاوة القرآن — ثلاثة قرّاء: محمد صديق المنشاوي، مصطفى إسماعيل (مجوّد)،
+   عبد الباسط عبد الصمد. الصوت يُبثّ من mp3quran.net (لا شيء منه داخل التطبيق)،
+   وكل سورة يحمّلها المستخدم تُخزَّن في المتصفح فتُشغَّل بلا إنترنت. */
 (function () {
   'use strict';
 
@@ -8,16 +8,45 @@
   var QURAN = window.QURAN_DATA;
   if (!I18N || !QURAN) { return; }
 
-  var BASE = 'https://cdn.mp3quran.net/audio/muhammad-minshawi/';
   var CACHE_NAME = 'tilawa-v1';
   var S_KEY = 'quran.tilawa.v1';
   var D_KEY = 'quran.tilawa.dl.v1';
 
-  var VERSIONS = [
-    { id: 'r1', name: 'مرتّل' },
-    { id: 'r2', name: 'مجوّد' },
-    { id: 'r3', name: 'المصحف المعلّم' },
-    { id: 'r4', name: 'تسجيل ١٣٨٧هـ' }
+  /* المصادر من واجهة mp3quran.net/api/v3/reciters: لكل قارئ مجلد، ولكل نسخة مجلد فرعي،
+     والملف اسمه رقم السورة بثلاث خانات. النسخ تختلف من قارئ لآخر، فلا تُفترض مشتركة. */
+  var RECITERS = [
+    {
+      id: 'minshawi',
+      name: 'المنشاوي',
+      full: 'محمد صديق المنشاوي',
+      base: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/',
+      versions: [
+        { id: 'r1', name: 'مرتّل' },
+        { id: 'r2', name: 'مجوّد' },
+        { id: 'r3', name: 'المصحف المعلّم' },
+        { id: 'r4', name: 'تسجيل ١٣٨٧هـ' }
+      ]
+    },
+    {
+      id: 'mustafa-ismail',
+      name: 'مصطفى إسماعيل',
+      full: 'مصطفى إسماعيل',
+      base: 'https://cdn.mp3quran.net/audio/mustafa-ismail/',
+      versions: [
+        { id: 'r2', name: 'مجوّد' },
+        { id: 'r1', name: 'مرتّل' }
+      ]
+    },
+    {
+      id: 'abdulbasit',
+      name: 'عبد الباسط',
+      full: 'عبد الباسط عبد الصمد',
+      base: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/',
+      versions: [
+        { id: 'r1', name: 'مجوّد' },
+        { id: 'r3', name: 'مرتّل' }
+      ]
+    }
   ];
 
   function T(k, p) { return I18N.t(k, p); }
@@ -36,12 +65,22 @@
   }
 
   function pad3(n) { return ('00' + n).slice(-3); }
-  function audioUrl(ver, n) { return BASE + ver + '/' + pad3(n) + '.mp3'; }
-  function versionOf(id) {
-    for (var i = 0; i < VERSIONS.length; i++) {
-      if (VERSIONS[i].id === id) { return VERSIONS[i]; }
+
+  function reciterOf(id) {
+    for (var i = 0; i < RECITERS.length; i++) {
+      if (RECITERS[i].id === id) { return RECITERS[i]; }
     }
-    return VERSIONS[0];
+    return RECITERS[0];
+  }
+  function versionOf(rec, id) {
+    for (var i = 0; i < rec.versions.length; i++) {
+      if (rec.versions[i].id === id) { return rec.versions[i]; }
+    }
+    return null;
+  }
+  function defaultVersion(rec) { return rec.versions[0].id; }
+  function audioUrl(recId, ver, n) {
+    return reciterOf(recId).base + ver + '/' + pad3(n) + '.mp3';
   }
   function surahName(n) {
     var s = QURAN.surahs[n - 1];
@@ -63,15 +102,28 @@
 
   /* ---------- الحالة ---------- */
 
-  var state = read(S_KEY, null) || { ver: 'r1', surah: 0, pos: 0, playing: false };
-  if (!state.ver) { state.ver = 'r1'; }
-  if (typeof state.surah !== 'number' || state.surah < 0 || state.surah > 114) { state.surah = 0; }
-  if (typeof state.pos !== 'number' || state.pos < 0) { state.pos = 0; }
+  var state = read(S_KEY, null) || {};
+  if (!state.vers || typeof state.vers !== 'object' || Object.prototype.toString.call(state.vers) === '[object Array]') {
+    state.vers = {};
+  }
+  if (!reciterOf(state.reciter) || !state.reciter) { state.reciter = RECITERS[0].id; }
+  (function normalise() {
+    var rec = reciterOf(state.reciter);
+    var want = state.vers[rec.id] || state.ver;
+    if (!versionOf(rec, want)) { want = defaultVersion(rec); }
+    state.ver = want;
+    state.vers[rec.id] = want;
+    if (typeof state.surah !== 'number' || state.surah < 0 || state.surah > 114) { state.surah = 0; }
+    if (typeof state.pos !== 'number' || state.pos < 0) { state.pos = 0; }
+  })();
+
   var downloads = read(D_KEY, null) || {};
 
   function saveState() {
     write(S_KEY, {
+      reciter: state.reciter,
       ver: state.ver,
+      vers: state.vers,
       surah: state.surah,
       pos: Math.round(state.pos || 0),
       playing: !!state.playing,
@@ -79,7 +131,8 @@
     });
   }
   function saveDownloads() { write(D_KEY, downloads); }
-  function dlKey(ver, n) { return ver + ':' + n; }
+  function dlKey(recId, ver, n) { return recId + '|' + ver + ':' + n; }
+  function dlReciter(d) { return (d && d.reciter) ? d.reciter : RECITERS[0].id; }
 
   /* ---------- العنصر الصوتي ---------- */
 
@@ -97,10 +150,10 @@
     }
   }
 
-  function resolveSource(ver, n) {
+  function resolveSource(recId, ver, n) {
     return new Promise(function (done) {
-      var remote = audioUrl(ver, n);
-      if (!window.caches || !downloads[dlKey(ver, n)]) { done(remote); return; }
+      var remote = audioUrl(recId, ver, n);
+      if (!window.caches || !downloads[dlKey(recId, ver, n)]) { done(remote); return; }
       window.caches.open(CACHE_NAME).then(function (cache) {
         return cache.match(remote);
       }).then(function (hit) {
@@ -123,13 +176,15 @@
   bar.setAttribute('dir', 'rtl');
   bar.innerHTML = [
     '<div class="tl__sheet" id="tl-sheet" hidden>',
+    '  <p class="tl__label">' + T('القارئ') + '</p>',
+    '  <div class="tl__vers" id="tl-recs"></div>',
     '  <p class="tl__label">' + T('النسخة') + '</p>',
     '  <div class="tl__vers" id="tl-vers"></div>',
     '  <p class="tl__label">' + T('المحمّل') + ' <span class="tl__total" id="tl-total"></span></p>',
     '  <ul class="tl__dls" id="tl-dls"></ul>',
     '</div>',
     '<div class="tl__row1">',
-    '  <button class="tl__icon" type="button" id="tl-opts" aria-label="' + T('النسخ والتحميل') + '">⋯</button>',
+    '  <button class="tl__icon" type="button" id="tl-opts" aria-label="' + T('القرّاء والنسخ والتحميل') + '">⋯</button>',
     '  <p class="tl__name"><b id="tl-name"></b><span class="tl__ver" id="tl-ver"></span></p>',
     '  <button class="tl__icon" type="button" id="tl-close" aria-label="' + T('إغلاق المشغّل') + '">✕</button>',
     '</div>',
@@ -148,6 +203,7 @@
   document.body.appendChild(bar);
 
   var elSheet = document.getElementById('tl-sheet');
+  var elRecs = document.getElementById('tl-recs');
   var elVers = document.getElementById('tl-vers');
   var elDls = document.getElementById('tl-dls');
   var elTotal = document.getElementById('tl-total');
@@ -164,6 +220,67 @@
   var elClose = document.getElementById('tl-close');
   var toastEl = document.getElementById('toast');
 
+  /* مبدّل القارئ في رأس القارئ: ظاهر قبل التشغيل حتى يختار المستخدم من يسمع */
+  var pickerEl = null;
+  (function buildPicker() {
+    var reader = document.getElementById('reader');
+    if (!reader) { return; }
+    var head = reader.querySelector('.reader__head');
+    if (!head || !head.parentNode) { return; }
+    pickerEl = document.createElement('div');
+    pickerEl.className = 'tl-pick';
+    pickerEl.id = 'tl-pick';
+    pickerEl.setAttribute('role', 'group');
+    pickerEl.setAttribute('aria-label', T('القارئ'));
+    var lab = document.createElement('span');
+    lab.className = 'tl-pick__label';
+    lab.textContent = T('القارئ');
+    pickerEl.appendChild(lab);
+    for (var i = 0; i < RECITERS.length; i++) {
+      (function (rec) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tl-pick__btn';
+        b.setAttribute('data-reciter', rec.id);
+        b.textContent = T(rec.name);
+        b.addEventListener('click', function () { setReciter(rec.id); });
+        pickerEl.appendChild(b);
+      })(RECITERS[i]);
+    }
+    head.parentNode.insertBefore(pickerEl, head.nextSibling);
+  })();
+
+  function paintPickers() {
+    var groups = [pickerEl, elRecs];
+    for (var g = 0; g < groups.length; g++) {
+      var el = groups[g];
+      if (!el) { continue; }
+      var btns = el.querySelectorAll('[data-reciter]');
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute('data-reciter') === state.reciter;
+        btns[i].classList.toggle('is-on', on);
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+  }
+
+  function paintReciters() {
+    elRecs.textContent = '';
+    for (var i = 0; i < RECITERS.length; i++) {
+      (function (rec) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tl__chip' + (rec.id === state.reciter ? ' is-on' : '');
+        b.setAttribute('data-reciter', rec.id);
+        b.setAttribute('aria-pressed', rec.id === state.reciter ? 'true' : 'false');
+        b.textContent = T(rec.name);
+        b.addEventListener('click', function () { setReciter(rec.id); });
+        elRecs.appendChild(b);
+      })(RECITERS[i]);
+    }
+    paintPickers();
+  }
+
   var toastTimer = null;
   function toast(msg) {
     if (!toastEl) { return; }
@@ -174,8 +291,9 @@
   }
 
   function paintVersions() {
+    var rec = reciterOf(state.reciter);
     elVers.textContent = '';
-    for (var i = 0; i < VERSIONS.length; i++) {
+    for (var i = 0; i < rec.versions.length; i++) {
       (function (v) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -183,7 +301,7 @@
         b.textContent = T(v.name);
         b.addEventListener('click', function () { setVersion(v.id); });
         elVers.appendChild(b);
-      })(VERSIONS[i]);
+      })(rec.versions[i]);
     }
   }
 
@@ -194,18 +312,21 @@
     keys.sort(function (a, b) {
       var A = downloads[a], B = downloads[b];
       if (A.surah !== B.surah) { return A.surah - B.surah; }
-      return A.ver < B.ver ? -1 : 1;
+      if (A.ver !== B.ver) { return A.ver < B.ver ? -1 : 1; }
+      return dlReciter(A) < dlReciter(B) ? -1 : 1;
     });
     for (var i = 0; i < keys.length; i++) {
       var d = downloads[keys[i]];
       if (!d) { continue; }
       total += d.size || 0;
+      var rec = reciterOf(dlReciter(d));
+      var ver = versionOf(rec, d.ver);
       var li = document.createElement('li');
       li.className = 'tl__dl';
 
       var nm = document.createElement('span');
       nm.className = 'tl__dl-name';
-      nm.textContent = surahName(d.surah) + ' · ' + T(versionOf(d.ver).name);
+      nm.textContent = surahName(d.surah) + ' · ' + T(rec.name) + ' · ' + T(ver ? ver.name : d.ver);
 
       var sz = document.createElement('span');
       sz.className = 'tl__dl-size';
@@ -216,9 +337,9 @@
       del.className = 'tl__del';
       del.textContent = T('حذف');
       del.setAttribute('aria-label', T('حذف {surah}', { surah: surahName(d.surah) }));
-      (function (key, ver, n) {
-        del.addEventListener('click', function () { removeDownload(key, ver, n); });
-      })(keys[i], d.ver, d.surah);
+      (function (key, recId, ver2, n) {
+        del.addEventListener('click', function () { removeDownload(key, recId, ver2, n); });
+      })(keys[i], dlReciter(d), d.ver, d.surah);
 
       li.appendChild(nm);
       li.appendChild(sz);
@@ -237,7 +358,7 @@
 
   function paintDownloadButton() {
     if (!state.surah) { elDl.textContent = T('تحميل'); elDl.disabled = true; return; }
-    var key = dlKey(state.ver, state.surah);
+    var key = dlKey(state.reciter, state.ver, state.surah);
     var progress = downloading[key];
     if (progress != null) {
       elDl.disabled = true;
@@ -255,8 +376,10 @@
 
   function paintBar() {
     if (!state.surah) { return; }
+    var rec = reciterOf(state.reciter);
+    var ver = versionOf(rec, state.ver);
     elName.textContent = surahName(state.surah);
-    elVer.textContent = T(versionOf(state.ver).name);
+    elVer.textContent = T(ver ? ver.name : state.ver) + ' · ' + T(rec.name);
     elPrev.disabled = state.surah <= 1;
     elNext.disabled = state.surah >= 114;
     paintDownloadButton();
@@ -282,8 +405,8 @@
     try {
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: surahName(state.surah),
-        artist: T('محمد صديق المنشاوي'),
-        album: T(versionOf(state.ver).name)
+        artist: T(reciterOf(state.reciter).full),
+        album: T((versionOf(reciterOf(state.reciter), state.ver) || { name: state.ver }).name)
       });
       navigator.mediaSession.setActionHandler('play', function () { play(); });
       navigator.mediaSession.setActionHandler('pause', function () { pause(); });
@@ -298,8 +421,10 @@
     elRange.value = '0';
   }
 
-  function load(ver, n, startAt, autoplay) {
-    state.ver = ver;
+  function load(recId, ver, n, startAt, autoplay) {
+    state.reciter = reciterOf(recId).id;
+    state.ver = versionOf(reciterOf(recId), ver) ? ver : defaultVersion(reciterOf(recId));
+    state.vers[state.reciter] = state.ver;
     state.surah = n;
     state.pos = startAt || 0;
     pendingSeek = state.pos;
@@ -307,7 +432,8 @@
     elPlay.classList.remove('is-playing');
     showBar();
     paintBar();
-    resolveSource(ver, n).then(function (src) {
+    paintPickers();
+    resolveSource(state.reciter, state.ver, n).then(function (src) {
       if (src === currentSrc && audio.src) {
         if (autoplay) { play(); }
         return;
@@ -321,7 +447,7 @@
 
   function play() {
     if (!state.surah) { return; }
-    if (!currentSrc) { load(state.ver, state.surah, state.pos, true); return; }
+    if (!currentSrc) { load(state.reciter, state.ver, state.surah, state.pos, true); return; }
     var p = audio.play();
     if (p && p.catch) {
       p.catch(function () {
@@ -345,22 +471,49 @@
   function step(delta) {
     var n = state.surah + delta;
     if (n < 1 || n > 114) { return; }
-    load(state.ver, n, 0, true);
+    load(state.reciter, state.ver, n, 0, true);
   }
+
+  function setReciter(recId) {
+    var rec = reciterOf(recId);
+    if (!rec || rec.id === state.reciter) { elSheet.hidden = true; return; }
+    var wasPlaying = !audio.paused && !audio.ended;
+    state.vers[state.reciter] = state.ver;
+    state.reciter = rec.id;
+    var want = state.vers[rec.id];
+    if (!versionOf(rec, want)) { want = defaultVersion(rec); }
+    state.ver = want;
+    state.vers[rec.id] = want;
+    saveState();
+    paintPickers();
+    paintVersions();
+    paintDownloads();
+    elSheet.hidden = true;
+    if (state.surah) {
+      load(state.reciter, state.ver, state.surah, 0, wasPlaying);
+    } else {
+      paintBar();
+    }
+    toast(T('القارئ: {v}', { v: T(rec.name) }));
+  }
+
   function setVersion(ver) {
+    var rec = reciterOf(state.reciter);
     if (ver === state.ver) { elSheet.hidden = true; return; }
+    if (!versionOf(rec, ver)) { elSheet.hidden = true; return; }
     var wasPlaying = !audio.paused;
     var n = state.surah || 1;
     state.ver = ver;
+    state.vers[state.reciter] = ver;
     saveState();
     paintVersions();
     elSheet.hidden = true;
     if (state.surah) {
-      load(ver, n, 0, wasPlaying);
+      load(state.reciter, ver, n, 0, wasPlaying);
     } else {
       paintBar();
     }
-    toast(T('النسخة: {v}', { v: T(versionOf(ver).name) }));
+    toast(T('النسخة: {v}', { v: T(versionOf(rec, ver).name) }));
   }
 
   /* ---------- التحميل ---------- */
@@ -370,38 +523,38 @@
     paintDownloadButton();
   }
 
-  function store(key, ver, n, blob) {
+  function store(key, recId, ver, n, blob) {
     return window.caches.open(CACHE_NAME).then(function (cache) {
       var res = new Response(blob, {
         headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(blob.size) }
       });
-      return cache.put(audioUrl(ver, n), res);
+      return cache.put(audioUrl(recId, ver, n), res);
     }).then(function () {
-      downloads[key] = { ver: ver, surah: n, size: blob.size, at: Date.now() };
+      downloads[key] = { reciter: recId, ver: ver, surah: n, size: blob.size, at: Date.now() };
       saveDownloads();
       delete downloading[key];
       paintDownloads();
-      if (blobUrl) { /* الملف الجديد يُقرأ من الكاش في المرة القادمة */ }
       toast(T('حُمّلت {surah}', { surah: surahName(n) }));
     });
   }
 
   function download() {
     if (!state.surah) { return; }
+    var recId = state.reciter;
     var ver = state.ver;
     var n = state.surah;
-    var key = dlKey(ver, n);
+    var key = dlKey(recId, ver, n);
     if (downloads[key] || downloading[key] != null) { return; }
     if (!window.caches) {
       toast(T('التحميل غير مدعوم في هذا المتصفح.'));
       return;
     }
     setProgress(key, 0);
-    fetch(audioUrl(ver, n)).then(function (res) {
+    fetch(audioUrl(recId, ver, n)).then(function (res) {
       if (!res.ok) { throw new Error('HTTP ' + res.status); }
       var total = Number(res.headers.get('content-length')) || 0;
       if (!res.body || !res.body.getReader) {
-        return res.blob().then(function (blob) { return store(key, ver, n, blob); });
+        return res.blob().then(function (blob) { return store(key, recId, ver, n, blob); });
       }
       var reader = res.body.getReader();
       var chunks = [];
@@ -410,7 +563,7 @@
         return reader.read().then(function (r) {
           if (r.done) {
             var blob = new Blob(chunks, { type: 'audio/mpeg' });
-            return store(key, ver, n, blob);
+            return store(key, recId, ver, n, blob);
           }
           chunks.push(r.value);
           got += r.value.length;
@@ -426,15 +579,12 @@
     });
   }
 
-  function removeDownload(key, ver, n) {
-    var remote = audioUrl(ver, n);
+  function removeDownload(key, recId, ver, n) {
+    var remote = audioUrl(recId, ver, n);
     var done = function () {
       delete downloads[key];
       saveDownloads();
       paintDownloads();
-      if (currentSrc === remote || (blobUrl && audio.src === blobUrl && state.surah === n && state.ver === ver)) {
-        /* المشغّل يعمل الآن من هذا الملف: نُبقيه حتى ينتهي */
-      }
       toast(T('حُذفت {surah}', { surah: surahName(n) }));
     };
     if (!window.caches) { done(); return; }
@@ -453,7 +603,7 @@
   elDl.addEventListener('click', download);
   elOpts.addEventListener('click', function () {
     elSheet.hidden = !elSheet.hidden;
-    if (!elSheet.hidden) { paintVersions(); paintDownloads(); }
+    if (!elSheet.hidden) { paintReciters(); paintVersions(); paintDownloads(); }
   });
   elClose.addEventListener('click', function () {
     audio.pause();
@@ -536,7 +686,7 @@
       var n = openSurahNumber() || state.surah || 1;
       if (state.surah === n && !audio.paused) { pause(); return; }
       if (state.surah === n && audio.paused && currentSrc) { play(); return; }
-      load(state.ver, n, 0, true);
+      load(state.reciter, state.ver, n, 0, true);
     });
   }
 
@@ -560,6 +710,7 @@
       setTimeout(function () {
         if (state.surah) { paintBar(); }
         paintPlayButton();
+        paintReciters();
         paintVersions();
         paintDownloads();
       }, 60);
@@ -569,12 +720,14 @@
   /* ---------- البداية ---------- */
 
   paintPlayButton();
+  paintReciters();
+  paintPickers();
   if (state.surah >= 1 && state.surah <= 114) {
     var recent = state.at && (Date.now() - state.at) < 5 * 60 * 1000;
     var resume = !!state.playing && !!recent;
     showBar();
     paintBar();
-    resolveSource(state.ver, state.surah).then(function (src) {
+    resolveSource(state.reciter, state.ver, state.surah).then(function (src) {
       currentSrc = src;
       audio.src = src;
       pendingSeek = state.pos || 0;

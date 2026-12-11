@@ -2277,6 +2277,33 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
 }
 .tl__del:hover { color: var(--gold); border-color: var(--line-gold); }
 
+/* مبدّل القارئ: ظاهر في رأس القارئ قبل التشغيل */
+.tl-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+}
+.tl-pick[hidden] { display: none; }
+.tl-pick__label { font-size: 0.7rem; color: var(--ink-faint); }
+.tl-pick__btn {
+  appearance: none;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--ui);
+  font-size: 0.76rem;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+.tl-pick__btn:hover { color: var(--ivory); border-color: var(--line); }
+.tl-pick__btn.is-on { border-color: var(--line-gold); background: var(--gold-wash-strong); color: var(--ivory); }
+.tl-pick__btn:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+
 @media (min-width: 48rem) {
   body.has-tl { padding-bottom: 8.5rem; }
 }
