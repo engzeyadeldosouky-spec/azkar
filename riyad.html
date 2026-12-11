@@ -4,67 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title data-i18n="رياض الصالحين — بنيان">رياض الصالحين — بنيان</title>
-<meta name="description" data-i18n-attr="content" data-i18n="من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته." content="من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته.">
+<title>رياض الصالحين · مختارات — بنيان</title>
+<meta name="description" content="مختارات من أوّل رياض الصالحين للإمام النووي: خمسة أبواب، ٦٨ حديثًا، نصوصها كما في الطبعة، ومع كلّ حديثٍ سطر إسناده وصفحته.">
 <link rel="stylesheet" href="styles.min.css">
 <link rel="stylesheet" href="book-reader.css">
 <style>
-.rd__tools { display: flex; flex-direction: column; gap: 0.7rem; }
-.rd__chap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-.rd__h {
-  margin: 1.6rem 0 0;
-  font-family: var(--dhikr);
-  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
-  line-height: 1.9;
-  color: var(--gold);
-  border-block-end: 1px solid var(--line-soft);
-  padding-block-end: 0.5rem;
+.hl__book { display: flex; flex-direction: column; gap: 0.55rem; }
+.hl__book-h { margin: 0; font-family: var(--dhikr); font-size: 1.2rem; line-height: 1.8; color: var(--gold); }
+.hl__book-sub { margin: 0; font-size: 0.74rem; color: var(--ink-faint); }
+.hl__rows { display: grid; grid-template-columns: auto 1fr; gap: 0.28rem 0.7rem; margin: 0.15rem 0 0; font-size: 0.76rem; line-height: 1.8; color: var(--ink-soft); }
+.hl__rows dt { color: var(--ink-faint); white-space: nowrap; }
+.hl__rows dd { margin: 0; }
+.hl__tools { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1.2rem; }
+.hl__chap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.hl__list { display: flex; flex-direction: column; gap: 1rem; margin-top: 0.9rem; }
+.hl__sec {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: rgba(24, 35, 45, 0.26);
+  padding: 1rem 0.95rem 0.8rem;
 }
-.rd__h:first-of-type { margin-top: 0.4rem; }
-.rd__basmala {
-  margin: 0.7rem 0 0;
-  font-family: var(--dhikr);
-  font-size: 1.02rem;
-  color: var(--ink-soft);
-  text-align: center;
-}
-.rd__open { margin: 0.7rem 0 0; display: flex; flex-direction: column; gap: 0.45rem; }
-.rd__open p {
+.hl__h {
   margin: 0;
   font-family: var(--dhikr);
-  font-size: 0.98rem;
-  line-height: 1.95;
-  color: var(--ink-soft);
-  padding-inline-start: 0.65rem;
-  border-inline-start: 2px solid var(--line-gold);
-}
-.rd__list { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.9rem; }
-.rd__card { position: relative; padding-inline-start: 2.9rem; }
-.rd__num {
-  position: absolute;
-  inset-inline-start: 0.85rem;
-  inset-block-start: 0.95rem;
-  min-width: 1.6rem;
-  height: 1.6rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line-gold);
-  border-radius: 999px;
-  font-family: var(--ui);
-  font-size: 0.72rem;
+  font-size: clamp(1.05rem, 1rem + 0.5vw, 1.28rem);
+  line-height: 1.9;
   color: var(--gold);
-  background: var(--gold-wash);
-  padding: 0 0.3rem;
 }
-.rd__copy {
-  margin-inline-start: auto;
-  font-size: 0.68rem;
-  padding: 0.1rem 0.55rem;
+.hl__range { margin: 0.2rem 0 0.7rem; font-family: var(--ui); font-size: 0.68rem; color: var(--ink-faint); letter-spacing: 0.02em; }
+.hl__sub {
+  margin: 1.15rem 0 0;
+  padding-inline-start: 0.6rem;
+  border-inline-start: 2px solid var(--line-gold);
+  font-family: var(--dhikr);
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--ivory);
 }
-.rd__copy.is-done { color: var(--gold); border-color: var(--line-gold); }
+.hl__p { margin: 0.5rem 0 0; font-family: var(--dhikr); font-size: 1rem; line-height: 2.05; color: var(--ink); text-align: start; }
+.hl__cite {
+  margin-top: 0.95rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--ui);
+  font-size: 0.66rem;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+.hl__empty { margin: 1rem 0 0; font-size: 0.82rem; color: var(--ink-faint); text-align: center; }
+.hl__chap { align-items: stretch; }
+.hl__chap .field { min-width: 0; flex: 1 1 14rem; }
+.hl__chap .field__input { width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.lib__count { overflow-wrap: anywhere; }
+
+.hl__hadith { margin: 0.85rem 0 0; padding: 0; }
+.hl__num {
+  display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem;
+  margin-inline-end: 0.45rem; padding: 0 0.3rem; border-radius: 999px;
+  border: 1px solid var(--line-gold); background: var(--gold-wash);
+  font-family: var(--ui); font-size: 0.7rem; color: var(--gold); vertical-align: 0.12em;
+}
+.hl__cite-h {
+  margin: 0.45rem 0 0; padding-inline-start: 0.6rem;
+  border-inline-start: 2px solid var(--line-gold);
+  font-family: var(--ui); font-size: 0.68rem; line-height: 1.8; color: var(--ink-faint);
+}
+.hl__basmala { margin: 0.7rem 0 0; text-align: center; font-family: var(--dhikr); font-size: 1.02rem; color: var(--ink-soft); }
+.bk__body .hl__cite-h { font-size: 0.66rem !important; color: #6b5a42 !important; margin-top: 0.35rem !important; }
+.bk__body .hl__fn { font-size: 0.76rem !important; line-height: 1.85 !important; color: #6b5a42 !important; margin-top: 0.75rem !important; }
 @media (max-width: 480px) {
-  .rd__card { padding-inline-start: 2.4rem; }
-  .rd__num { inset-inline-start: 0.55rem; }
+  .hl__sec { padding: 0.85rem 0.7rem 0.7rem; }
+  .hl__p { font-size: 0.96rem; line-height: 2; }
 }
 </style>
 </head>
@@ -73,8 +83,8 @@
 
   <header class="masthead">
     <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
-    <h1 class="masthead__title" data-i18n="رياض الصالحين">رياض الصالحين</h1>
-    <p class="masthead__note" data-i18n="من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته.">من رياض الصالحين للإمام النووي: نصوص الأحاديث كما هي في الطبعة، بالتشكيل، ومع كلّ حديث بابه ورقمه وصفحته.</p>
+    <h1 class="masthead__title">رياض الصالحين</h1>
+    <p class="masthead__note">مختارات من أوّل الكتاب، لا الكتاب كلّه: الإخلاص، التوبة، الصبر، الصدق، المراقبة — النصّ كما في الطبعة، ومع كلّ حديثٍ سطر إسناده وصفحته.</p>
 
 
     <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
@@ -91,24 +101,30 @@
   </header>
 
   <main class="panel panel--lib">
-    <form class="rd__tools" id="rd-form" role="search">
+    <section class="hl__book" aria-label="بطاقة الكتاب">
+      <h2 class="hl__book-h" id="rd-book">رياض الصالحين — مختارات</h2>
+      <p class="hl__book-sub">للإمام يحيى بن شرف النووي · مختارات من أوّل الكتاب</p>
+      <dl class="hl__rows" id="rd-meta"></dl>
+    </section>
+
+    <form class="hl__tools" id="rd-form" role="search">
       <input class="field__input lib__q" id="rd-q" type="search" dir="auto" autocomplete="off"
-             data-i18n-attr="placeholder" data-i18n="ابحث في نصوص الأبواب"
              placeholder="ابحث في نصوص الأبواب" aria-label="ابحث في نصوص الأبواب">
-      <div class="rd__chap">
+      <div class="hl__chap">
         <label class="field field--inline">
-          <span class="field__label" data-i18n="الباب">الباب</span>
+          <span class="field__label">الباب</span>
           <select class="field__input" id="rd-chap"></select>
         </label>
       </div>
     </form>
 
     <p class="lib__count" id="rd-count" role="status"></p>
-    <div class="rd__list" id="rd-list"></div>
+    <div class="hl__list" id="rd-list"></div>
+    <p class="hl__empty" id="rd-empty" hidden>لا موضع فيه هذه الكلمة.</p>
 
     <footer class="footer">
       <p class="footer__source"><a class="footer__link" href="tawasul.html">تواصل</a></p>
-      <p class="footer__source"><span data-i18n="النصّ منقول كما هو من رياض الصالحين، طبعة مؤسسة الرسالة (ت الرسالة الثاني)، بالتشكيل، دون تغيير. رقم كلّ حديث هو ترقيمه في هذه الطبعة، والصفحة صفحة الطبعة.">النصّ منقول كما هو من رياض الصالحين، طبعة مؤسسة الرسالة (ت الرسالة الثاني)، بالتشكيل، دون تغيير. رقم كلّ حديث هو ترقيمه في هذه الطبعة، والصفحة صفحة الطبعة.</span>
+      <p class="footer__source"><span>مختارات من أوّل «رياض الصالحين» للإمام النووي، طبعة مؤسسة الرسالة (ت الرسالة الثاني)، بالتشكيل، دون تغيير. هذه خمسة أبواب من أوّل الكتاب (٦٨ حديثًا، ص٢٩–٥٦)، وليست الكتاب كلّه. رقم كلّ حديث هو ترقيمه في هذه الطبعة، والصفحة صفحة الطبعة.</span>
         <a class="footer__link" href="https://shamela.ws/book/12014" target="_blank" rel="noopener">shamela.ws</a>
       </p>
     </footer>
@@ -122,7 +138,7 @@
 <script defer src="i18n-data.js"></script>
 <script defer src="i18n.min.js"></script>
 <script defer src="nav.min.js"></script>
-<script defer src="riyad.min.js"></script>
+<script defer src="riyad.js"></script>
 <script defer src="vendor/page-flip.browser.js"></script>
 <script defer src="book-reader.js"></script>
 <script defer src="player-bar.min.js"></script>
