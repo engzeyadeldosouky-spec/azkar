@@ -415,7 +415,74 @@
     } catch (e) { /* غير مدعوم */ }
   }
 
+  /* ---------- المدة والموضع ----------
+     على بعض الهواتف يرجع duration أو currentTime قيمة غير صالحة (NaN أو Infinity)
+     أثناء البثّ، وكان الشريط يتوقّف عند الصفر لأن كل تحديث مشروط بالمدة.
+     فنتذكّر آخر مدة صالحة، ونرسم الوقت دائمًا، ونشغّل مؤقّتًا أثناء التشغيل
+     حتى لا يعتمد الشريط على حدث timeupdate وحده. */
+  var lastDur = 0;
+  var ticker = 0;
+  var rescuedSrc = '';
+  var dragging = false;
+
+  function knownDuration() {
+    var d = audio.duration;
+    if (isFinite(d) && d > 0) { lastDur = d; return d; }
+    if (isFinite(lastDur) && lastDur > 0) { return lastDur; }
+    return 0;
+  }
+  function currentSec() {
+    var t = audio.currentTime;
+    if (isFinite(t) && t >= 0) { return t; }
+    return (isFinite(state.pos) && state.pos > 0) ? state.pos : 0;
+  }
+  function paintDuration() {
+    var d = knownDuration();
+    if (d > 0) { elDur.textContent = timeText(d); }
+  }
+  function paintTime() {
+    var d = knownDuration();
+    var t = currentSec();
+    if (d > 0 && !dragging) {
+      var v = Math.round((t / d) * 1000);
+      elRange.value = String(Math.max(0, Math.min(1000, v)));
+    }
+    elCur.textContent = timeText(t);
+  }
+  function tick() {
+    ticker = 0;
+    if (audio.paused || audio.ended || audio.error) { return; }
+    paintTime();
+    ticker = window.setTimeout(tick, 250);
+  }
+  function startTicker() { if (!ticker) { tick(); } }
+  function stopTicker() { if (ticker) { window.clearTimeout(ticker); ticker = 0; } }
+
+  /* duration = Infinity: المتصفح لا يحسب المدة حتى يُطلب موضع بعيد. نطلبه مرة ثم نرجع. */
+  function rescueDuration() {
+    if (audio.duration !== Infinity || !currentSrc || rescuedSrc === currentSrc) { return; }
+    rescuedSrc = currentSrc;
+    var back = currentSec();
+    try { audio.currentTime = 1e101; } catch (e) { return; }
+    var undo = function () {
+      audio.removeEventListener('durationchange', undo);
+      audio.removeEventListener('timeupdate', undo);
+      try { audio.currentTime = back; } catch (e) { /* تجاهل */ }
+    };
+    audio.addEventListener('durationchange', undo);
+    audio.addEventListener('timeupdate', undo);
+  }
+
+  /* currentTime = NaN: نُعيد المؤشّر إلى موضعه المحفوظ بدل أن يتوقّف الشريط */
+  function rescueTimeline() {
+    if (isFinite(audio.currentTime)) { return; }
+    var d = knownDuration();
+    var back = currentSec();
+    try { audio.currentTime = d > 0 ? Math.min(back, d - 1) : back; } catch (e) { /* تجاهل */ }
+  }
+
   function resetTimes() {
+    lastDur = 0;
     elCur.textContent = '٠:٠٠';
     elDur.textContent = '٠:٠٠';
     elRange.value = '0';
@@ -428,6 +495,7 @@
     state.surah = n;
     state.pos = startAt || 0;
     pendingSeek = state.pos;
+    stopTicker();
     resetTimes();
     elPlay.classList.remove('is-playing');
     showBar();
@@ -606,6 +674,7 @@
     if (!elSheet.hidden) { paintReciters(); paintVersions(); paintDownloads(); }
   });
   elClose.addEventListener('click', function () {
+    stopTicker();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -624,38 +693,51 @@
     saveState();
     paintPlayButton();
     updateMediaSession();
+    startTicker();
   });
   audio.addEventListener('pause', function () {
     state.playing = false;
     saveState();
     paintPlayButton();
+    stopTicker();
+    paintTime();
   });
-  audio.addEventListener('loadedmetadata', function () {
+  function onMetadata() {
     if (pendingSeek && isFinite(audio.duration)) {
       audio.currentTime = Math.min(pendingSeek, Math.max(0, audio.duration - 1));
       pendingSeek = 0;
     }
-    elDur.textContent = timeText(audio.duration);
+    paintDuration();
+    rescueDuration();
+  }
+  audio.addEventListener('loadedmetadata', onMetadata);
+  audio.addEventListener('durationchange', function () {
+    if (isFinite(audio.duration) && audio.duration > 0) { lastDur = audio.duration; paintDuration(); }
+    rescueDuration();
+    rescueTimeline();
   });
-  audio.addEventListener('playing', paintPlayButton);
+  audio.addEventListener('playing', function () {
+    paintPlayButton();
+    rescueTimeline();
+    paintTime();
+    startTicker();
+  });
   audio.addEventListener('canplay', paintPlayButton);
   audio.addEventListener('timeupdate', function () {
     var nowPlaying = !audio.paused && !audio.ended && !audio.error;
     if (elPlay.classList.contains('is-playing') !== nowPlaying) { paintPlayButton(); }
-    if (!isFinite(audio.duration) || !audio.duration) { return; }
-    var ratio = audio.currentTime / audio.duration;
-    if (document.activeElement !== elRange) {
-      elRange.value = String(Math.round(ratio * 1000));
-    }
-    elCur.textContent = timeText(audio.currentTime);
-    state.pos = audio.currentTime;
-    if (!audio.paused) { saveState(); }
+    paintTime();
+    if (!audio.paused) { state.pos = currentSec(); saveState(); }
   });
+  audio.addEventListener('seeking', paintTime);
+  audio.addEventListener('seeked', paintTime);
   audio.addEventListener('ended', function () {
+    stopTicker();
     if (state.surah < 114) { step(1); } else { paintPlayButton(); }
   });
   audio.addEventListener('error', function () {
     if (!state.surah) { return; }
+    stopTicker();
     state.playing = false;
     saveState();
     resetTimes();
@@ -664,15 +746,24 @@
     elPlay.setAttribute('aria-label', T('تشغيل'));
     toast(T('تعذّر تشغيل التلاوة. تحقّق من الاتصال أو حمّل السورة.'));
   });
+  elRange.addEventListener('pointerdown', function () { dragging = true; });
+  elRange.addEventListener('pointerup', function () { dragging = false; });
+  elRange.addEventListener('blur', function () { dragging = false; });
   elRange.addEventListener('input', function () {
-    if (!isFinite(audio.duration) || !audio.duration) { return; }
-    elCur.textContent = timeText((Number(elRange.value) / 1000) * audio.duration);
+    var d = knownDuration();
+    if (!d) { return; }
+    elCur.textContent = timeText((Number(elRange.value) / 1000) * d);
   });
   elRange.addEventListener('change', function () {
-    if (!isFinite(audio.duration) || !audio.duration) { return; }
-    audio.currentTime = (Number(elRange.value) / 1000) * audio.duration;
-    state.pos = audio.currentTime;
+    var d = knownDuration();
+    if (!d) { return; }
+    var t = (Number(elRange.value) / 1000) * d;
+    if (!isFinite(t)) { return; }
+    audio.currentTime = Math.min(t, Math.max(0, d - 0.25));
+    state.pos = currentSec();
     saveState();
+    dragging = false;
+    paintTime();
   });
 
   /* زرّ «تلاوة السورة» في رأس القارئ */
@@ -700,7 +791,17 @@
       state.pos = audio.currentTime || state.pos;
       state.playing = !audio.paused;
       saveState();
+      return;
     }
+    /* العودة إلى الصفحة: نُحدّث المدة والموضع فورًا ثم نُكمل المؤقّت */
+    paintDuration();
+    paintTime();
+    if (!audio.paused) { startTicker(); }
+  });
+  window.addEventListener('pageshow', function () {
+    paintDuration();
+    paintTime();
+    if (!audio.paused) { startTicker(); }
   });
 
   /* تبديل اللغة: نعيد نصوص المشغّل */
