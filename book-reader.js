@@ -7,7 +7,9 @@
   var listEl = document.getElementById('hl-list') || document.getElementById('rd-list');
   if (!listEl) { return; }
   var I18N = window.I18N;
-  var BOOK = listEl.id === 'hl-list' ? 'halia' : 'riyad';
+  /* مفتاح موضع القراءة لكلّ كتاب على حدة: اسم الصفحة، فلا تتزاحم الكتب على مفتاح واحد */
+  var PAGE_ID = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '');
+  var BOOK = PAGE_ID || (listEl.id === 'hl-list' ? 'halia' : 'riyad');
   var POS_KEY = 'book.pos.' + BOOK;
 
   function fmt(n) { return I18N && I18N.num ? I18N.num(n) : String(n); }
@@ -106,13 +108,23 @@
     pages = [];
     var nodes = [], count = 0;
     var budget = pageH - pad * 2 - 22;
-    var printed = null;        /* رقم صفحة الطبعة للصفحة الحالية */
-    var curPrinted = null;     /* رقم آخر فقرة أُضيفت */
+    var pageFrom = null;       /* أوّل صفحة طبعة تبدأ في هذه الورقة */
+    var pageTo = null;         /* آخر صفحة طبعة تنتهي فيها */
+    var curPrinted = null;     /* رقم صفحة الطبعة لآخر فقرة أُضيفت */
 
     function closePage() {
-      if (count) { pages.push({ nodes: nodes, printed: printed }); }
+      if (count) { pages.push({ nodes: nodes, from: pageFrom, to: pageTo }); }
       probe.textContent = '';
-      nodes = []; count = 0; printed = null;
+      nodes = []; count = 0; pageFrom = null; pageTo = null;
+    }
+    /* تسجيل الفقرة في الورقة الحالية مع صفحة طبعتها */
+    function addNode(node, pageNum) {
+      node.__page = pageNum || null;
+      if (pageNum) {
+        if (!pageFrom) { pageFrom = pageNum; }
+        pageTo = pageNum;
+      }
+      nodes.push(node);
     }
 
     /* تقسيم فقرة أطول من الصفحة عند نهايات الجمل، بلا حذف حرف */
@@ -160,24 +172,39 @@
     for (var i = 0; i < flow.length; i++) {
       var f = flow[i];
       if (f.kind === 'sec' || !visible(f)) { continue; }
-      /* صفحة الطبعة: لو الفقرة على صفحة مطبوعة جديدة نبدأ صفحة جديدة عندها */
-      if (f.page && f.page !== curPrinted && count > 0) {
-        closePage();
-      }
+      /* التدفّق متّصل: صفحة الطبعة الجديدة لا تقطع الورقة، تُعلَّم عند أوّل فقرة فيها */
       if (f.page) { curPrinted = f.page; }
-      if (!printed) { printed = curPrinted; }
       var node = f.node.cloneNode(true);
       node.__flowIdx = i;
+      var room = budget - probe.scrollHeight;
       probe.appendChild(node);
       count++;
       if (probe.scrollHeight > budget) {
+        /* الورقة فيها نصّ سابق: نقسم الفقرة عند نهاية جملة لتملأ ما بقي منها،
+           والباقي يكمل في الورقة التالية بدل ما نترك نصف الورقة فاضيًا */
+        var fillChunks = (count > 1 && room > 56) ? splitLong(node, budget) : null;
+        if (fillChunks && fillChunks.length > 1) {
+          textTarget(node).textContent = fillChunks[0];
+          if (probe.scrollHeight <= budget) {
+            addNode(node, f.page);
+            closePage(); count = 0;
+            for (var fc = 1; fc < fillChunks.length; fc++) {
+              var cont = continuation(node, fillChunks[fc]);
+              cont.__flowIdx = i;
+              probe.appendChild(cont);
+              addNode(cont, f.page);
+              closePage(); count = 0;
+            }
+            continue;
+          }
+          textTarget(node).textContent = node.__fullText || textTarget(node).textContent;
+        }
         if (count > 1) {
           probe.removeChild(node);
           count--;
           closePage();
           probe.appendChild(node);
           count = 1;
-          printed = curPrinted;
         } else {
           /* فقرة واحدة أطول من الورقة: تُكمَّل في ورقة تالية بنفس رقم صفحة الطبعة */
           var chunks = splitLong(node, budget);
@@ -188,25 +215,47 @@
             for (var k = 1; k < chunks.length; k++) { parts.push(continuation(node, chunks[k])); }
             for (var q = 0; q < parts.length; q++) {
               probe.appendChild(parts[q]);
-              count = 1; printed = curPrinted;
+              count = 1;
               parts[q].__flowIdx = i;
-              nodes.push(parts[q]);
+              addNode(parts[q], f.page);
               closePage(); count = 0;
             }
             continue;
           }
-          probe.appendChild(node); count = 1; printed = curPrinted;
+          probe.appendChild(node); count = 1;
         }
       }
-      nodes.push(node);
+      addNode(node, f.page);
     }
     closePage();
     document.body.removeChild(probe);
-    return pages.length ? pages : [{ nodes: [], printed: null }];
+
+    /* علامة صفحة الطبعة داخل النصّ: تظهر عند أوّل فقرة تبدأ فيها الصفحة */
+    function markAt(node, pageNum) {
+      var t = textTarget(node);
+      var m = document.createElement('span');
+      m.className = 'bk__mark';
+      m.setAttribute('data-page', String(pageNum));
+      m.textContent = 'ص ' + fmt(pageNum);
+      t.insertBefore(m, t.firstChild);
+      t.insertBefore(document.createTextNode('\u00a0'), m.nextSibling);
+    }
+    for (var pI = 0; pI < pages.length; pI++) {
+      var lastP = null;
+      for (var nI = 0; nI < pages[pI].nodes.length; nI++) {
+        var nd = pages[pI].nodes[nI];
+        if (nd.__page && nd.__page !== lastP) {
+          if (nI > 0) { markAt(nd, nd.__page); }
+          lastP = nd.__page;
+        }
+      }
+    }
+
+    return pages.length ? pages : [{ nodes: [], from: null, to: null }];
   }
 
   /* ---------- ٤) بناء الكتاب ---------- */
-  function pageEl(list, idx, printedNum) {
+  function pageEl(list, idx, pg) {
     var p = document.createElement('div');
     p.className = 'bk__page';
     var b = document.createElement('div');
@@ -214,7 +263,8 @@
     list.forEach(function (n) { b.appendChild(n); });
     var num = document.createElement('span');
     num.className = 'bk__num';
-    num.textContent = printedNum ? fmt(printedNum) : fmt(idx + 1);
+    var from = pg && pg.from, to = pg && pg.to;
+    num.textContent = from ? (to && to !== from ? fmt(from) + '–' + fmt(to) : fmt(from)) : fmt(idx + 1);
     p.appendChild(b);
     p.appendChild(num);
     return p;
@@ -238,14 +288,14 @@
     var pageH = Math.max(220, Math.min(Math.round(avail), Math.round(pageW * 1.5)));
 
     var lists = paginate(pageW, pageH);
-    var els = lists.map(function (l, i) { return pageEl(l.nodes, i, l.printed); });
+    var els = lists.map(function (l, i) { return pageEl(l.nodes, i, l); });
     /* نحفظ نصّ كل ورقة مرّة واحدة، ثم نُبقي في الـDOM نصّ الأوراق القريبة فقط */
     winKey = -1;
     leafHTML = els.map(function (e) {
       var b = e.querySelector('.bk__body');
       return { body: b, html: b ? b.innerHTML : '' };
     });
-    hasPrinted = lists.some(function (l) { return !!l.printed; });
+    hasPrinted = lists.some(function (l) { return !!l.from; });
     /* الكتاب العربي: أول صفحة على اليمين. نعكس ترتيب العناصر حتى يضعها المحرّك
        بالترتيب الصحيح من اليمين لليسار، وبنقلب اتجاه التقليب معه. */
     var N = els.length;
@@ -337,8 +387,8 @@
     var spread = pf ? pf.getOrientation() === 'landscape' : false;
     var a = Math.max(0, Math.min(total - 1, cur));
     var b = spread ? Math.min(total - 1, a + 1) : a;
-    var na = pages[a] && pages[a].printed ? fmt(pages[a].printed) : '';
-    var nb = pages[b] && pages[b].printed ? fmt(pages[b].printed) : '';
+    var na = pages[a] && pages[a].from ? fmt(pages[a].from) : '';
+    var nb = pages[b] && pages[b].to ? fmt(pages[b].to) : '';
     var own = (a === b) ? fmt(a + 1) : (fmt(a + 1) + '\u2013' + fmt(b + 1));
     var prt = '';
     if (na) { prt = (a === b || nb === na) ? ('\u0635 ' + na) : ('\u0635 ' + na + '\u2013' + nb); }
