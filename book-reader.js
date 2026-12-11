@@ -239,6 +239,12 @@
 
     var lists = paginate(pageW, pageH);
     var els = lists.map(function (l, i) { return pageEl(l.nodes, i, l.printed); });
+    /* نحفظ نصّ كل ورقة مرّة واحدة، ثم نُبقي في الـDOM نصّ الأوراق القريبة فقط */
+    winKey = -1;
+    leafHTML = els.map(function (e) {
+      var b = e.querySelector('.bk__body');
+      return { body: b, html: b ? b.innerHTML : '' };
+    });
     hasPrinted = lists.some(function (l) { return !!l.printed; });
     /* الكتاب العربي: أول صفحة على اليمين. نعكس ترتيب العناصر حتى يضعها المحرّك
        بالترتيب الصحيح من اليمين لليسار، وبنقلب اتجاه التقليب معه. */
@@ -270,12 +276,14 @@
     pf.loadFromHTML(els);
     pf.on('flip', function () {
       cur = bookOfSt(pf.getCurrentPageIndex(), M, pf);
+      windowLeaves(cur);
       updatePos();
-      setTimeout(updatePos, 60);
-      setTimeout(updatePos, 420);
-      setTimeout(updatePos, 820);
+      /* تحديث واحد بعد استقرار الورقة، بدل قياسات متكرّرة أثناء الحركة */
+      clearTimeout(posTimer);
+      posTimer = setTimeout(updatePos, 260);
     });
     pf.on('changeOrientation', function () { updatePos(); });
+    windowLeaves(cur);
     setTimeout(updatePos, 80);
     updatePos();
   }
@@ -292,42 +300,59 @@
     return Math.max(0, Math.min(M - 1, portrait ? (M - 1 - j) : (M - 2 - j)));
   }
 
-  /* أرقام الصفحات الظاهرة كما هي مطبوعة على الورق (من اليمين لليسار) */
-  function visiblePages() {
-    var list = [].slice.call(document.querySelectorAll('#bk-flip .bk__page'));
-    return list.map(function (e) {
-      var r = e.getBoundingClientRect();
-      var num = e.querySelector('.bk__num');
-      return { left: r.left, w: r.width, num: num ? num.textContent : '', el: e };
-    }).filter(function (o) { return o.w > 10; })
-      .sort(function (a, b) { return a.left - b.left; });
+  /* ---------- نافذة الأوراق: نصّ الأوراق القريبة فقط يبقى في الـDOM ---------- */
+  var leafHTML = null;
+  var WIN = 5;
+  var winKey = -1;
+  function windowLeaves(idx) {
+    if (!leafHTML || !leafHTML.length) { return; }
+    var n = leafHTML.length;
+    var c = Math.max(0, Math.min(n - 1, idx));
+    if (c === winKey) { return; }
+    winKey = c;
+    var m = n - 1 - c;                     /* الترتيب معكوس للعربية */
+    for (var i = 0; i < n; i++) {
+      var L = leafHTML[i];
+      if (!L || !L.body) { continue; }
+      var near = (i >= c - WIN && i <= c + WIN) || (i >= m - WIN && i <= m + WIN);
+      if (near) {
+        if (L.body.hasAttribute('data-stub')) {
+          L.body.innerHTML = L.html;
+          L.body.removeAttribute('data-stub');
+        }
+      } else if (!L.body.hasAttribute('data-stub')) {
+        L.body.innerHTML = '';
+        L.body.setAttribute('data-stub', '1');
+      }
+    }
   }
 
+  var posTimer = 0;
+  var posSave = -1;
+
+  /* العدّاد: عدّ القارئ يبدأ من ١، ورقم الطبعة بجانبه صغيرًا. لا قياس عناصر هنا. */
   function updatePos() {
     var total = pages.length;
-    var vis = visiblePages();
-    var rightNum = vis.length ? vis[vis.length - 1].num : '';
-    var leftNum = vis.length > 1 ? vis[0].num : '';
-
-    if (rightNum && (hasPrinted || /[٠-٩0-9]/.test(rightNum))) {
-      posEl.textContent = (!leftNum || leftNum === rightNum)
-        ? 'صفحة ' + rightNum + (hasPrinted ? ' من الطبعة' : ' من ' + fmt(total))
-        : 'صفحة ' + rightNum + '–' + leftNum + (hasPrinted ? ' من الطبعة' : ' من ' + fmt(total));
-    } else {
-      var s = pf ? pf.getCurrentPageIndex() : 0;
-      var M = pf ? pf.getPageCount() : total;
-      var spread = pf ? pf.getOrientation() === 'landscape' : false;
-      var first = Math.max(0, Math.min(total - 1, spread ? (M - 2 - s) : (M - 1 - s)));
-      var last = Math.max(0, Math.min(total - 1, spread ? (M - 1 - s) : first));
-      posEl.textContent = (first === last)
-        ? 'صفحة ' + fmt(first + 1) + ' من ' + fmt(total)
-        : 'صفحة ' + fmt(first + 1) + '–' + fmt(last + 1) + ' من ' + fmt(total);
-    }
+    if (!total) { return; }
+    var spread = pf ? pf.getOrientation() === 'landscape' : false;
+    var a = Math.max(0, Math.min(total - 1, cur));
+    var b = spread ? Math.min(total - 1, a + 1) : a;
+    var na = pages[a] && pages[a].printed ? fmt(pages[a].printed) : '';
+    var nb = pages[b] && pages[b].printed ? fmt(pages[b].printed) : '';
+    var own = (a === b) ? fmt(a + 1) : (fmt(a + 1) + '\u2013' + fmt(b + 1));
+    var prt = '';
+    if (na) { prt = (a === b || nb === na) ? ('\u0635 ' + na) : ('\u0635 ' + na + '\u2013' + nb); }
+    var html = '<span class="bk__pos-n">' + own + '</span>' +
+      (prt ? '<span class="bk__pos-p">' + prt + '</span>' : '<span class="bk__pos-p">\u0645\u0646 ' + fmt(total) + '</span>');
+    if (posEl.__last !== html) { posEl.innerHTML = html; posEl.__last = html; }
     if (pf) {
       prevBtn.disabled = cur <= 0;
       nextBtn.disabled = cur >= total - 1;
     }
-    try { localStorage.setItem(POS_KEY, String(cur)); } catch (e) { }
+    if (posSave !== cur) {
+      posSave = cur;
+      try { localStorage.setItem(POS_KEY, String(cur)); } catch (e) { }
+    }
   }
 
   /* ---------- ٤ب) ملء الشاشة ---------- */
@@ -422,8 +447,18 @@
             var n = pages[i].nodes[j];
             if (norm(n.textContent).indexOf(q) !== -1) {
               if (pf) { pf.turnToPage(stOfBook(i, pages.length)); }
-              n.classList.add('bk__hit');
-              setTimeout(function () { n.classList.remove('bk__hit'); }, 2200);
+              var L = leafHTML[i];
+              if (L && L.body) {
+                L.body.innerHTML = L.html;
+                L.body.removeAttribute('data-stub');
+                var hit = null, kids = L.body.querySelectorAll('*');
+                for (var k = 0; k < kids.length; k++) {
+                  if (norm(kids[k].textContent).indexOf(q) !== -1) { hit = kids[k]; }
+                }
+                if (!hit) { hit = L.body; }
+                hit.classList.add('bk__hit');
+                setTimeout(function () { if (hit) { hit.classList.remove('bk__hit'); } }, 2200);
+              }
               return;
             }
           }

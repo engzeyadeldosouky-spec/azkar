@@ -12,6 +12,7 @@
 /* ورق: عاجي دافئ + نسيج ألياف خفيف (SVG مضمّن، صفر طلبات شبكة) + ظلّ عند الكعب */
 .bk__page {
   position: relative; box-sizing: border-box; height: 100%; overflow: hidden;
+  content-visibility: auto; contain-intrinsic-size: auto 620px;   /* الورق البعيد لا يُرسم */
   padding: 1.05rem 1.05rem 2rem; color: #2b221a;
   font-family: var(--dhikr, "Amiri", serif); font-size: 1rem; line-height: 2.02;
   direction: rtl; text-align: start;
@@ -19,17 +20,23 @@
   background-image:
     radial-gradient(140% 100% at 50% -10%, rgba(255, 253, 246, 0.95) 0%, rgba(247, 238, 221, 0.92) 45%, rgba(237, 225, 202, 0.96) 100%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23f)' opacity='0.085'/></svg>");
-  background-blend-mode: multiply, normal;
   border-radius: 2px;
-  box-shadow: inset 0 0 0 1px rgba(146, 116, 74, 0.15);
 }
 /* ظلّ الثنية من ناحية الكعب، وخفّة عند الحافة الخارجية */
-.bk__page--r { box-shadow: inset 0 0 0 1px rgba(146, 116, 74, 0.15), inset 26px 0 34px -24px rgba(88, 62, 34, 0.5); }
-.bk__page--l { box-shadow: inset 0 0 0 1px rgba(146, 116, 74, 0.15), inset -26px 0 34px -24px rgba(88, 62, 34, 0.5); }
-.bk__page::after {
-  content: ""; position: absolute; inset: 0.45rem; pointer-events: none;
-  border: 1px solid rgba(120, 96, 62, 0.14); border-radius: 0.35rem;
+.bk__page--r { }
+.bk__page--l { }
+/* ظلّ الكعب: تدرّج عريض يتلاشى في الورق، بلا خطّ ولا حدّ */
+.bk__page::before {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 38%;
+  pointer-events: none; z-index: 0;
 }
+/* المحرّك يضع على كل ورقة صنف --left أو --right حسب موقعها المرئي:
+   الثنية عند الحافة الداخلية، وتدرّج عريض يتلاشى في الورق بلا حدّ ولا خطّ. */
+.bk__page.--right::before { left: 0; background: linear-gradient(to right, rgba(92, 66, 38, 0.22) 0%, rgba(92, 66, 38, 0.10) 30%, rgba(92, 66, 38, 0.03) 64%, rgba(92, 66, 38, 0) 100%); }
+.bk__page.--left::before  { right: 0; background: linear-gradient(to left,  rgba(92, 66, 38, 0.22) 0%, rgba(92, 66, 38, 0.10) 30%, rgba(92, 66, 38, 0.03) 64%, rgba(92, 66, 38, 0) 100%); }
+/* ورقة واحدة في الوضع الطولي: لا ثنية، فلا تظليل */
+@media (orientation: portrait) { .bk__page::before { display: none; } }
+.bk__body { position: relative; z-index: 1; }
 .bk__body > * { margin: 0.5rem 0 0; }
 .bk__body > *:first-child { margin-top: 0; }
 /* نصوص الكتاب: كلّها على لون الحبر نفسه، ولا بطاقات داكنة داخل الورقة */
@@ -85,12 +92,12 @@ html.bk-full .bk {
 html.bk-full .bk__bar { margin: 0; }
 html.bk-full .bk__flip { margin: auto; }
 html.bk-full .bk__hint { margin: 0; }
+/* العدّاد: عدّ القارئ أولًا، ورقم الطبعة بجانبه صغيرًا */
+.bk__pos-n { font-family: var(--ui, system-ui, sans-serif); font-size: 0.86rem; color: var(--ivory, #f4efe6); }
+.bk__pos-p { font-family: var(--ui, system-ui, sans-serif); font-size: 0.68rem; color: var(--ink-faint, #9b9384); margin-inline-start: 0.45rem; }
+html:not(.bk-full) .bk__pos-n { color: #6b5b45; }
 html.bk-full .bk__btn { background: rgba(255, 255, 255, 0.09); }
 html.bk-full .bk__fs { background: rgba(214, 178, 96, 0.2); }
-@media (max-width: 430px) {
-  .bk__fs-txt { display: none; }
-  .bk__fs { padding: 0.45rem 0.6rem; }
-}
 .bk__hint { margin: 0.55rem 0 0; text-align: center; font-family: var(--ui, system-ui, sans-serif); font-size: 0.68rem; color: var(--ink-faint, #9b9384); }
 .bk__src { display: none !important; }
 .bk__probe { position: absolute !important; left: -9999px; top: 0; visibility: hidden; }
