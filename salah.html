@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title data-i18n="مواقيت الصلاة — بنيان">مواقيت الصلاة — بنيان</title>
+<meta name="description" data-i18n-attr="content" data-i18n="مواقيت الصلوات الخمس لموضعك، محسوبة داخل الصفحة بلا شبكة، مع طريقة الحساب ومذهب العصر." content="مواقيت الصلوات الخمس لموضعك، محسوبة داخل الصفحة بلا شبكة، مع طريقة الحساب ومذهب العصر.">
+<link rel="stylesheet" href="styles.min.css">
+<link rel="stylesheet" href="salah.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title" data-i18n="مواقيت الصلاة">مواقيت الصلاة</h1>
+    <p class="masthead__note" data-i18n="مواقيت اليوم لموضعك، محسوبة داخل الصفحة بلا شبكة.">مواقيت اليوم لموضعك، محسوبة داخل الصفحة بلا شبكة.</p>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
+      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
+      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="salah.html" aria-current="page" aria-selected="true" data-i18n="مواقيت الصلاة">مواقيت الصلاة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+      <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
+    </nav>
+  </header>
+
+  <main class="panel panel--salah">
+    <div class="qibla__top">
+      <label class="field">
+        <span class="field__label" data-i18n="المكان">المكان</span>
+        <select class="field__input" id="salah-city"></select>
+      </label>
+      <button class="ghost" type="button" id="salah-geo" data-i18n="استخدم موضعي">استخدم موضعي</button>
+    </div>
+
+    <p class="qibla__status" id="salah-status" role="status"></p>
+
+    <section class="salah__next" id="salah-next" aria-labelledby="salah-next-label">
+      <p class="salah__next-label" id="salah-next-label" data-i18n="الصلاة القادمة">الصلاة القادمة</p>
+      <p class="salah__next-name" id="salah-next-name">—</p>
+      <p class="salah__next-time" id="salah-next-time">—</p>
+      <p class="salah__next-left" id="salah-next-left"></p>
+      <p class="salah__date" id="salah-date"></p>
+    </section>
+
+    <ol class="salah__list" id="salah-list"></ol>
+
+    <p class="salah__angles" id="salah-angles"></p>
+
+    <details class="manual" id="salah-opts">
+      <summary class="manual__sum" data-i18n="طريقة الحساب">طريقة الحساب</summary>
+      <div class="manual__row">
+        <label class="field">
+          <span class="field__label" data-i18n="الهيئة أو الجهة">الهيئة أو الجهة</span>
+          <select class="field__input" id="salah-method"></select>
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="مذهب العصر">مذهب العصر</span>
+          <select class="field__input" id="salah-asr">
+            <option value="1" data-i18n="الشافعي والمالكي والحنبلي">الشافعي والمالكي والحنبلي</option>
+            <option value="2" data-i18n="الحنفي">الحنفي</option>
+          </select>
+        </label>
+      </div>
+      <p class="salah__note" data-i18n="الافتراضي هو الهيئة المصرية العامة للمساحة، وهو المعتمد في مصر. الأوقات محسوبة فلكيًا، فقد تختلف دقيقة أو دقيقتين عن أذان مسجدك.">الافتراضي هو الهيئة المصرية العامة للمساحة، وهو المعتمد في مصر. الأوقات محسوبة فلكيًا، فقد تختلف دقيقة أو دقيقتين عن أذان مسجدك.</p>
+    </details>
+
+    <details class="manual">
+      <summary class="manual__sum" data-i18n="إحداثيات يدوية">إحداثيات يدوية</summary>
+      <div class="manual__row">
+        <label class="field">
+          <span class="field__label" data-i18n="خط العرض">خط العرض</span>
+          <input class="field__input" id="salah-lat" type="text" inputmode="decimal" dir="ltr" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="خط الطول">خط الطول</span>
+          <input class="field__input" id="salah-lon" type="text" inputmode="decimal" dir="ltr" autocomplete="off">
+        </label>
+        <button class="ghost" type="button" id="salah-apply" data-i18n="طبّق">طبّق</button>
+      </div>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__source"><a class="footer__link" href="tawasul.html">تواصل</a></p>
+    <p class="footer__source" data-i18n="الحساب يجري داخل الصفحة، ولا يُرسل موضعك إلى أي جهة، ويعمل بلا شبكة.">الحساب يجري داخل الصفحة، ولا يُرسل موضعك إلى أي جهة، ويعمل بلا شبكة.</p>
+  </footer>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script defer src="i18n-data.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="nav.min.js"></script>
+<script defer src="salah.js"></script>
+<script defer src="player-bar.min.js"></script>
+</body>
+</html>
