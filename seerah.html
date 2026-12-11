@@ -8,6 +8,10 @@
 <meta name="description" data-i18n-attr="content" data-i18n="٩٤ حدثًا من عام الفيل إلى سقيفة بني ساعدة، بترتيب زمني ولكلّ حدث مصدره." content="٩٤ حدثًا من عام الفيل إلى سقيفة بني ساعدة، بترتيب زمني ولكلّ حدث مصدره.">
 <link rel="stylesheet" href="styles.min.css">
 <link rel="stylesheet" href="seerah-detail.css">
+<style>
+/* تذييل الصفحة: يُرفع فوق شريط التنقّل الثابت أسفل الشاشة حتى يبقى رابط التواصل ظاهرًا */
+.page-seerah .footer { margin-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+</style>
 </head>
 <body class="page-seerah">
 
@@ -81,6 +85,10 @@
   <span class="sm__pos" id="sm-pos" role="status"></span>
   <button class="ghost sm__btn" type="button" id="sm-next" data-i18n="التالي">التالي</button>
 </div>
+
+  <footer class="footer">
+    <p class="footer__source"><a class="footer__link" href="tawasul.html">تواصل</a></p>
+  </footer>
 
 <section class="she" id="she" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="she-h">
   <div class="she__top">
