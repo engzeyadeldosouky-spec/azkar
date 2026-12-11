@@ -1,0 +1,10 @@
+name = "dorar-hadith-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# النطاق المسموح له باستدعاء الوسيط. غيّره لو غيّرت اسم الموقع.
+[vars]
+ALLOWED_ORIGIN = "https://engzeyadeldosouky-spec.github.io"
+
+# التوكن لا يُكتب هنا. يُضاف سرًّا بأمر:
+#   npx wrangler secret put DORAR_TOKEN

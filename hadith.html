@@ -7,6 +7,7 @@
 <title data-i18n="مكتبة الحديث — بنيان">مكتبة الحديث — بنيان</title>
 <meta name="description" data-i18n-attr="content" data-i18n="ثلاثة آلاف وخمسمائة واثنان وثمانون حديثًا من موسوعة Hadeethenc: النصّ الكامل، والشرح، والفوائد، ومعاني الكلمات، ودرجة الحديث وتخريجه." content="ثلاثة آلاف وخمسمائة واثنان وثمانون حديثًا من موسوعة Hadeethenc: النصّ الكامل، والشرح، والفوائد، ومعاني الكلمات، ودرجة الحديث وتخريجه.">
 <link rel="stylesheet" href="styles.min.css">
+<link rel="stylesheet" href="dorar-search.css">
 </head>
 <body>
 <div class="page">
@@ -30,29 +31,70 @@
   </header>
 
   <main class="panel panel--lib">
-    <form class="lib__form" id="lib-form" role="search">
-      <input class="field__input lib__q" id="lib-q" type="search" dir="auto" autocomplete="off"
-             data-i18n-attr="placeholder" data-i18n="ابحث في المتون والعناوين"
-             placeholder="ابحث في المتون والعناوين" aria-label="ابحث في المتون والعناوين">
-      <div class="lib__filters">
-        <label class="field field--inline">
-          <span class="field__label" data-i18n="القسم">القسم</span>
-          <select class="field__input" id="lib-cat"></select>
-        </label>
-        <label class="field field--inline" id="lib-subwrap" hidden>
-          <span class="field__label" data-i18n="القسم الفرعي">القسم الفرعي</span>
-          <select class="field__input" id="lib-sub"></select>
-        </label>
-        <label class="field field--inline">
-          <span class="field__label" data-i18n="الدرجة">الدرجة</span>
-          <select class="field__input" id="lib-grade"></select>
-        </label>
-      </div>
-    </form>
+    <nav class="switch switch--src" id="src-switch" role="tablist" aria-label="مصدر البحث" hidden>
+      <button class="switch__btn" type="button" role="tab" id="src-local" aria-selected="true" aria-controls="pane-local" data-src="local">مكتبتنا</button>
+      <button class="switch__btn" type="button" role="tab" id="src-dorar" aria-selected="false" aria-controls="pane-dorar" data-src="dorar">الموسوعة الحديثية</button>
+    </nav>
 
-    <p class="lib__count" id="lib-count" role="status"></p>
-    <div class="lib__list" id="lib-list"></div>
-    <button class="ghost lib__more" type="button" id="lib-more" hidden data-i18n="المزيد">المزيد</button>
+    <div class="lib__pane" id="pane-local" role="tabpanel" aria-labelledby="src-local">
+      <form class="lib__form" id="lib-form" role="search">
+        <input class="field__input lib__q" id="lib-q" type="search" dir="auto" autocomplete="off"
+               data-i18n-attr="placeholder" data-i18n="ابحث في المتون والعناوين"
+               placeholder="ابحث في المتون والعناوين" aria-label="ابحث في المتون والعناوين">
+        <div class="lib__filters">
+          <label class="field field--inline">
+            <span class="field__label" data-i18n="القسم">القسم</span>
+            <select class="field__input" id="lib-cat"></select>
+          </label>
+          <label class="field field--inline" id="lib-subwrap" hidden>
+            <span class="field__label" data-i18n="القسم الفرعي">القسم الفرعي</span>
+            <select class="field__input" id="lib-sub"></select>
+          </label>
+          <label class="field field--inline">
+            <span class="field__label" data-i18n="الدرجة">الدرجة</span>
+            <select class="field__input" id="lib-grade"></select>
+          </label>
+        </div>
+      </form>
+
+      <p class="lib__count" id="lib-count" role="status"></p>
+      <a class="lib__hint" id="lib-dorar-hint" href="https://dorar.net/hadith/search" target="_blank" rel="noopener" hidden>مش لاقيها؟ ابحث عنها في الموسوعة الحديثية</a>
+      <div class="lib__list" id="lib-list"></div>
+      <button class="ghost lib__more" type="button" id="lib-more" hidden data-i18n="المزيد">المزيد</button>
+    </div>
+
+    <div class="lib__pane" id="pane-dorar" role="tabpanel" aria-labelledby="src-dorar" hidden>
+      <form class="lib__form" id="dorar-form" role="search">
+        <input class="field__input lib__q" id="dorar-q" type="search" dir="auto" autocomplete="off" maxlength="200"
+               placeholder="ابحث في الموسوعة الحديثية" aria-label="ابحث في الموسوعة الحديثية">
+        <div class="lib__filters">
+          <label class="field field--inline">
+            <span class="field__label">الدرجة</span>
+            <select class="field__input" id="dorar-degree">
+              <option value="">كل الدرجات</option>
+              <option value="1">صحيح</option>
+              <option value="2">صحيح الإسناد</option>
+              <option value="3">ضعيف</option>
+              <option value="4">ضعيف الإسناد</option>
+            </select>
+          </label>
+          <label class="field field--inline">
+            <span class="field__label">طريقة البحث</span>
+            <select class="field__input" id="dorar-match">
+              <option value="all">جميع الكلمات</option>
+              <option value="any">أي كلمة</option>
+              <option value="phrase">مطابق</option>
+            </select>
+          </label>
+          <button class="ghost dorar__go" type="submit">ابحث</button>
+        </div>
+      </form>
+
+      <p class="lib__count" id="dorar-count" role="status"></p>
+      <div class="dorar__note" id="dorar-note" hidden></div>
+      <div class="lib__list" id="dorar-list"></div>
+      <p class="dorar__credit">النتائج من <a id="dorar-open" href="https://dorar.net/hadith/search" target="_blank" rel="noopener">الموسوعة الحديثية — مؤسسة الدرر السنية</a>، تُعرض كما هي مع حكم المحدث ورابط الحديث، ولا تُخزَّن عندنا.</p>
+    </div>
   </main>
 
   <footer class="footer">
@@ -73,6 +115,8 @@
 <script defer src="i18n.min.js"></script>
 <script defer src="nav.min.js"></script>
 <script defer src="hadith-lib.min.js"></script>
+<script defer src="dorar-config.js"></script>
+<script defer src="dorar-search.js"></script>
 <script defer src="player-bar.min.js"></script>
 </body>
 </html>

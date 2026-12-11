@@ -1,0 +1,150 @@
+/* بحث الموسوعة الحديثية (الدرر السنية) — تنسيقات ملحقة بـ styles.css */
+
+.switch--src {
+  display: flex;
+  width: 100%;
+  margin: 0 0 1.1rem;
+  justify-content: center;
+}
+.switch--src[hidden] { display: none; }
+
+.lib__pane[hidden] { display: none; }
+
+.dorar__go {
+  margin-inline-start: auto;
+  padding: 0.55rem 1.4rem;
+  color: var(--gold);
+  border-color: var(--line-gold);
+  background: var(--gold-wash);
+}
+.dorar__go:hover { color: var(--ivory); border-color: var(--gold); background: var(--gold-wash-strong); }
+.dorar__go[disabled] { opacity: 0.55; cursor: default; }
+
+.lib__filters .dorar__go { flex: 0 0 auto; }
+
+.dorar__note {
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line-soft);
+  border-inline-start: 3px solid var(--line-gold);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.78rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+.dorar__note[hidden] { display: none; }
+.dorar__note--err { border-inline-start-color: #C97A6A; color: var(--ink); }
+
+.dorar__card { padding: 0.95rem 1rem; }
+.dorar__card .hcard__text { margin: 0; }
+.dorar__card .hcard__meta { flex-wrap: wrap; row-gap: 0.3rem; }
+
+.dorar__k { font-size: 0.74rem; color: var(--ink-soft); }
+
+.dorar__src {
+  margin: 0.5rem 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+}
+
+.dorar__grades {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+.dorar__gh {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+}
+.dorar__grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+.dorar__grade-row .hcard__grade { flex: 0 0 auto; }
+.dorar__gmeta { color: var(--ink-soft); }
+.dorar__grade-row .dorar__links { margin: 0; gap: 0.15rem 0.8rem; }
+.dorar__grade-row .he__link { font-size: 0.75rem; }
+
+.dorar__mark {
+  background: var(--gold-wash-strong);
+  color: var(--ivory);
+  border-radius: 3px;
+  padding: 0 0.1em;
+}
+
+.dorar__card--dup {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.015);
+}
+.dorar__duphead {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+}
+.dorar__dupnote { font-size: 0.72rem; color: var(--ink-faint); }
+.dorar__duptitle {
+  margin: 0.45rem 0 0;
+  font-family: var(--dhikr);
+  font-size: 0.9rem;
+  line-height: 1.9;
+  color: var(--ink-soft);
+}
+.dorar__dupacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.7rem;
+}
+.dorar__dupacts .he__link { margin-top: 0; }
+
+.dorar__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.85rem;
+}
+.dorar__links .he__link { margin-top: 0; }
+.dorar__dupacts .dorar__links { margin-top: 0; }
+
+.dorar__credit {
+  margin: 1.1rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.9;
+  color: var(--ink-faint);
+}
+.dorar__credit a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
+
+.lib__hint {
+  display: block;
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  color: var(--gold);
+  text-align: start;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-gold);
+  align-self: flex-start;
+  background: none;
+  border-top: 0; border-inline: 0;
+  padding: 0 0 2px;
+  cursor: pointer;
+  font-family: var(--ui);
+}
+.lib__hint[hidden] { display: none; }
+
+@media (max-width: 480px) {
+  .switch--src { justify-content: stretch; }
+  .switch--src .switch__btn { flex: 1 1 0; padding-inline: 0.5rem; }
+  .lib__filters .dorar__go { margin-inline-start: 0; width: 100%; }
+}
