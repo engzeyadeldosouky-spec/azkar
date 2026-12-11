@@ -7,8 +7,18 @@
 <title data-i18n="بنيان — أذكار الصباح والمساء">بنيان — أذكار الصباح والمساء</title>
 <meta name="description" data-i18n-attr="content" data-i18n="أذكار الصباح والمساء: نصّ كل ذكر، وعدّاد للتكرارات، وحفظ للتقدّم في المتصفح. ومعها حديثان يتغيّران كل يوم ووردٌ من القرآن، ومصحف كامل." content="أذكار الصباح والمساء: نصّ كل ذكر، وعدّاد للتكرارات، وحفظ للتقدّم في المتصفح. ومعها حديثان يتغيّران كل يوم ووردٌ من القرآن، ومصحف كامل.">
 <link rel="stylesheet" href="styles.min.css">
+
 <style>.intro { display: none; }</style>
 <link rel="stylesheet" href="intro.css">
+<script>
+/* بلا هاش: الصفحة تفتح على أذكار الصباح، فـ«النهاردة» لم تعد في الشريط.
+   لا انتقال إلى صفحة أخرى، فالمقدّمة تُعرض كما هي. */
+(function () {
+  if (window.location.hash) { return; }
+  var url = window.location.pathname + window.location.search + '#morning';
+  try { history.replaceState(null, '', url); } catch (e) { window.location.hash = 'morning'; }
+})();
+</script>
 <script>
 /* المقدّمة تُعرض مرة واحدة في المتصفّح. الصنف يُضاف قبل الرسم فلا تظهر ثم تختفي.
    ?intro=0 يمنعها، و?intro=1 يعيدها. */
@@ -54,10 +64,8 @@
 
 
     <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
-      <button class="switch__btn" type="button" role="tab" id="tab-today"
-              data-view="today" aria-selected="true" aria-controls="panel" data-i18n="النهاردة">النهاردة</button>
       <button class="switch__btn" type="button" role="tab" id="tab-morning"
-              data-view="morning" aria-selected="false" aria-controls="panel" data-i18n="أذكار الصباح">أذكار الصباح</button>
+              data-view="morning" aria-selected="true" aria-controls="panel" data-i18n="أذكار الصباح">أذكار الصباح</button>
       <button class="switch__btn" type="button" role="tab" id="tab-evening"
               data-view="evening" aria-selected="false" aria-controls="panel" data-i18n="أذكار المساء">أذكار المساء</button>
       <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
