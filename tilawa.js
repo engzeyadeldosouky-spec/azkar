@@ -488,6 +488,14 @@
     elRange.value = '0';
   }
 
+  /* نيّة التشغيل: هل يريد المستخدم أن يعمل الصوت الآن؟ تُغيّر عند التشغيل والإيقاف
+     وعند كل تبديل مصدر، فتُقرأ عند لحظة الجاهزية بدل الاعتماد على اللحظة الحالية. */
+  var wantPlay = false;
+  /* رقم كل تحميل: تبديلٌ جديد يرفع الرقم، فلا يُشغّل طلبٌ قديم مصدرًا استُبدل. */
+  var loadSeq = 0;
+  /* هل المصدر الجديد ما زال يُحمَّل ولم يصبح جاهزًا بعد؟ */
+  var loadingSrc = false;
+
   function load(recId, ver, n, startAt, autoplay) {
     state.reciter = reciterOf(recId).id;
     state.ver = versionOf(reciterOf(recId), ver) ? ver : defaultVersion(reciterOf(recId));
@@ -495,6 +503,8 @@
     state.surah = n;
     state.pos = startAt || 0;
     pendingSeek = state.pos;
+    wantPlay = !!autoplay;
+    var seq = ++loadSeq;
     stopTicker();
     resetTimes();
     elPlay.classList.remove('is-playing');
@@ -502,23 +512,65 @@
     paintBar();
     paintPickers();
     resolveSource(state.reciter, state.ver, n).then(function (src) {
+      if (seq !== loadSeq) { return; }
       if (src === currentSrc && audio.src) {
-        if (autoplay) { play(); }
+        loadingSrc = false;
+        if (wantPlay) { startPlayback(); }
         return;
       }
       currentSrc = src;
+      loadingSrc = true;
       audio.src = src;
       audio.load();
-      if (autoplay) { play(); }
+      if (wantPlay) { playWhenReady(seq); }
     });
   }
 
-  function play() {
-    if (!state.surah) { return; }
-    if (!currentSrc) { load(state.reciter, state.ver, state.surah, state.pos, true); return; }
+  /* التشغيل لا يُطلب في نفس اللحظة التي يُستبدل فيها المصدر (audio.load)،
+     لأن المتصفح يرفض الطلب القديم بـ AbortError ويبقى الشريط عند الصفر.
+     فننتظر جاهزية المصدر الجديد ثم نُشغّل، ولا نُشغّل إن جاء تحميل أحدث. */
+  function playWhenReady(seq) {
+    if (audio.readyState >= 2 && !audio.error) { loadingSrc = false; startPlayback(); return; }
+    var done = false;
+    var timer = 0;
+    var cleanup = function () {
+      audio.removeEventListener('canplay', finish);
+      audio.removeEventListener('loadeddata', finish);
+      audio.removeEventListener('loadedmetadata', finish);
+      audio.removeEventListener('error', onError);
+      if (timer) { window.clearTimeout(timer); timer = 0; }
+    };
+    var finish = function () {
+      if (done) { return; }
+      done = true;
+      cleanup();
+      loadingSrc = false;
+      if (seq !== loadSeq || !wantPlay) { return; }
+      startPlayback();
+    };
+    var onError = function () {
+      if (done) { return; }
+      done = true;
+      cleanup();
+      loadingSrc = false;
+    };
+    audio.addEventListener('canplay', finish);
+    audio.addEventListener('loadeddata', finish);
+    audio.addEventListener('loadedmetadata', finish);
+    audio.addEventListener('error', onError);
+    timer = window.setTimeout(finish, 10000); /* شبكة بطيئة: نجرّب التشغيل على أي حال */
+  }
+
+  function startPlayback() {
     var p = audio.play();
     if (p && p.catch) {
-      p.catch(function () {
+      p.catch(function (err) {
+        var name = err && err.name;
+        /* AbortError يعني أن طلبًا أحدث تجاوز هذا الطلب، لا أن التشغيل فشل:
+           المصدر الجديد هو الذي سيُشغّل، فلا نُظهر خطأً ولا نصفّر الشريط. */
+        if (name === 'AbortError') { return; }
+        wantPlay = false;
+        loadingSrc = false;
         state.playing = false;
         saveState();
         resetTimes();
@@ -527,7 +579,16 @@
       });
     }
   }
+
+  function play() {
+    if (!state.surah) { return; }
+    wantPlay = true;
+    if (!currentSrc) { load(state.reciter, state.ver, state.surah, state.pos, true); return; }
+    if (loadingSrc) { return; } /* المصدر الجديد في الطريق وسيُشغّل نفسه عند جاهزيته */
+    startPlayback();
+  }
   function pause() {
+    wantPlay = false;
     audio.pause();
   }
   function paintPlayButton() {
@@ -545,7 +606,9 @@
   function setReciter(recId) {
     var rec = reciterOf(recId);
     if (!rec || rec.id === state.reciter) { elSheet.hidden = true; return; }
-    var wasPlaying = !audio.paused && !audio.ended;
+    /* نيّة التشغيل أهمّ من audio.paused: أثناء تحميل المصدر يكون العنصر موقوفًا
+       رغم أن المستخدم طلب التشغيل، فكان التبديل يظنّ أنه موقوف ولا يُشغّل الجديد. */
+    var wasPlaying = wantPlay || (!audio.paused && !audio.ended);
     state.vers[state.reciter] = state.ver;
     state.reciter = rec.id;
     var want = state.vers[rec.id];
@@ -569,7 +632,7 @@
     var rec = reciterOf(state.reciter);
     if (ver === state.ver) { elSheet.hidden = true; return; }
     if (!versionOf(rec, ver)) { elSheet.hidden = true; return; }
-    var wasPlaying = !audio.paused;
+    var wasPlaying = wantPlay || !audio.paused;
     var n = state.surah || 1;
     state.ver = ver;
     state.vers[state.reciter] = ver;
@@ -675,6 +738,9 @@
   });
   elClose.addEventListener('click', function () {
     stopTicker();
+    wantPlay = false;
+    loadSeq++;
+    loadingSrc = false;
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -738,6 +804,8 @@
   audio.addEventListener('error', function () {
     if (!state.surah) { return; }
     stopTicker();
+    wantPlay = false;
+    loadingSrc = false;
     state.playing = false;
     saveState();
     resetTimes();
@@ -828,11 +896,16 @@
     var resume = !!state.playing && !!recent;
     showBar();
     paintBar();
+    wantPlay = resume;
+    var seq = ++loadSeq;
     resolveSource(state.reciter, state.ver, state.surah).then(function (src) {
+      if (seq !== loadSeq) { return; }
       currentSrc = src;
-      audio.src = src;
+      loadingSrc = true;
       pendingSeek = state.pos || 0;
-      if (resume) { play(); }
+      audio.src = src;
+      audio.load();
+      if (wantPlay) { playWhenReady(seq); }
     });
   }
 })();
