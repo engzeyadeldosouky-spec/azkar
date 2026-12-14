@@ -1,0 +1,109 @@
+/* عدّاد بنيان — يسجّل فتح الصفحات وتشغيل الدروس.
+   لا يعمل إلا على نسخة Cloudflare (binyan.pages.dev)، فلا يجمع شيئًا من نسخة GitHub ولا من التطبيق. */
+(function () {
+  'use strict';
+
+  var host = location.hostname || '';
+  if (!/(^|\.)pages\.dev$/i.test(host)) { return; }
+
+  var EP = 'https://binyan-analytics.engzeyadeldosouky-f17.workers.dev/e';
+  var vid = '';
+  try {
+    vid = localStorage.getItem('bn_vid') || '';
+    if (!vid) {
+      vid = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      localStorage.setItem('bn_vid', vid);
+    }
+  } catch (e) { vid = ''; }
+  if (!vid) { return; }
+
+  function pageName() {
+    var p = location.pathname || '/';
+    p = p.replace(/index\.html?$/i, '');
+    p = p.replace(/\.html?$/i, '');
+    if (p.length > 1) { p = p.replace(/\/+$/, ''); }
+    return p || '/';
+  }
+
+  function refHost() {
+    try { return document.referrer ? (new URL(document.referrer).hostname || '') : ''; } catch (e) { return ''; }
+  }
+
+  function txt(sel) {
+    try {
+      var el = document.querySelector(sel);
+      return el && el.textContent ? el.textContent.trim().slice(0, 160) : '';
+    } catch (e) { return ''; }
+  }
+
+  function send(payload) {
+    try {
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon && navigator.sendBeacon(EP, body)) { return; }
+      if (window.fetch) {
+        fetch(EP, { method: 'POST', body: body, keepalive: true, mode: 'cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' } });
+      }
+    } catch (e) { /* لا نعطّل الصفحة بسبب العدّاد */ }
+  }
+
+  /* فتح الصفحة */
+  send({ t: 'page', p: pageName(), r: refHost(), v: vid });
+
+  /* تشغيل الصوت */
+  var lastTitle = '';
+  var lastAt = 0;
+
+  function labelFor(el) {
+    var title = txt('#lp-title') || txt('.lp__title') || txt('#np-title');
+    var course = txt('#lp-course') || txt('.lp__course') || txt('#np-tag');
+    if (!title) {
+      var q = txt('#tl-name');
+      if (q) { title = 'تلاوة: ' + q; }
+    }
+    if (!title) {
+      var src = '';
+      try { src = el.currentSrc || el.src || ''; } catch (e) { src = ''; }
+      if (src && src.indexOf('data:') !== 0 && src.indexOf('blob:') !== 0) {
+        try {
+          var name = decodeURIComponent(src.split('?')[0].split('#')[0].split('/').pop() || '');
+          if (name) { title = name.slice(0, 120); }
+        } catch (e) { /* تجاهل */ }
+      }
+    }
+    return { title: title, course: course };
+  }
+
+  function reportPlay(el) {
+    if (!el || !el.tagName) { return; }
+    var tag = el.tagName.toUpperCase();
+    if (tag !== 'AUDIO' && tag !== 'VIDEO') { return; }
+    /* ننتظر لحظة صغيرة حتى يكون عنوان الدرس قد ظهر في المشغّل، ونتأكد أن التشغيل بدأ فعلًا */
+    setTimeout(function () {
+      try {
+        if (el.paused && !el.ended) { return; }
+        var info = labelFor(el);
+        if (!info.title) { return; }
+        var now = Date.now();
+        if (info.title === lastTitle && now - lastAt < 5000) { return; }
+        lastTitle = info.title;
+        lastAt = now;
+        send({ t: 'play', p: pageName(), l: info.title, c: info.course, v: vid });
+      } catch (e) { /* تجاهل */ }
+    }, 400);
+  }
+
+  try {
+    var proto = window.HTMLMediaElement && window.HTMLMediaElement.prototype;
+    if (proto && typeof proto.play === 'function') {
+      var orig = proto.play;
+      proto.play = function () {
+        try { reportPlay(this); } catch (e) { /* تجاهل */ }
+        return orig.apply(this, arguments);
+      };
+    }
+  } catch (e) { /* تجاهل */ }
+
+  document.addEventListener('play', function (ev) {
+    try { reportPlay(ev.target); } catch (e) { /* تجاهل */ }
+  }, true);
+})();
