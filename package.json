@@ -1,0 +1,14 @@
+{
+  "name": "bunyan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "بنيان — مكتبة إسلامية تعمل في المتصفح: أذكار ومصحف وحديث وفقه وسيرة ودروس وقبلة ومواقيت",
+  "scripts": {
+    "build": "node build.js",
+    "check": "node build.js --check",
+    "serve": "npx --yes serve -l 8080 ."
+  },
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}

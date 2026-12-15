@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/* بناء ملفات .min.js التي تحمّلها الصفحات.
+
+   الاستخدام:
+     node build.js           يبني الملفات المصغّرة من مصادرها
+     node build.js --check   يتحقّق فقط: يخرج بكود غير صفري لو أي ملف مرفوع لا يطابق مصدره
+
+   التفاصيل: terser بضغط وتشويش أسماء، وبلا تعليقات. لا تُحرّر ملفات .min.js
+   يدويًّا أبدًا؛ عدّل المصدر ثم شغّل البناء.
+
+   ملاحظة مقصودة: styles.min.css ليس هنا. هو ناتج أداة أخرى (لا terser)، ولا
+   يوجد بديل يعيد إنتاجه بايتًا ببايت، فإضافته إلى هذا السكربت كانت ستعني
+   إتلافه أو ادّعاء مطابقة غير حقيقية. حرّره أو أنشئه بأداته الأصلية. */
+
+'use strict';
+
+var fs = require('fs');
+var path = require('path');
+var terser = require('terser');
+
+var ROOT = __dirname;
+
+/* الملفات التي تحمّلها الصفحات بصيغة .min.js. المصدر ← الناتج. */
+var FILES = [
+  'app',
+  'i18n',
+  'kutub',
+  'lessons',
+  'nav',
+  'player-bar',
+  'qibla',
+  'quran',
+  'reminders',
+  'seerah',
+  'seerah-geo',
+  'seerah-he',
+  'tilawa',
+  'hadith-lib'
+];
+
+/* نفس خيارات سطر الأوامر: -c -m --comments false */
+var OPTIONS = {
+  compress: true,
+  mangle: true,
+  format: { comments: false }
+};
+
+var checkOnly = process.argv.indexOf('--check') !== -1;
+
+function sourcePath(name) { return path.join(ROOT, name + '.js'); }
+function targetPath(name) { return path.join(ROOT, name + '.min.js'); }
+
+async function build(name) {
+  var source = fs.readFileSync(sourcePath(name), 'utf8');
+  var result = await terser.minify(source, OPTIONS);
+  if (!result || typeof result.code !== 'string') {
+    throw new Error(name + '.js: terser لم يُخرج كودًا');
+  }
+  return result.code;
+}
+
+function main() {
+  var failed = [];
+  var built = [];
+  var names = FILES.slice();
+  var index = 0;
+
+  function next() {
+    if (index >= names.length) { return finish(); }
+    var name = names[index++];
+    var target = targetPath(name);
+    return build(name).then(function (code) {
+      var output = code;
+      if (checkOnly) {
+        var current = null;
+        try { current = fs.readFileSync(target, 'utf8'); } catch (e) { current = null; }
+        if (current === null) {
+          failed.push(name + '.min.js: الملف غير موجود');
+        } else if (current !== output) {
+          failed.push(name + '.min.js: لا يطابق ' + name + '.js');
+        } else {
+          built.push(name);
+        }
+      } else {
+        fs.writeFileSync(target, output);
+        built.push(name);
+      }
+      return next();
+    }).catch(function (err) {
+      failed.push(name + ': ' + (err && err.message ? err.message : String(err)));
+      return next();
+    });
+  }
+
+  function finish() {
+    if (checkOnly) {
+      if (failed.length) {
+        console.error('فحص الملفات المصغّرة: ' + failed.length + ' مشكلة');
+        failed.forEach(function (line) { console.error('  ✗ ' + line); });
+        console.error('لم يُعدَّل شيء. أصلح المصدر أو شغّل node build.js لإعادة البناء.');
+        process.exit(1);
+      }
+      console.log('فحص الملفات المصغّرة: ' + built.length + ' ملفًا كلها تطابق مصادرها.');
+      return;
+    }
+
+    if (failed.length) {
+      console.error('البناء فشل في ' + failed.length + ' ملفًا:');
+      failed.forEach(function (line) { console.error('  ✗ ' + line); });
+      process.exit(1);
+    }
+    console.log('تم بناء ' + built.length + ' ملفًا مصغّرًا.');
+  }
+
+  next();
+}
+
+main();
