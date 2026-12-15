@@ -1429,18 +1429,21 @@
     try { codeInput.focus(); } catch (e) { /* تجاهل */ }
   }
 
-  /* سطر صغير تحت الرسالة: الحالة والكود اللي رجّعهم الخادم، يتصوّره ويبعته */
+  /* تفاصيل الفشل: الشاشة تعرض الرسالة العربية وحدها، والتفاصيل الخام
+     (HTTP 401 · invalid_code | device web-…) تروح لوحدة التحكم بس. الطالب ما
+     يقدرش يعمل بيها حاجة، وكانت بتظهر له كأنها عطل في الموقع. اللي محتاج
+     التفاصيل يفتح وحدة التحكم أو يبعت سكرين شوت. */
   function showDiag(info) {
-    if (!diagEl) { return; }
-    if (!info) { diagEl.textContent = ''; diagEl.hidden = true; return; }
+    if (diagEl) { diagEl.textContent = ''; diagEl.hidden = true; }
+    if (!info) { return; }
     var parts = [];
     if (info && info.status) { parts.push('HTTP ' + info.status + (info.code ? ' · ' + info.code : '')); }
     else if (info && info.net) { parts.push(info.net); }
     var dev = '';
     try { dev = String(LESSONS_SOURCE.deviceId() || ''); } catch (e) { dev = ''; }
     if (dev) { parts.push('device ' + dev.slice(0, 8) + '…'); }
-    diagEl.textContent = parts.join('   |   ');
-    diagEl.hidden = !parts.length;
+    if (!parts.length) { return; }
+    try { console.info('[lessons] ' + parts.join('   |   ')); } catch (e) { /* تجاهل */ }
   }
 
   /* الكود ممكن يتكتب بشرطات أو مسافات: لو الخادم رفضه بنحاول تاني من غيرهم */

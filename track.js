@@ -3,10 +3,16 @@
 (function () {
   'use strict';
 
+  /* الموقع وحده: binyan.pages.dev أو نطاق معاينة تحته. نسخة GitHub Pages تخرج
+     من هنا قبل أي طلب، فما بتبعتش ولا بتطلّع خطأ في وحدة التحكم. */
   var host = location.hostname || '';
-  if (!/(^|\.)pages\.dev$/i.test(host)) { return; }
+  if (!/(^|\.)binyan\.pages\.dev$/i.test(host)) { return; }
 
   var EP = 'https://binyan-analytics.engzeyadeldosouky-f17.workers.dev/e';
+  /* توكن مشترك مع العامل. مكتوب في الملف ده، فهو مش سرّ: الغرض منه إن العامل
+     يرفض أي طلب ما جاش من track.js نفسه (سكانر أو سطر أوامر)، فوق شرط الأصل
+     اللي العامل بيتحقّق منه. */
+  var TOKEN = '7bf2e86f24993156b547f18324edd19c';
   var vid = '';
   try {
     vid = localStorage.getItem('bn_vid') || '';
@@ -47,7 +53,7 @@
   }
 
   /* فتح الصفحة */
-  send({ t: 'page', p: pageName(), r: refHost(), v: vid });
+  send({ t: 'page', p: pageName(), r: refHost(), v: vid, k: TOKEN });
 
   /* تشغيل الصوت */
   var lastTitle = '';
@@ -87,7 +93,7 @@
         if (info.title === lastTitle && now - lastAt < 5000) { return; }
         lastTitle = info.title;
         lastAt = now;
-        send({ t: 'play', p: pageName(), l: info.title, c: info.course, v: vid });
+        send({ t: 'play', p: pageName(), l: info.title, c: info.course, v: vid, k: TOKEN });
       } catch (e) { /* تجاهل */ }
     }, 400);
   }
