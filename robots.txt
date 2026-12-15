@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /my-voice-ai-v1.ipynb
+Disallow: /my-voice-ai-v2-speech-to-speech.ipynb
+Disallow: /my-voice-ai.zip
+Disallow: /dorar-proxy/
+
+Sitemap: https://binyan.pages.dev/sitemap.xml

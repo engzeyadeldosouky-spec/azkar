@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>الصفحة غير موجودة — بنيان</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#18232D">
+<script>
+/* الصفحة تُقدَّم على أي مسار (/x أو /he/x)، وعلى نسخة جيت هب تحت /azkar/،
+   فنثبُّ جذر الموقع قبل قراءة المسارات النسبية التي بعدها. */
+(function () {
+  var root = location.pathname.indexOf('/azkar/') === 0 ? '/azkar/' : '/';
+  document.write('<base href="' + root + '">');
+})();
+</script>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.min.css">
+<style>
+.nf__card { cursor: default; text-align: center; max-width: 30rem; margin: clamp(1.2rem, 3vw, 1.8rem) auto 0; }
+.nf__arch { display: block; width: clamp(52px, 14vw, 66px); height: auto; margin: 0 auto 0.5rem; overflow: visible; }
+.nf__arch path { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nf__arch .nf__base { opacity: 0.5; }
+.nf__arch .nf__dot { fill: var(--gold); stroke: none; }
+.nf__code {
+  margin: 0; font-family: var(--dhikr); font-weight: 700;
+  font-size: clamp(2.6rem, 1.6rem + 6vw, 3.6rem); line-height: 1.2; color: var(--gold);
+}
+.nf__lead { margin: 0.55rem auto 0; max-width: 22rem; font-size: 0.88rem; line-height: 2; color: var(--ink-soft); }
+.nf__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.15rem; }
+.nf__btn {
+  display: inline-block; padding: 0.5rem 1.05rem; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink-soft); text-decoration: none;
+  font-size: 0.82rem; line-height: 1.7;
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+.nf__btn:hover, .nf__btn:focus-visible { color: var(--ivory); border-color: var(--line-gold); }
+.nf__btn--gold { border-color: var(--line-gold); color: var(--gold); background: rgba(197, 164, 109, 0.10); }
+.nf__btn--gold:hover, .nf__btn--gold:focus-visible { color: var(--ivory); background: rgba(197, 164, 109, 0.18); }
+</style>
+</head>
+<body class="page-404">
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title">الصفحة غير موجودة</h1>
+    <p class="masthead__note">الرابط الذي فتحته غير موجود في بنيان.</p>
+  </header>
+
+  <main>
+    <div class="card nf__card">
+      <svg class="nf__arch" viewBox="0 0 120 104" aria-hidden="true" focusable="false">
+        <path d="M12 100 V52 A48 48 0 0 1 108 52 V100"/>
+        <path class="nf__base" d="M4 100 H116"/>
+        <path class="nf__dot" d="M60 41 l4.5 4.5 -4.5 4.5 -4.5 -4.5 Z"/>
+      </svg>
+      <p class="nf__code">٤٠٤</p>
+      <p class="nf__lead">ربما تغيّر الرابط أو كُتب فيه حرف خطأ. من هنا تقدر ترجع إلى الأذكار، أو تفتح الكتب.</p>
+      <div class="nf__links">
+        <a class="nf__btn nf__btn--gold" href="index.html">أذكار الصباح والمساء</a>
+        <a class="nf__btn" href="kutub.html">تصفّح الكتب</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__source"><a class="footer__link" href="index.html">العودة إلى الأذكار</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
