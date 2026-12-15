@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>لا يوجد اتصال — بنيان</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#18232D">
+<script src="boot-base.js"></script>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.min.css">
+<style>
+/* الصفحة دي هي اللي بتظهر لما كل حاجة تفشل، فلازم تبان صح حتى لو التنسيق
+   نفسه لسه ما اتحفظش على الجهاز: الأساسيات مكتوبة هنا كمان. */
+html, body { background: #18232D; color: #F5F0E6; }
+body { margin: 0; font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif; line-height: 1.9; }
+.off { max-width: 32rem; margin: 0 auto; padding: 1rem 1.1rem 2.2rem; text-align: center; }
+.off__arch { display: block; width: clamp(52px, 14vw, 66px); height: auto; margin: 1.8rem auto 0.4rem; overflow: visible; }
+.off__arch path { fill: none; stroke: #C5A46D; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.off__arch .off__base { opacity: 0.5; }
+.off__arch .off__dot { fill: #C5A46D; stroke: none; }
+.off__title { text-wrap: balance; font-family: "Amiri", serif; font-weight: 700; font-size: clamp(1.35rem, 1.1rem + 2vw, 1.8rem); line-height: 1.5; margin: 0.4rem 0 0.5rem; }
+.off__lead { text-wrap: balance; margin: 0 auto; max-width: 22rem; font-size: 0.9rem; line-height: 2; color: rgba(245, 240, 230, 0.72); }
+.off__note { margin: 1.1rem auto 0; max-width: 26rem; padding-top: 0.95rem; border-top: 1px solid rgba(197, 164, 109, 0.25); font-size: 0.8rem; line-height: 2.05; color: rgba(245, 240, 230, 0.6); }
+.off__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.2rem; }
+.off__btn { display: inline-block; padding: 0.5rem 1.05rem; border-radius: 999px; border: 1px solid rgba(245, 240, 230, 0.2); background: transparent; color: rgba(245, 240, 230, 0.85); text-decoration: none; font-family: inherit; font-size: 0.82rem; line-height: 1.7; cursor: pointer; }
+.off__btn--gold { border-color: rgba(197, 164, 109, 0.55); color: #C5A46D; background: rgba(197, 164, 109, 0.10); }
+.off__btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.off__net { margin: 0.9rem 0 0; font-size: 0.78rem; color: #C5A46D; }
+</style>
+</head>
+<body class="page-offline">
+<main class="off">
+  <svg class="off__arch" viewBox="0 0 120 104" aria-hidden="true" focusable="false">
+    <path d="M12 100 V52 A48 48 0 0 1 108 52 V100"/>
+    <path class="off__base" d="M4 100 H116"/>
+    <path class="off__dot" d="M60 41 l4.5 4.5 -4.5 4.5 -4.5 -4.5 Z"/>
+  </svg>
+  <h1 class="off__title">لا يوجد اتصال بالإنترنت</h1>
+  <p class="off__lead">الصفحة اللي فتحتها مش محفوظة على جهازك، فمحتاجة نت.</p>
+  <p class="off__note">اللي فتحته قبل كده من بنيان بيشتغل من غير نت: الأذكار، والمصحف بنصّه، وأي صفحة أو كتاب فتحته قبل كده. أما الصوت — التلاوة والدروس — فيشتغل من غير نت للسورة أو الدرس اللي نزّلته بالفعل.</p>
+  <div class="off__links">
+    <a class="off__btn off__btn--gold" href="index.html">أذكار الصباح والمساء</a>
+    <a class="off__btn" href="quran.html">المصحف</a>
+    <button class="off__btn" id="retry" type="button" aria-disabled="true">حاول تاني</button>
+  </div>
+  <p class="off__net" id="net-note" hidden>الشبكة رجعت. اضغط «حاول تاني».</p>
+</main>
+<script defer src="offline.js"></script>
+</body>
+</html>
