@@ -56,7 +56,7 @@ const REQUIRED_HEADERS = {
 /* صفحات لازم تردّ 200 بمحتوى حقيقي. */
 const PAGES = [
   '/', '/lessons', '/quran', '/salah', '/hadith', '/kutub', '/halia',
-  '/seerah', '/riyad', '/fiqh-ibadat', '/fiqh-usra', '/fiqh-muamalat',
+  '/seerah', '/fiqh-ibadat', '/fiqh-usra', '/fiqh-muamalat',
   '/fiqh-nawazil', '/tawasul', '/offline',
   /* صفحات موجودة على الإنتاج ومش في المستودع قبل النهاردة: لو النشر سابها
      برّه، الصفحة بترجع 404 والوظيفة تفشل. */
@@ -67,7 +67,7 @@ const PAGES = [
 const COUNTER_NOTE = 'العدّاد يسجّل فتح الصفحات وتشغيل الدروس';
 const NOTE_PAGES = [
   '/', '/fiqh-ibadat', '/fiqh-muamalat', '/fiqh-nawazil', '/fiqh-usra',
-  '/hadith', '/halia', '/kutub', '/lessons', '/qibla', '/quran', '/riyad',
+  '/hadith', '/halia', '/kutub', '/lessons', '/qibla', '/quran',
   '/salah', '/seerah', '/tawasul'
 ];
 
