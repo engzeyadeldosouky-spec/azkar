@@ -22,7 +22,8 @@
 
   /* ---------- ١) تدفّق واحد: عناوين وفقرات وبطاقات ---------- */
   var flow = [];
-  (function flatten() {
+  function flatten() {
+    flow = [];
     function walk(parent, sec) {
       Array.prototype.forEach.call(parent.children, function (n) {
         var cls = n.className || '';
@@ -39,7 +40,8 @@
       });
     }
     walk(listEl, null);
-  })();
+  }
+  flatten();
   if (!flow.length) { return; }
 
   /* ---------- ٢) الهيكل ---------- */
@@ -568,4 +570,36 @@
     if (!isNaN(saved) && saved > 0) { cur = saved; }
   } catch (e) { }
   build();
+
+  /* ---------- ٧) خطّاف التحميل على أجزاء ----------
+     صفحة الكتاب تفتح بنصّ باب واحد، وتُكمل بقيّة أجزائه في الخلفية. هذه
+     الواجهة تسمح لها بإعادة توزيع الأوراق بعد كلّ جزء يصل، وبالقفز إلى
+     صفحة من الطبعة. لا تغيّر أيّ سلوك في القارئ نفسه: كلّها تستدعي ما كان
+     موجودًا (flatten وbuild وpageOfIdx). */
+  function pageOfPrinted(p) {
+    for (var i = 0; i < pages.length; i++) {
+      var a = pages[i].from;
+      var b = pages[i].to || a;
+      if (a && p >= a && p <= b) { return i; }
+      if (a && p < a) { return i; }
+    }
+    return pages.length ? pages.length - 1 : -1;
+  }
+
+  window.BOOK_READER = {
+    reload: function (reset) {
+      if (reset) { cur = 0; }
+      winKey = -1;
+      flatten();
+      build();
+    },
+    pages: function () { return pages.length; },
+    current: function () { return cur; },
+    pageOfPrinted: pageOfPrinted,
+    gotoPrinted: function (p) {
+      var i = pageOfPrinted(p);
+      if (i >= 0 && pf) { pf.turnToPage(stOfBook(i, pages.length)); }
+      return i;
+    }
+  };
 })();

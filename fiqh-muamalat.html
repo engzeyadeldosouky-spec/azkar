@@ -82,6 +82,11 @@
 .lib__count { overflow-wrap: anywhere; }
 
 .bk__body .hl__fn { font-size: 0.76rem !important; line-height: 1.85 !important; color: #6b5a42 !important; margin-top: 0.75rem !important; }
+.rd__note { margin: 1.1rem 0 0; font-family: var(--ui); font-size: 0.8rem; line-height: 1.9; color: var(--ink-soft); text-align: center; }
+.rd__retry-wrap { margin: 0.9rem 0 0; text-align: center; }
+.rd__retry { font-family: var(--ui); font-size: 0.82rem; padding: 0.5rem 1.1rem; border-radius: var(--radius); border: 1px solid var(--line-gold); background: rgba(24, 35, 45, 0.5); color: var(--gold); cursor: pointer; }
+.rd__retry:hover { background: rgba(24, 35, 45, 0.8); }
+body.bk-wait .bk__flip, body.bk-wait .bk__bar, body.bk-wait .bk__hint { visibility: hidden; }
 @media (max-width: 480px) {
   .hl__sec { padding: 0.85rem 0.7rem 0.7rem; }
   .hl__p { font-size: 0.96rem; line-height: 2; }
@@ -130,6 +135,8 @@
     <p class="lib__count" id="rd-count" role="status"></p>
     <div class="hl__list" id="rd-list"></div>
     <p class="hl__empty" id="rd-empty" hidden>لا موضع فيه هذه الكلمة.</p>
+    <p class="rd__note" id="rd-note" role="status" hidden></p>
+    <p class="rd__retry-wrap" id="rd-retry-wrap"><button class="rd__retry" id="rd-retry" type="button" hidden>إعادة المحاولة</button></p>
 
     <footer class="footer">
       <p class="footer__source"><a class="footer__link" href="tawasul.html">تواصل</a></p>
@@ -143,13 +150,13 @@
 
 <p class="sr-only" id="live" aria-live="polite"></p>
 
-<script defer src="fiqh-muamalat-data.js"></script>
+<script defer src="books/fiqh-muamalat/index.js"></script>
+<script defer src="book-data.js"></script>
 <script defer src="i18n-data.js"></script>
 <script defer src="i18n.min.js"></script>
 <script defer src="nav.min.js"></script>
 <script defer src="fiqh-ibadat.js"></script>
 <script defer src="vendor/page-flip.browser.js"></script>
-<script defer src="book-reader.js"></script>
 <script defer src="player-bar.min.js"></script>
 <script defer src="track.js"></script><script defer src="sw-register.js"></script>
 </body>
