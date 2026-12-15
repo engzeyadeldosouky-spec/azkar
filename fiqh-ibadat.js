@@ -4,7 +4,10 @@
 
    التحميل: books/<الكتاب>/index.js فيه بطاقة الكتاب وأبوابه وأرقام صفحات
    الطبعة وحجم كلّ جزء، بلا نصّ. ونصّ الباب المفتوح وحده يُطلب من
-   books/<الكتاب>/c<باب>-<جزء>.js، ثم تُطلب بقيّة أجزائه في الخلفية. */
+   books/<الكتاب>/c<باب>-<جزء>.js، ثم تُطلب بقيّة أجزائه في الخلفية.
+
+   تغيير الباب: لا نهدم الكتاب القديم قبل أن يصل نصّ الجديد. يبقى المعروض
+   مكانه تحت طبقة صغيرة تقول ما يجري، ثم يُستبدل حين يصير النصّ جاهزًا. */
 (function () {
   'use strict';
 
@@ -201,6 +204,35 @@
     try { noteEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
   }
 
+  /* طبقة فوق الكتاب نفسه: تُبقى الورقة القديمة ظاهرة تحتها، فيرى القارئ أنّ
+     شيئًا يجري بدل شاشة ميّتة. قبل وجود القارئ (أوّل فتح) يُستعمل سطر الحالة. */
+  function busy(on, txt) {
+    var bk = document.querySelector('.bk');
+    if (!bk) { note(on ? txt : ''); return; }
+    var box = document.getElementById('bk-busy');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'bk-busy';
+      box.className = 'bk__busy';
+      box.setAttribute('role', 'status');
+      var label = document.createElement('b');
+      label.className = 'bk__busy-t';
+      box.appendChild(label);
+      bk.appendChild(box);
+    }
+    var t = box.querySelector('.bk__busy-t');
+    if (t) { t.textContent = on ? (txt || '') : ''; }
+    box.hidden = !on;
+    /* الطبقة تحلّ محلّ سطر الحالة، فلا يبقى نصّ قديم تحتها بعد انتهائها */
+    note('');
+  }
+
+  /* إطاران قبل أيّ عمل ثقيل: بدونهما لا تُرسم الرسالة أصلًا، لأنّ توزيع
+     الأوراق يحتجز الخيط الرئيسي كلّه. */
+  function nextFrame(fn) {
+    requestAnimationFrame(function () { requestAnimationFrame(fn); });
+  }
+
   function waiting(on, txt) {
     document.body.classList.toggle('bk-wait', !!on);
     note(on ? txt : '');
@@ -244,6 +276,7 @@
   /* ---------- فتح باب ---------- */
   var opening = -1;
   var shownChap = -1;
+  var drawnLen = 0;       /* عدد فقرات الباب المرسوم الآن */
   var held = null;        /* فقرات وصلت ولم تُرسم بعد */
   var tailTimer = 0;
 
@@ -256,19 +289,17 @@
     return window.BOOK_READER.current() >= window.BOOK_READER.pages() - 3;
   }
 
-  function draw(c, blocks, final) {
+  function draw(c, blocks, final, done) {
     var reset = (c !== shownChap);
     renderChapter(c, blocks);
     paint();
+    drawnLen = blocks.length;
     shownChap = c;
-    /* الكتاب صار مقروءًا: نرفع حالة الانتظار الآن، وما تبقّى من أجزاء
-       يُعلَن عنه في ذيل الباب لا في وجه القارئ */
-    waiting(false);
     withReader(function () {
       /* أوّل مرّة: القارئ وزّع النصّ لحظة تحميله، فلا نعيد البناء فوقه مرّتين */
       if (readerBuilt) { window.BOOK_READER.reload(reset); }
       readerBuilt = true;
-      document.body.classList.remove('bk-wait');
+      if (done) { done(); }
     });
     if (final) { searchReady(true); }
   }
@@ -277,7 +308,8 @@
     if (!held) { return false; }
     var h = held;
     held = null;
-    draw(h.c, h.blocks, h.final);
+    note('');
+    draw(h.c, h.blocks, h.final, null);
     return true;
   }
 
@@ -293,36 +325,48 @@
     }
   }
 
+  function onMore(c, blocks, final) {
+    if (opening !== c) { return; }
+    if (blocks.length === drawnLen) { if (final) { searchReady(true); } return; }
+    if (nearTail()) { draw(c, blocks, final, null); return; }
+    /* جزء إضافي والقارئ في وسط الباب: يُحفظ ولا يُرسم الآن */
+    held = { c: c, blocks: blocks, final: final };
+    if (final) { searchReady(true); }
+    if (!tailTimer) { tailTimer = setInterval(tailTick, 700); }
+  }
+
   function open(c) {
     opening = c;
     held = null;
     try { localStorage.setItem(CHAP_KEY, String(c)); } catch (e) { }
 
-    if (!BOOK.isLoaded(c)) {
-      waiting(true, 'جارٍ تحميل «' + S.chapters[c].title + '»…');
-      searchReady(false);
-    }
+    var title = S.chapters[c].title;
+    var ready = BOOK.hasHead(c);
+    searchReady(false);
+    busy(true, (ready ? 'جارٍ ترتيب أوراق «' : 'جارٍ تحضير «') + title + '»…');
+    /* أوّل فتح فقط: لا كتاب قديم نُبقيه فنُخفي المساحة الفارغة. أمّا تغيير
+       الباب فيُبقي الكتاب السابق ظاهرًا تحت الطبقة. */
+    if (!readerBuilt) { document.body.classList.add('bk-wait'); }
 
-    BOOK.load(c, function (blocks, final) {
+    BOOK.head(c).then(function () {
       if (opening !== c) { return; }
-      if (final) {
-        BOOK.prefetch(c + 1);
+      if (!ready) { busy(true, 'جارٍ ترتيب أوراق «' + title + '»…'); }
+      nextFrame(function () {
+        if (opening !== c) { return; }
+        draw(c, BOOK.blocks(c), BOOK.isLoaded(c), function () {
+          document.body.classList.remove('bk-wait');
+          busy(false);
+        });
+        BOOK.load(c, function (b, fin) { onMore(c, b, fin); }).catch(function () { });
         if (!warmed) { warmed = true; idle(function () { BOOK.warm(c); }); }
-      }
-      if (shownChap !== c || nearTail()) {
-        draw(c, blocks, final);
-        return;
-      }
-      /* جزء إضافي والقارئ في وسط الباب: يُحفظ ولا يُرسم الآن */
-      held = { c: c, blocks: blocks, final: final };
-      if (final) { waiting(false); searchReady(true); }
-      if (!tailTimer) { tailTimer = setInterval(tailTick, 700); }
+      });
     }).catch(function () {
       if (opening !== c) { return; }
       held = null;
+      busy(false);
       /* نُبقي الغلاف مخفيًّا: لا نعرض أوراق الباب السابق تحت عنوان الباب المطلوب */
       document.body.classList.add('bk-wait');
-      note('تعذّر تحميل نصّ «' + S.chapters[c].title + '». ' +
+      note('تعذّر تحميل نصّ «' + title + '». ' +
         (navigator.onLine ? 'تحقّق من الاتصال ثم أعد المحاولة.'
           : 'لا يوجد اتصال، وهذا الكتاب لم يُحمّل على جهازك بعد.'));
       if (retryEl) { retryEl.hidden = false; }
@@ -330,16 +374,21 @@
     });
   }
 
+  /* تغيير الباب لا يمرّ على قارئ الكتاب: هو كان يهدم الأوراق فور تغيير
+     القائمة قبل أن يصل النصّ، فيبقى القارئ أمام شاشة فارغة. نحن نمسك
+     التغيير، ونبقي الكتاب القديم حتى يصير الجديد جاهزًا. */
+  chapEl.addEventListener('change', function (e) {
+    if (e && e.stopImmediatePropagation) { e.stopImmediatePropagation(); }
+    open(Number(chapEl.value || 0));
+  });
+
   qEl.addEventListener('input', function () {
     /* البحث يحتاج نصّ الباب كاملًا في الـDOM */
     forceDraw();
     if (!BOOK.isLoaded(Number(chapEl.value || 0))) { return; }
     paint();
   });
-  chapEl.addEventListener('change', function () {
-    paint();
-    open(Number(chapEl.value || 0));
-  });
+
   formEl.addEventListener('submit', function (e) { e.preventDefault(); paint(); });
 
   if (retryEl) {
@@ -349,8 +398,9 @@
     });
   }
 
-  /* بعد أن يقرأ الزائر أوّل صفحة: بقية الكتاب في الخلفية — بها يبقى الكتاب
-     كله متاحًا بلا إنترنت كما كان، لكن بعد ظهور أوّل صفحة لا قبله. */
+  /* بعد أن يقرأ الزائر أوّل صفحة: بقية الكتاب في الخلفية، بدءًا من البابين
+     المجاورين — بها يبقى الكتاب كله متاحًا بلا إنترنت كما كان، ويجد القارئ
+     الباب التالي جاهزًا إن انتقل إليه. */
   var warmed = false;
   function idle(fn) {
     if (window.requestIdleCallback) { requestIdleCallback(fn, { timeout: 4000 }); }
