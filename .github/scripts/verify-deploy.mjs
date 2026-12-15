@@ -8,9 +8,12 @@
     - functions/ مش منشورة (مسارات /api ما بتردّش)
     - النشر الجديد مش هو اللي بيخدم على binyan.pages.dev
 
-  ملاحظة: بعد النشر بدقايق، مسار Function ممكن يرجّع 404 من عقدة حافة لسه ما
-  حدّثتش (شوفناه على معاينة جديدة: ٤٠٤ مرة كل ١٠ طلبات، والإنتاج مستقر). عشان
-  كده كل طلب بيرجّع 404 بيتكرّر كام مرة قبل ما نعدّه فشل.
+  ملاحظة عن مسارات /api: بتتفحص على binyan.pages.dev بس، لأن ده الطريق اللي
+  المستخدم بيمشي فيه. رابط النشر نفسه (https://<hash>.binyan.pages.dev) مش
+  بيسلّم Functions بشكل موثوق لنشر production: رجّع صفحة ٤٠٤ من Cloudflare على
+  /api بينما نفس المسار على الدومين بيردّ صح. وجود functions/ في النشر بيتأكد
+  من الـ API (uses_functions) ومن بوابة المرحلة قبل النشر، مش بتخمين HTTP.
+  وكل طلب بيرجّع 404 أو 5xx بيتكرّر كام مرة قبل ما نعدّه فشل.
 */
 
 import { createHash } from 'node:crypto';
@@ -267,7 +270,7 @@ async function apiCheck(base, path, expect, init = {}) {
   }
 }
 
-for (const base of [SITE, DEPLOY].filter(Boolean)) {
+for (const base of [SITE]) {
   await apiCheck(base, '/api/admin/lessons', 401);
   await apiCheck(base, '/api/admin/session', 401);
   await apiCheck(base, '/api/admin/stats', 401);
@@ -306,6 +309,7 @@ if (DEPLOY && TOKEN && ACCOUNT) {
   try {
     let data = null;
     let lastError = '';
+    let confirmedId = null;
     for (let attempt = 0; attempt < 4; attempt++) {
       const res = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/pages/projects/${PROJECT}/deployments?env=production&per_page=1`,
@@ -316,11 +320,24 @@ if (DEPLOY && TOKEN && ACCOUNT) {
       const latest = (data.result || [])[0];
       const host = (latest && latest.url) || '';
       const want = DEPLOY.replace(/^https?:\/\//, '');
-      if (latest && host.includes(want.split('.')[0])) { ok(`production binyan.pages.dev is served by ${host}`); data = 'done'; break; }
+      if (latest && host.includes(want.split('.')[0])) { ok(`production binyan.pages.dev is served by ${host}`); confirmedId = latest.id; data = 'done'; break; }
       lastError = latest ? `production latest deployment is ${host}, not ${DEPLOY}` : 'Cloudflare reports no production deployment';
       await sleep(5000);
     }
     if (data !== 'done') bad(lastError || 'could not confirm the production deployment');
+
+    /* functions/ لازم تكون جزء من النشر: من الـ API، مش من تخمين على رابط النشر. */
+    if (confirmedId) {
+      const dres = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/pages/projects/${PROJECT}/deployments/${confirmedId}`,
+        { headers: { authorization: 'Bearer ' + TOKEN }, signal: AbortSignal.timeout(30000) }
+      );
+      const ddata = await dres.json().catch(() => ({}));
+      const dep = ddata && ddata.result;
+      if (!dres.ok || !dep) bad('could not read the production deployment details from the Cloudflare API');
+      else if (dep.uses_functions !== true) bad(`the production deployment reports uses_functions=${dep.uses_functions}: functions/ did not reach it`);
+      else ok('the production deployment reports uses_functions: true');
+    }
   } catch (err) {
     bad('Cloudflare API check failed: ' + err.message);
   }
