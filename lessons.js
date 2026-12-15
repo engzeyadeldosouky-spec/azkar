@@ -17,26 +17,56 @@
   var COOKIE_DAYS = 400;
 
   /* ================= مصدر الدروس — كل اللي يتغيّر مكانه هنا =================
-     دلوقتي: Cloudflare Worker بكود دخول. اللي بيتغيّر هنا وبس:
-       endpoint  : لينك القائمة (الكود بيتحط في ?code=)
+     فيه وضعين، والفرق بينهم في مكان الكود:
+
+       «api» — الموقع على binyan.pages.dev: الصفحة بتكلّم /api/lessons على
+       نفس النطاق، ودالة على الخادم (functions/api) هي اللي بتحطّ الكوكي
+       HttpOnly. الكود وتوكن الجلسة ما بيوصلوش لجافاسكريبت الصفحة، ولا
+       بيتحفظوا في localStorage ولا في كوكي بتكتبها الصفحة.
+
+       «legacy» — نسخة GitHub Pages والتطبيق اللي بيفتح الصفحات من ملفات
+       محلية: مفيش خادم على نفس النطاق، فالكود بيتحفظ على الجهاز زي الأول.
+
+     اللي بيتغيّر هنا وبس:
+       endpoint  : لينك القائمة (الكود بيتحط في هيدر، مش في اللينك)
        audioOf   : رابط الصوت للدرس — بنستخدم اللي بيرجّعه المصدر زي ما هو،
                    ومش بنبنيه بأنفسنا (رابط موقّع بيخلص بعد ٣ ساعات).
        parseList : تفكيك استجابة القائمة.
      مفيش أي حاجة تانية في الملف بتعرف شكل المصدر. */
-  var LESSONS_SOURCE = {
-    endpoint: window.LESSONS_API || 'https://azkar-lessons.engzeyadeldosouky-f17.workers.dev/list',
 
-    code: function () { return String(savedValue(CODE_KEY, 'code') || '').trim(); },
+  /* وضع api للموقع الحقيقي بس: هو الوحيد اللي عنده /api. الصفحات اللي
+     بتتفتح من ملفات محلية (التطبيق) أو من github.io نطاقها مختلف، فبترجع
+     للوضع القديم. */
+  function apiHost() {
+    try {
+      if (location.protocol !== 'https:') { return false; }
+      return /(^|\.)binyan\.pages\.dev$/.test(location.hostname);
+    } catch (e) { return false; }
+  }
+  var API = apiHost();
+  var API_BASE = '/api/lessons';
+
+  var LESSONS_SOURCE = {
+    mode: API ? 'api' : 'legacy',
+    endpoint: API
+      ? (location.origin + API_BASE)
+      : (window.LESSONS_API || 'https://azkar-lessons.engzeyadeldosouky-f17.workers.dev/list'),
+
+    /* في وضع api مفيش كود في الصفحة، فالدوال دي بترجع فاضي وبنتجاهل الكتابة */
+    code: function () { return API ? '' : String(savedValue(CODE_KEY, 'code') || '').trim(); },
     setCode: function (v) {
+      if (API) { return; }
       var c = String(v || '');
       write(CODE_KEY, c);
       cookiePatch({ code: c });
     },
 
     /* الجلسة: توكن طويل الأجل بيرجّعه الخادم بعد أول دخول ناجح.
-       بيفتح الدروس من غير كود، وحتى لو معرّف الجهاز اتغيّر. */
-    session: function () { return String(savedValue(SESSION_KEY, 'session') || ''); },
+       بيفتح الدروس من غير كود، وحتى لو معرّف الجهاز اتغيّر.
+       في وضع api التوكن في كوكي HttpOnly، فالصفحة ما بتشوفهوش. */
+    session: function () { return API ? '' : String(savedValue(SESSION_KEY, 'session') || ''); },
     setSession: function (v) {
+      if (API) { return; }
       var s = String(v || '');
       write(SESSION_KEY, s);
       cookiePatch({ session: s });
@@ -58,14 +88,16 @@
         saved = 'web-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
         write(DEVICE_KEY, saved);
       }
-      cookiePatch({ deviceId: saved });
+      if (!API) { cookiePatch({ deviceId: saved }); }
       return saved;
     },
 
     listUrl: function () { return LESSONS_SOURCE.endpoint; },
 
-    /* الكود ومعرّف الجهاز، في هيدرز، زي ما الـ Worker بيطلب */
+    /* الكود ومعرّف الجهاز، في هيدرز، زي ما الـ Worker بيطلب.
+       في وضع api مفيش هيدرز: الكوكي هي اللي بتمشي مع الطلب لوحدها. */
     headers: function () {
+      if (API) { return {}; }
       var h = {
         'X-Lesson-Code': LESSONS_SOURCE.code(),
         'X-Device-ID': LESSONS_SOURCE.deviceId()
@@ -73,6 +105,33 @@
       var sess = LESSONS_SOURCE.session();
       if (sess) { h['X-Lesson-Session'] = sess; }
       return h;
+    },
+
+    /* الدخول والخروج في وضع api: الخادم هو اللي بيتعامل مع الكود، والصفحة
+       ما بتشوفش لا الكود بعد كده ولا توكن الجلسة. */
+    login: function (code) {
+      return fetch(LESSONS_SOURCE.endpoint + '/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: String(code || ''), device: LESSONS_SOURCE.deviceId() })
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (res.ok && data && data.ok) { return data; }
+          var err = new Error('HTTP ' + res.status);
+          err.status = res.status;
+          err.code = (data && data.error) || '';
+          throw err;
+        });
+      });
+    },
+
+    /* بيرجّع true لو الخروج تم فعلًا. الكوكي HttpOnly، فمسحها مش في إيد
+       الصفحة: لازم الطلب يوصل للخادم، وإلا الدخول هيفضل شغّال. */
+    logout: function () {
+      if (!API) { return Promise.resolve(true); }
+      return fetch(LESSONS_SOURCE.endpoint + '/session', { method: 'DELETE' })
+        .then(function (res) { return !!res.ok; })
+        .catch(function () { return false; });
     },
 
     /* الصوت: الرابط الموقّع اللي جاي من المصدر، من غير أي تعديل */
@@ -109,8 +168,7 @@
       var v = JSON.parse(raw);
       return v === null || typeof v === 'undefined' ? fallback : v;
     } catch (e) { return fallback; }
-  }
-  function write(key, value) {
+  }  function write(key, value) {
     try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* التخزين غير متاح */ }
   }
 
@@ -147,6 +205,37 @@
     var c = cookieGet();
     if (c && c[cookieKey]) { return c[cookieKey]; }
     return '';
+  }
+
+  /* ---------- انتقال من النسخة القديمة ----------
+     النسخة اللي قبل وضع api كانت بتحفظ الكود والتوكن على الجهاز: localStorage
+     وكوكي بيكتبها الجافاسكريبت. بناخد الكود مرة واحدة، بنفتح بيه جلسة على
+     الخادم، وبعدين بنمسحه من الجهاز، فما يفضلش أي نسخة يقراها الجافاسكريبت. */
+  function clearLegacy() {
+    if (!API) { return; }
+    try {
+      window.localStorage.removeItem(CODE_KEY);
+      window.localStorage.removeItem(SESSION_KEY);
+    } catch (e) { /* التخزين غير متاح */ }
+    try {
+      document.cookie = COOKIE_NAME + '=; Max-Age=0; Path=/; SameSite=Lax';
+      document.cookie = COOKIE_NAME + '=; Max-Age=0; Path=/api; SameSite=Lax';
+    } catch (e) { /* كوكي مش متاح */ }
+  }
+
+  function migrateLegacy() {
+    if (!API) { return Promise.resolve(); }
+    var legacy = '';
+    try { legacy = String(read(CODE_KEY, '') || '').trim(); } catch (e) { legacy = ''; }
+    if (!legacy) {
+      var saved = null;
+      try { saved = cookieGet(); } catch (e) { saved = null; }
+      if (saved && saved.code) { legacy = String(saved.code).trim(); }
+    }
+    clearLegacy();
+    if (!legacy) { return Promise.resolve(); }
+    /* فشل الانتقال مش مشكلة: شاشة الكود بتظهر زي أي زائر جديد */
+    return LESSONS_SOURCE.login(legacy).then(function () { return null; }, function () { return null; });
   }
 
   /* ---------- نصوص مساعدة ---------- */
@@ -607,35 +696,50 @@
     return { courses: out };
   }
 
+  /* يحوّل رد المصدر لكتالوج ويحفظه في الذاكرة */
+  function applyCatalog(data) {
+    var cat = buildCatalog(data);
+    courseCache = {};
+    for (var i = 0; i < cat.courses.length; i++) {
+      courseCache[cat.courses[i].id] = cat.courses[i];
+    }
+    indexData = cat;
+    publishToBackground(cat);
+    return cat;
+  }
+
+  /* يترجم خطأ الشبكة لحالة دخول معروفة، أو يرميه لو مش مشكلة دخول */
+  function authError(err) {
+    var msg = String(err && err.message);
+    var code = (err && err.code) || '';
+    var status = (err && err.status) || 0;
+    var info = { status: status, code: code, msg: msg };
+    if (/invalid_session/.test(code) || /invalid_session/.test(msg)) { info.auth = 'missing'; return info; }
+    if (/code_bound/.test(code) || /code_bound/.test(msg)) { info.auth = 'bound'; return info; }
+    if (/code_revoked/.test(code) || /code_revoked/.test(msg)) { info.auth = 'revoked'; return info; }
+    if (/invalid_code/.test(code) || /invalid_code/.test(msg)) { info.auth = 'wrong'; return info; }
+    if (/missing_credentials/.test(code) || /missing_credentials/.test(msg)) { info.auth = 'creds'; return info; }
+    if (status === 401) { info.auth = 'wrong'; return info; }
+    if (status === 400) { info.auth = 'creds'; return info; }
+    throw err;
+  }
+
   /* يجيب القائمة من المصدر. بيرجّع auth:'missing' أو 'wrong' لو الكود ناقص أو غلط. */
   function loadCatalog() {
+    if (LESSONS_SOURCE.mode === 'api') {
+      /* مفيش كود في الصفحة نسأل بيه: بنطلب القائمة، والخادم هو اللي يشوف
+         الكوكي ويرد 401 لو مفيش جلسة. */
+      return getJson(LESSONS_SOURCE.listUrl(), true, {}).then(function (res) {
+        return { data: applyCatalog(res.data), fromCache: res.fromCache, failed: res.failed, at: res.at };
+      }).catch(authError);
+    }
     var hasSession = !!LESSONS_SOURCE.session();
     if (!hasSession && !LESSONS_SOURCE.code()) { return Promise.resolve({ auth: 'missing' }); }
     if (!hasSession && !LESSONS_SOURCE.deviceId()) { return Promise.resolve({ auth: 'nodevice' }); }
     return getJson(LESSONS_SOURCE.listUrl(), true, LESSONS_SOURCE.headers()).then(function (res) {
       if (res.data && res.data.session) { LESSONS_SOURCE.setSession(String(res.data.session)); }
-      var cat = buildCatalog(res.data);
-      courseCache = {};
-      for (var i = 0; i < cat.courses.length; i++) {
-        courseCache[cat.courses[i].id] = cat.courses[i];
-      }
-      indexData = cat;
-      publishToBackground(cat);
-      return { data: cat, fromCache: res.fromCache, failed: res.failed, at: res.at };
-    }).catch(function (err) {
-      var msg = String(err && err.message);
-      var code = (err && err.code) || '';
-      var status = (err && err.status) || 0;
-      var info = { status: status, code: code, msg: msg };
-      if (/invalid_session/.test(code) || /invalid_session/.test(msg)) { info.auth = 'missing'; return info; }
-      if (/code_bound/.test(code) || /code_bound/.test(msg)) { info.auth = 'bound'; return info; }
-      if (/code_revoked/.test(code) || /code_revoked/.test(msg)) { info.auth = 'revoked'; return info; }
-      if (/invalid_code/.test(code) || /invalid_code/.test(msg)) { info.auth = 'wrong'; return info; }
-      if (/missing_credentials/.test(code) || /missing_credentials/.test(msg)) { info.auth = 'creds'; return info; }
-      if (status === 401) { info.auth = 'wrong'; return info; }
-      if (status === 400) { info.auth = 'creds'; return info; }
-      throw err;
-    });
+      return { data: applyCatalog(res.data), fromCache: res.fromCache, failed: res.failed, at: res.at };
+    }).catch(authError);
   }
 
   /* الشغل في الخلفية (فحص الدروس الجديدة) محتاج يعرف الكود والرابط
@@ -1315,14 +1419,20 @@
           : (wrong === 'nodevice'
             ? T('تعذّر قراءة معرّف الجهاز. اقفل التطبيق وافتحه تاني، ولو المشكلة فضلت كلّم اللي بعتلك التطبيق.')
             : (wrong === 'wrong' ? T('الكود غير صحيح. جرّب تاني.') : ''))));
-    showDiag(info);
+    /* سطر التشخيص للفشل الحقيقي بس، مش لزائر لسه ما دخلش */
+    var diagWorthy = wrong === 'wrong' || wrong === 'bound' || wrong === 'revoked' || wrong === 'creds' || wrong === 'nodevice';
+    showDiag(diagWorthy ? info : null);
     if (!codeInput.value) { codeInput.value = LESSONS_SOURCE.code(); }
+    /* زر الخروج في شاشة الكود يظهر بس لو داخل فعلًا (جاي من «تغيير الكود»)،
+       مش لمّا الشاشة تظهر بسبب كود غلط أو جلسة خلصت. */
+    if (codeOutBtn) { codeOutBtn.hidden = !!wrong; }
     try { codeInput.focus(); } catch (e) { /* تجاهل */ }
   }
 
   /* سطر صغير تحت الرسالة: الحالة والكود اللي رجّعهم الخادم، يتصوّره ويبعته */
   function showDiag(info) {
     if (!diagEl) { return; }
+    if (!info) { diagEl.textContent = ''; diagEl.hidden = true; return; }
     var parts = [];
     if (info && info.status) { parts.push('HTTP ' + info.status + (info.code ? ' · ' + info.code : '')); }
     else if (info && info.net) { parts.push(info.net); }
@@ -1344,6 +1454,7 @@
     if (bare && bare !== typed) { attempts.push(bare); }
     codeSave.disabled = true;
     codeSave.textContent = T('جارٍ التحقق…');
+    if (LESSONS_SOURCE.mode === 'api') { return submitCodeApi(attempts, 0); }
     function tryAt(i) {
       LESSONS_SOURCE.setCode(attempts[i]);
       return loadCatalog().then(function (res) {
@@ -1372,6 +1483,72 @@
     });
   }
 
+  /* دخول وضع api: الكود بيروح للخادم مرة واحدة، وهو اللي بيحطّ الكوكي.
+     الصفحة ما بتحتفظش بالكود ولا بتقدر تقراه بعد كده. */
+  function submitCodeApi(attempts, i) {
+    return LESSONS_SOURCE.login(attempts[i]).then(function (res) {
+      codeSave.disabled = false;
+      codeSave.textContent = T('دخول');
+      secCode.hidden = true;
+      codeErr.hidden = true;
+      if (diagEl) { diagEl.hidden = true; }
+      codeInput.value = '';
+      startScreens({
+        data: applyCatalog({ lessons: res.lessons || [] }),
+        fromCache: false,
+        failed: false,
+        at: ''
+      });
+    }).catch(function (err) {
+      var info = null;
+      try { info = authError(err); } catch (e) { info = null; }
+      if (info && info.auth === 'wrong' && i + 1 < attempts.length) { return submitCodeApi(attempts, i + 1); }
+      codeSave.disabled = false;
+      codeSave.textContent = T('دخول');
+      if (!info || !info.auth) {
+        codeErr.hidden = false;
+        codeErr.textContent = T('تعذّر الاتصال. تحقّق من الشبكة وجرّب تاني.');
+        showDiag({ net: (err && err.status) ? ('HTTP ' + err.status) : 'network error' });
+        return;
+      }
+      showCode(info.auth, info);
+    });
+  }
+
+  /* خروج: بيمسح الجلسة من الخادم (الكوكي HttpOnly) ويرجّع شاشة الكود
+     فاضية. الكتالوج المحفوظ بيتشال، والتحميلات اللي المستخدم عملها بتفضل. */
+  function doLogout(btn) {
+    if (btn) { btn.disabled = true; }
+    function finish() {
+      if (btn) { btn.disabled = false; }
+      try {
+        if (window.caches) {
+          window.caches.open(CACHE).then(function (c) { return c.delete(LESSONS_SOURCE.listUrl()); }).catch(function () { });
+        }
+      } catch (e) { /* تجاهل */ }
+      indexData = null;
+      courseCache = {};
+      lastNet = { fromCache: false, failed: false, at: '' };
+      codeInput.value = '';
+      showCode(false);
+      toast(T('خرجت'));
+    }
+    if (LESSONS_SOURCE.mode === 'api') {
+      LESSONS_SOURCE.logout().then(function (ok) {
+        if (ok) { finish(); return; }
+        /* من غير نت الخادم ما يقدرش يمسح الكوكي، فما نقولش للمستخدم إنه خرج */
+        if (btn) { btn.disabled = false; }
+        toast(T('تعذّر الاتصال. تحقّق من الشبكة وجرّب تاني.'));
+      });
+      return;
+    }
+    /* وضع قديم: الكود على الجهاز نفسه، فالخروج بيمسحه من التخزين والكوكي */
+    LESSONS_SOURCE.setCode('');
+    LESSONS_SOURCE.setSession('');
+    try { document.cookie = COOKIE_NAME + '=; Max-Age=0; Path=/; SameSite=Lax'; } catch (e) { /* تجاهل */ }
+    finish();
+  }
+
   codeSave.addEventListener('click', submitCode);
   codeInput.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter') { ev.preventDefault(); submitCode(); }
@@ -1379,6 +1556,10 @@
   if (codeChange) {
     codeChange.addEventListener('click', function () { showCode(false); });
   }
+  var logoutBtn = document.getElementById('ls-logout');
+  var codeOutBtn = document.getElementById('code-out');
+  if (logoutBtn) { logoutBtn.addEventListener('click', function () { doLogout(logoutBtn); }); }
+  if (codeOutBtn) { codeOutBtn.addEventListener('click', function () { doLogout(codeOutBtn); }); }
 
   /* ---------- التوجيه ---------- */
 
@@ -1473,7 +1654,7 @@
   }
 
   paintSpeeds();
-  loadCatalog().then(function (res) {
+  migrateLegacy().then(function () { return loadCatalog(); }).then(function (res) {
     if (res.auth) {
       /* كود اتلغى أو بقى غلط: ما ينفعش نفضل نجرّبه كل مرة */
       if (res.auth === 'wrong') { LESSONS_SOURCE.setCode(''); LESSONS_SOURCE.setSession(''); }
@@ -1482,7 +1663,7 @@
     }
     startScreens(res);
   }).catch(function (err) {
-    if (!LESSONS_SOURCE.code()) { showCode(false); return; }
+    if (LESSONS_SOURCE.mode !== 'api' && !LESSONS_SOURCE.code()) { showCode(false); return; }
     show('courses');
     errorState(serverish(err) ? 'server' : 'network');
     clearOffline();

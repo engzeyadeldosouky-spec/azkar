@@ -152,6 +152,21 @@ self.addEventListener('activate', function (event) {
          ومحتوى قديم مستحيل يتستخدم. */
       return caches.delete(name);
     }));
+
+    /* نسخة قديمة من العامل كانت بتحفظ ردود /api في كاش «شافه الزائر»؛ بنمسحها
+       مرة واحدة عند الترقية، وإلا صفحة الدروس تقدر تفتح من الكاش بعد الخروج. */
+    try {
+      var seen = await caches.open(SEEN_CACHE);
+      var seenKeys = await seen.keys();
+      await Promise.all(seenKeys.map(function (req) {
+        var u;
+        try { u = new URL(req.url); } catch (e) { return null; }
+        if (u.origin !== self.location.origin) { return null; }
+        if (u.pathname === '/api' || u.pathname.indexOf('/api/') === 0) { return seen.delete(req); }
+        return null;
+      }));
+    } catch (e) { /* تجاهل */ }
+
     await self.clients.claim();
   })());
 });
@@ -170,6 +185,11 @@ self.addEventListener('fetch', function (event) {
   if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') { return; }
   /* طلبات النطاق (Range) للصوت: كاش الردود الجزئية بيفسد التشغيل. */
   if (req.headers.has('range')) { return; }
+
+  /* مسارات الـ API: شبكة بس، ولا كاش خالص. رد الـ API بيعتمد على كوكي
+     الجلسة، وتخزينه معناه إن الدروس تفضل متاحة بعد الخروج، أو نسخة قديمة
+     تتفضّل على الجلسة الجديدة. */
+  if (url.pathname === '/api' || url.pathname.indexOf('/api/') === 0) { return; }
 
   if (isPrivate(url.pathname)) {
     /* صفحة إدارة: مش بتتحفظ، وملفاتها بتروح للشبكة على طول. لكن لو الزائر

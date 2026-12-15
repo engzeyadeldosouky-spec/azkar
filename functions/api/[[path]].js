@@ -1,0 +1,288 @@
+/* واجهة صغيرة على نطاق الموقع نفسه: binyan.pages.dev/api/*
+
+   الغرض: كود الدروس وكود لوحة التحكم ما يبقوش مقروءين لجافاسكريبت الصفحة.
+   الصفحة بتكلّم نفس الأصل، والدالة دي هي اللي بتكلّم العامل على الخادم، وهي
+   اللي بتحطّ الكوكي. الصفحة ما بتشوفش الكود ولا توكن الجلسة، ولا بتحتفظ
+   بيهم في localStorage ولا في كوكي تكتبه بنفسها.
+
+   ليه مش العامل نفسه هو اللي بيحطّ الكوكي؟ لأن العامل على نطاق تاني
+   (workers.dev)، وأي كوكي منه يبقى كوكي طرف تالت بالنسبة للصفحة: سفاري
+   بيقفلها، وكروم بيقفلها لكثير من الناس. ساعتها «الدخول يفضل شغّال» ما
+   يتحقّقش. الدالة دي بتخلي الكوكي من نفس نطاق الصفحة، فالمتصفح بيبعتها لوحده.
+
+   المسارات:
+     GET    /api/lessons              قائمة الدروس (بكوكي الجلسة)
+     POST   /api/lessons/session      {code, device} → يفتح جلسة ويحطّ الكوكي
+     GET    /api/lessons/session      هل فيه كوكي جلسة؟
+     DELETE /api/lessons/session      خروج: يمسح الكوكي
+     POST   /api/admin/session        {code} → يفتح جلسة للوحة التحكم
+     GET    /api/admin/session        هل الكوكي لسه مقبولة عند العامل؟
+     DELETE /api/admin/session        خروج
+     GET    /api/admin/lessons        قائمة الدروس (لوحة التحكم)
+     POST   /api/admin/lessons        إضافة درس (الصوت في الجسم)
+     DELETE /api/admin/lessons?id=    حذف درس
+     GET    /api/admin/stats?days=    أرقام العدّاد
+     GET    /api/admin/visitors?days= الزوّار
+
+   ملاحظة أمنية: الكوكي HttpOnly، فالصفحة ما تقراهاش. لكن أي ثغرة XSS في
+   الصفحة تقدر تستخدم الجلسة وهي شغالة (تكلّم /api بالكوكي اللي المتصفح
+   بيبعتها لوحده)؛ اللي بتقدر عليه الكوكي إنها تمنع تسريب الكود نفسه، وتخلي
+   التسريب ما ينفعش بعد الخروج. ده حد الكوكي، مش حد الكود. */
+
+var LESSONS_WORKER = 'https://azkar-lessons.engzeyadeldosouky-f17.workers.dev';
+var ANALYTICS_WORKER = 'https://binyan-analytics.engzeyadeldosouky-f17.workers.dev';
+
+var LESSONS_COOKIE = 'bn_lessons';
+var ADMIN_COOKIE = 'bn_admin';
+var LESSONS_PATH = '/api/lessons';
+var ADMIN_PATH = '/api/admin';
+var SESSION_AGE = 365 * 24 * 60 * 60;
+
+function json(body, status, extra) {
+  var headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Vary': 'Cookie',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  if (extra) {
+    for (var k in extra) {
+      if (Object.prototype.hasOwnProperty.call(extra, k)) { headers[k] = extra[k]; }
+    }
+  }
+  return new Response(JSON.stringify(body), { status: status || 200, headers: headers });
+}
+
+function cookieValue(request, name) {
+  var raw = request.headers.get('Cookie') || '';
+  var parts = raw.split(';');
+  for (var i = 0; i < parts.length; i++) {
+    var eq = parts[i].indexOf('=');
+    if (eq < 0) { continue; }
+    if (parts[i].slice(0, eq).trim() !== name) { continue; }
+    return parts[i].slice(eq + 1).trim();
+  }
+  return '';
+}
+
+/* Max-Age = 0 بيمسح الكوكي. لازم نفس Path وإلا المسح ما يلمسهاش. */
+function cookieLine(name, value, path, maxAge, sameSite) {
+  return name + '=' + value + '; Path=' + path + '; Max-Age=' + maxAge +
+    '; HttpOnly; Secure; SameSite=' + (sameSite || 'Lax');
+}
+
+function clearLine(name, path, sameSite) {
+  return cookieLine(name, '', path, 0, sameSite);
+}
+
+function clean(value, max) {
+  if (typeof value !== 'string') { return ''; }
+  var s = value.trim();
+  return s.length > max ? s.slice(0, max) : s;
+}
+
+function readJson(request) {
+  return request.text().then(function (text) {
+    if (!text) { return {}; }
+    try { return JSON.parse(text) || {}; } catch (e) { return null; }
+  });
+}
+
+/* طلبات التغيير (POST/DELETE) من نفس الموقع فقط. الكوكي نفسها SameSite
+   بتمنع الإرسال من موقع تاني، وده حزام تاني. */
+function sameOrigin(request, url) {
+  var origin = request.headers.get('Origin') || '';
+  if (origin) { return origin === url.origin; }
+  return request.headers.get('Sec-Fetch-Site') === 'same-origin';
+}
+
+function adminCode(request) {
+  var raw = cookieValue(request, ADMIN_COOKIE);
+  if (!raw) { return ''; }
+  var value = raw;
+  try { value = decodeURIComponent(raw); } catch (e) { value = raw; }
+  return clean(value, 64);
+}
+
+function upstream(path, headers, init) {
+  var options = init || {};
+  options.headers = headers || {};
+  return fetch(LESSONS_WORKER + path, options);
+}
+
+function relay(res, contentType) {
+  return new Response(res.body, {
+    status: res.status,
+    headers: {
+      'Content-Type': contentType || 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
+}
+
+/* ---------- الدروس ---------- */
+
+function lessonsCatalog(request) {
+  var token = cookieValue(request, LESSONS_COOKIE);
+  if (!token) { return Promise.resolve(json({ ok: false, error: 'invalid_session' }, 401)); }
+  return upstream('/list', { 'X-Lesson-Session': token }).then(function (res) {
+    return res.json().catch(function () { return null; }).then(function (data) {
+      if (!res.ok || !data || !data.lessons) {
+        var error = (data && data.error) || 'invalid_session';
+        return json({ ok: false, error: error }, 401, { 'Set-Cookie': clearLine(LESSONS_COOKIE, LESSONS_PATH) });
+      }
+      var headers = {};
+      if (data.session) {
+        headers['Set-Cookie'] = cookieLine(LESSONS_COOKIE, data.session, LESSONS_PATH, SESSION_AGE);
+      }
+      /* التوكن ما يوصلش للصفحة أبدًا: بنرجّع الدروس بس */
+      return json({ ok: true, lessons: data.lessons }, 200, headers);
+    });
+  });
+}
+
+function lessonsLogin(request) {
+  return readJson(request).then(function (body) {
+    if (body === null) { return json({ ok: false, error: 'bad_body' }, 400); }
+    var code = clean(body.code, 64);
+    var device = clean(body.device, 256);
+    if (!code) { return json({ ok: false, error: 'missing_code' }, 400); }
+    return upstream('/list', { 'X-Lesson-Code': code, 'X-Device-ID': device }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok || !data || !data.session) {
+          return json(
+            { ok: false, error: (data && data.error) || 'invalid_code' },
+            res.ok ? 502 : res.status
+          );
+        }
+        return json({ ok: true, lessons: data.lessons || [] }, 200, {
+          'Set-Cookie': cookieLine(LESSONS_COOKIE, data.session, LESSONS_PATH, SESSION_AGE)
+        });
+      });
+    });
+  });
+}
+
+/* ---------- لوحة التحكم ---------- */
+
+function adminPing(code) {
+  return upstream('/admin/ping', { 'X-Admin-Code': code }).then(function (res) {
+    return res.json().catch(function () { return null; }).then(function (data) {
+      return { ok: res.ok && !!data && data.ok !== false, data: data };
+    });
+  });
+}
+
+/* ليه الكود نفسه هو قيمة الكوكي، مش علامة موقّعة؟ لأن العامل بيطلب الكود
+   نفسه في كل طلب إداري، فالدالة لازم تعرفه عشان تحقنه. لو خزّنّاه سرًّا في
+   إعدادات المشروع يبقى عندنا نسختين من السر لازم يتغيّروا مع بعض. الكوكي
+   HttpOnly + SameSite=Strict + Path=/api/admin، فالصفحة ما تقراهاش. */
+function adminLogin(request) {
+  return readJson(request).then(function (body) {
+    if (body === null) { return json({ ok: false, error: 'bad_body' }, 400); }
+    var code = clean(body.code, 64);
+    if (!code) { return json({ ok: false, error: 'missing_code' }, 400); }
+    return adminPing(code).then(function (out) {
+      if (!out.ok) { return json({ ok: false, error: 'invalid_code' }, 401); }
+      return json({ ok: true }, 200, {
+        'Set-Cookie': cookieLine(ADMIN_COOKIE, encodeURIComponent(code), ADMIN_PATH, SESSION_AGE, 'Strict')
+      });
+    });
+  });
+}
+
+function adminSession(request) {
+  var code = adminCode(request);
+  if (!code) { return Promise.resolve(json({ ok: false, error: 'admin_required' }, 401)); }
+  return adminPing(code).then(function (out) {
+    if (!out.ok) {
+      return json({ ok: false, error: 'admin_required' }, 401, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
+    }
+    return json({ ok: true }, 200);
+  });
+}
+
+/* الحد الأقصى للملف الصوتي عند العامل ٢٥ ميجا؛ بنرفض الأكبر قبل ما نقراه
+   في الذاكرة بدل ما نستنّى العامل يرفضه بعد التحميل. */
+var MAX_UPLOAD = 26 * 1024 * 1024;
+
+function adminLessons(request, url) {
+  var code = adminCode(request);
+  if (!code) { return Promise.resolve(json({ ok: false, error: 'admin_required' }, 401)); }
+
+  if (request.method === 'GET') {
+    return upstream('/admin/lessons', { 'X-Admin-Code': code }).then(function (res) { return relay(res); });
+  }
+
+  if (request.method === 'DELETE') {
+    var id = clean(url.searchParams.get('id') || '', 40);
+    return upstream('/admin/lessons?id=' + encodeURIComponent(id), { 'X-Admin-Code': code }, { method: 'DELETE' })
+      .then(function (res) { return relay(res); });
+  }
+
+  /* POST: الصوت في الجسم زي ما هو، والعناوين بتتعدّى للعامل */
+  var declared = Number(request.headers.get('Content-Length') || 0);
+  if (declared && declared > MAX_UPLOAD) {
+    return Promise.resolve(json({ ok: false, error: 'too_large' }, 413));
+  }
+  return request.arrayBuffer().then(function (body) {
+    if (body.byteLength > MAX_UPLOAD) { return json({ ok: false, error: 'too_large' }, 413); }
+    var headers = {
+      'X-Admin-Code': code,
+      'Content-Type': request.headers.get('Content-Type') || 'audio/mpeg'
+    };
+    var forward = ['X-Lesson-Title', 'X-Lesson-Course', 'X-Lesson-Number', 'X-Lesson-Duration'];
+    for (var i = 0; i < forward.length; i++) {
+      var value = request.headers.get(forward[i]);
+      if (value) { headers[forward[i]] = value; }
+    }
+    return upstream('/admin/lessons', headers, { method: 'POST', body: body }).then(function (res) { return relay(res); });
+  });
+}
+
+/* الأرقام: العدّاد بياخد المفتاح في الـ URL، فبنحطه إحنا على الخادم بدل ما
+   المتصفح يحطه (كان بيتسجّل في سجلات الطلبات). */
+function analytics(request, url, endpoint) {
+  var code = adminCode(request);
+  if (!code) { return Promise.resolve(json({ ok: false, error: 'admin_required' }, 401)); }
+  var days = url.searchParams.get('days') || '30';
+  if (days !== '7' && days !== '30' && days !== '90') { days = '30'; }
+  var target = ANALYTICS_WORKER + endpoint + '?days=' + days + '&k=' + encodeURIComponent(code);
+  return fetch(target, { headers: { 'Accept': 'application/json' } }).then(function (res) { return relay(res); });
+}
+
+/* ---------- التوجيه ---------- */
+
+export function onRequest(context) {
+  var request = context.request;
+  var url = new URL(request.url);
+  var path = url.pathname.replace(/\/+$/, '');
+  var method = request.method;
+  var write = method === 'POST' || method === 'DELETE' || method === 'PUT' || method === 'PATCH';
+
+  if (write && !sameOrigin(request, url)) {
+    return json({ ok: false, error: 'bad_origin' }, 403);
+  }
+
+  var run;
+  if (path === LESSONS_PATH && method === 'GET') { run = lessonsCatalog(request); }
+  else if (path === LESSONS_PATH + '/session' && method === 'POST') { run = lessonsLogin(request); }
+  else if (path === LESSONS_PATH + '/session' && method === 'GET') {
+    var token = cookieValue(request, LESSONS_COOKIE);
+    return json({ ok: !!token }, 200);
+  } else if (path === LESSONS_PATH + '/session' && method === 'DELETE') {
+    return json({ ok: true }, 200, { 'Set-Cookie': clearLine(LESSONS_COOKIE, LESSONS_PATH) });
+  } else if (path === ADMIN_PATH + '/session' && method === 'POST') { run = adminLogin(request); }
+  else if (path === ADMIN_PATH + '/session' && method === 'GET') { run = adminSession(request); }
+  else if (path === ADMIN_PATH + '/session' && method === 'DELETE') {
+    return json({ ok: true }, 200, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
+  } else if (path === ADMIN_PATH + '/lessons') { run = adminLessons(request, url); }
+  else if (path === ADMIN_PATH + '/stats' && method === 'GET') { run = analytics(request, url, '/api/summary'); }
+  else if (path === ADMIN_PATH + '/visitors' && method === 'GET') { run = analytics(request, url, '/api/visitors'); }
+  else { return json({ ok: false, error: 'not_found' }, 404); }
+
+  return run.catch(function (err) {
+    return json({ ok: false, error: 'upstream', message: String((err && err.message) || err).slice(0, 200) }, 502);
+  });
+}

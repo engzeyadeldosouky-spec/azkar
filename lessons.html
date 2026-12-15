@@ -63,6 +63,7 @@
       <h2 class="kicker" data-i18n="أدخل كود الدروس">أدخل كود الدروس</h2>
     </div>
     <p class="ls__code-note" data-i18n="الكود اللي وصلك من اللي بعتلك التطبيق.">الكود اللي وصلك من اللي بعتلك التطبيق.</p>
+    <p class="ls__code-note" data-i18n="الدخول بيفضل محفوظ على الجهاز ده لحد ما تعمل خروج.">الدخول بيفضل محفوظ على الجهاز ده لحد ما تعمل خروج.</p>
     <div class="ls__code-form">
       <input class="ls__code-input" id="code-input" type="text" dir="ltr" inputmode="latin"
              autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"
@@ -71,6 +72,7 @@
     </div>
     <p class="ls__code-err" id="code-err" hidden></p>
     <p class="ls__code-diag" id="code-diag" hidden></p>
+    <button class="ghost" type="button" id="code-out" data-i18n="خروج من الجهاز ده" hidden>خروج من الجهاز ده</button>
   </section>
 
   <!-- ---------- الشاشة الأولى: الدورات ---------- -->
@@ -78,6 +80,7 @@
     <div class="ls__head">
       <h2 class="kicker" data-i18n="الدورات">الدورات</h2>
       <span class="ls__head-actions">
+        <button class="ghost" type="button" id="ls-logout" data-i18n="خروج">خروج</button>
         <button class="ghost" type="button" id="ls-code-change" data-i18n="تغيير الكود">تغيير الكود</button>
         <button class="ghost" type="button" id="ls-refresh" data-i18n="تحديث">تحديث</button>
       </span>
