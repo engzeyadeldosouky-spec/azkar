@@ -2718,3 +2718,7 @@ body.has-tl .np { bottom: 9.5rem; }
   cursor: pointer;
 }
 .lrow__done.is-on { color: #18232D; background: #C5A46D; border-color: #C5A46D; }
+
+/* أزرار الإشعارات وسطر الحدود في بطاقة التذكير */
+.reminders__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+.reminders__limits { margin: 0.5rem 0 0; font-size: 0.68rem; color: var(--ink-faint); line-height: 1.8; }

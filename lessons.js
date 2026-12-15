@@ -377,15 +377,20 @@
     return webEl;
   }
   function pushWeb() {
+    var playing = !!(webEl && !webEl.paused && !webEl.ended);
     fire('state', {
       type: 'state',
       url: webKey,
-      playing: !!(webEl && !webEl.paused && !webEl.ended),
+      playing: playing,
       pos: webEl ? Math.round((webEl.currentTime || 0) * 1000) : 0,
       dur: webEl ? Math.round((webEl.duration || 0) * 1000) : 0,
       speed: webEl ? webEl.playbackRate : 1,
       backend: 'web'
     });
+    if (MS && webEl) {
+      MS.playing(playing);
+      MS.pos((webEl.currentTime || 0) * 1000, (webEl.duration || 0) * 1000, webEl.playbackRate);
+    }
   }
 
   var CACHE_BASE = 'https://azkar-lessons.invalid/';
@@ -406,6 +411,7 @@
       var el = webAudioEl();
       var start = Math.max(0, (startMs || 0) / 1000);
       function begin(src) {
+        if (MS) { MS.meta(title, course); }
         if (webKey !== key || webSrc !== src) {
           webKey = key;
           webSrc = src;
@@ -489,6 +495,57 @@
       fire('dl', { url: key, size: blob.size, done: true });
     });
   }
+
+  /* ---------- شاشة القفل (Media Session) ----------
+     من غيرها كروم وسفاري ما بيعرفوش اسم الدرس ولا أزرار التشغيل على شاشة
+     الهاتف المقفولة، فالصوت بيكمّل بس التحكّم بيبقى جوه الصفحة. */
+  var MS = (function () {
+    if (Native) { return null; }                 /* التطبيق بيحطّ إشعاره بنفسه */
+    if (!('mediaSession' in navigator)) { return null; }
+    var session = navigator.mediaSession;
+    var lastPosAt = 0;
+
+    function safe(fn) { try { fn(); } catch (e) { /* متصفح ما بيدعمش */ } }
+
+    return {
+      meta: function (title, course) {
+        safe(function () {
+          session.metadata = new MediaMetadata({
+            title: String(title || ''),
+            artist: String(course || 'بنيان'),
+            album: 'بنيان',
+            artwork: [
+              { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+              { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }
+            ]
+          });
+        });
+      },
+      playing: function (on) {
+        safe(function () { session.playbackState = on ? 'playing' : 'paused'; });
+      },
+      /* الموضع بيتحدّث مرة كل ثانية تقريبًا: setPositionState نداء غالي،
+         وtimeupdate بينده كل ربع ثانية. */
+      pos: function (posMs, durMs, rate) {
+        var now = Date.now();
+        if (now - lastPosAt < 900) { return; }
+        lastPosAt = now;
+        if (!(durMs > 0) || !(posMs >= 0)) { return; }
+        safe(function () {
+          session.setPositionState({
+            duration: durMs / 1000,
+            playbackRate: rate || 1,
+            position: Math.min(posMs, durMs) / 1000
+          });
+        });
+      },
+      handlers: function (map) {
+        Object.keys(map).forEach(function (name) {
+          safe(function () { session.setActionHandler(name, map[name]); });
+        });
+      }
+    };
+  })();
 
   var Engine = Native ? nativeAudio : webAudio;
 
@@ -1215,6 +1272,10 @@
     lpDl.textContent = T('تحميل');
   }
 
+  /* لما «التالي» على شاشة القفل يتضغط، بنروح للدرس اللي بعده ونشغّله.
+     العلم ده بيوصّل الطلب من الراوتر (تغيير الهاش) لحد التشغيل. */
+  var autoplayNext = false;
+
   function renderLesson(courseId, n, fromCache, failed, at) {
     var course = findCourse(courseId);
     var lesson = findLesson(courseId, n);
@@ -1254,12 +1315,14 @@
       var e = entryFor(lesson.key);
       var start = (e.finished || !e.pos || (e.dur && e.pos >= e.dur - 5000)) ? 0 : e.pos;
       if (e.finished) { e.finished = false; e.pos = 0; savePositions(); }
-      Engine.load(lesson.audio, lesson.key, lessonName(lesson), course.title || '', start, false);
+      Engine.load(lesson.audio, lesson.key, lessonName(lesson), course.title || '', start, autoplayNext);
       Engine.setSpeed(Number(speed));
       updatePlayer({ pos: start, dur: parseDuration(lesson.duration) * 1000, playing: false });
     } else {
       updatePlayer(st);
+      if (autoplayNext) { Engine.play(); }
     }
+    autoplayNext = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -1379,16 +1442,43 @@
   }
 
   lpPlay.addEventListener('click', function () { playCurrent(); });
-  lpBack.addEventListener('click', function () {
-    var st = Engine.state() || { pos: 0 };
-    Engine.seek(Math.max(0, (st.pos || 0) - 15000));
-  });
-  lpFwd.addEventListener('click', function () {
+  function seekBy(ms) {
     var st = Engine.state() || { pos: 0, dur: 0 };
-    var target = (st.pos || 0) + 15000;
+    var target = Math.max(0, (st.pos || 0) + ms);
     if (st.dur && target > st.dur - 1000) { target = st.dur - 1000; }
     Engine.seek(target);
-  });
+  }
+
+  /* التنقّل بين الدروس من شاشة القفل */
+  function stepLesson(dir) {
+    if (!current.lesson) { return; }
+    var t = dir > 0
+      ? neighborUp(current.courseId, current.lesson.n)
+      : neighborDown(current.courseId, current.lesson.n);
+    if (!t) { return; }
+    autoplayNext = true;
+    location.hash = '#l/' + encodeURIComponent(current.courseId) + '/' + t.n;
+  }
+
+  if (MS) {
+    MS.handlers({
+      play: function () {
+        var st = Engine.state() || {};
+        if (!st.playing) { playCurrent(); }
+      },
+      pause: function () { Engine.pause(); },
+      seekbackward: function (d) { seekBy(-((d && d.seekOffset) || 15) * 1000); },
+      seekforward: function (d) { seekBy(((d && d.seekOffset) || 15) * 1000); },
+      seekto: function (d) {
+        if (d && typeof d.seekTime === 'number') { Engine.seek(d.seekTime * 1000); }
+      },
+      previoustrack: function () { stepLesson(-1); },
+      nexttrack: function () { stepLesson(1); }
+    });
+  }
+
+  lpBack.addEventListener('click', function () { seekBy(-15000); });
+  lpFwd.addEventListener('click', function () { seekBy(15000); });
   lpRange.addEventListener('input', function () {
     var dur = (lastState && lastState.dur) || parseDuration(current.lesson && current.lesson.duration) * 1000;
     if (dur) { lpCur.textContent = timeText((Number(lpRange.value) / 1000) * dur / 1000); }

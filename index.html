@@ -126,6 +126,27 @@
   </footer>
   </div>
 
+  <section class="reminders" id="reminders" hidden>
+    <h2 class="reminders__title" data-i18n="تذكير الأذكار">تذكير الأذكار</h2>
+    <p class="reminders__note" data-i18n="تنبيه يومي على جهازك. غيّر الوقت أو اقفله من هنا.">تنبيه يومي على جهازك. غيّر الوقت أو اقفله من هنا.</p>
+    <div class="reminders__row">
+      <span class="reminders__label" data-i18n="أذكار الصباح">أذكار الصباح</span>
+      <input class="reminders__time" type="time" id="rm-morning-at" value="06:00" aria-label="وقت أذكار الصباح" />
+      <label class="reminders__switch"><input type="checkbox" id="rm-morning-on" /><span data-i18n="مفعّل">مفعّل</span></label>
+    </div>
+    <div class="reminders__row">
+      <span class="reminders__label" data-i18n="أذكار المساء">أذكار المساء</span>
+      <input class="reminders__time" type="time" id="rm-evening-at" value="18:00" aria-label="وقت أذكار المساء" />
+      <label class="reminders__switch"><input type="checkbox" id="rm-evening-on" /><span data-i18n="مفعّل">مفعّل</span></label>
+    </div>
+    <div class="reminders__actions" id="rm-actions" hidden>
+      <button class="ghost ghost--gold" type="button" id="rm-enable" hidden>تشغيل الإشعارات</button>
+      <button class="ghost" type="button" id="rm-test" hidden>جرّب تنبيه</button>
+    </div>
+    <p class="reminders__state" id="rm-state" hidden></p>
+    <p class="reminders__limits">التنبيه بيوصل والموقع مفتوح. لو ضفت الموقع لشاشة هاتفك، المتصفح بيفحصه في الخلفية من وقت للتاني، بس ده مش مضمون والتطبيق مقفول.</p>
+  </section>
+
   <footer class="footer" id="today-footer" hidden>
     <p class="footer__source" data-source="today"></p>
   </footer>
@@ -141,22 +162,6 @@
 <script defer src="nav.min.js"></script>
 <script defer src="quran-cache.js"></script>
 <script defer src="app.min.js"></script>
-<section class="reminders" id="reminders" hidden>
-  <h2 class="reminders__title" data-i18n="تذكير الأذكار">تذكير الأذكار</h2>
-  <p class="reminders__note" data-i18n="تنبيه يومي على جهازك. غيّر الوقت أو اقفله من هنا.">تنبيه يومي على جهازك. غيّر الوقت أو اقفله من هنا.</p>
-  <div class="reminders__row">
-    <span class="reminders__label" data-i18n="أذكار الصباح">أذكار الصباح</span>
-    <input class="reminders__time" type="time" id="rm-morning-at" value="06:00" aria-label="وقت أذكار الصباح" />
-    <label class="reminders__switch"><input type="checkbox" id="rm-morning-on" /><span data-i18n="مفعّل">مفعّل</span></label>
-  </div>
-  <div class="reminders__row">
-    <span class="reminders__label" data-i18n="أذكار المساء">أذكار المساء</span>
-    <input class="reminders__time" type="time" id="rm-evening-at" value="18:00" aria-label="وقت أذكار المساء" />
-    <label class="reminders__switch"><input type="checkbox" id="rm-evening-on" /><span data-i18n="مفعّل">مفعّل</span></label>
-  </div>
-  <p class="reminders__state" id="rm-state" hidden></p>
-</section>
-
 <script defer src="player-bar.min.js"></script>
 <script defer src="reminders.min.js"></script>
 <script defer src="intro.js"></script>
