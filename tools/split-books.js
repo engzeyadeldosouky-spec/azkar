@@ -31,10 +31,7 @@ var MAX_PART = 180 * 1024;
 
 /* الكتب: الملفّ المصدر، ومعرّف المجلّد على الموقع. */
 var BOOKS = [
-  { id: 'fiqh-ibadat', src: 'fiqh-ibadat-data.js' },
-  { id: 'fiqh-muamalat', src: 'fiqh-muamalat-data.js' },
-  { id: 'fiqh-nawazil', src: 'fiqh-nawazil-data.js' },
-  { id: 'fiqh-usra', src: 'fiqh-usra-data.js' }
+  { id: 'fiqh-ibadat', src: 'fiqh-ibadat-data.js' }
 ];
 
 var dry = process.argv.indexOf('--dry') !== -1;

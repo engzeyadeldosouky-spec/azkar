@@ -56,8 +56,7 @@ const REQUIRED_HEADERS = {
 /* صفحات لازم تردّ 200 بمحتوى حقيقي. */
 const PAGES = [
   '/', '/lessons', '/quran', '/salah', '/hadith', '/kutub', '/halia',
-  '/seerah', '/fiqh-ibadat', '/fiqh-usra', '/fiqh-muamalat',
-  '/fiqh-nawazil', '/tawasul', '/offline',
+  '/seerah', '/fiqh-ibadat', '/tawasul', '/offline',
   /* صفحات موجودة على الإنتاج ومش في المستودع قبل النهاردة: لو النشر سابها
      برّه، الصفحة بترجع 404 والوظيفة تفشل. */
   '/admin', '/lingua', '/tarjama'
@@ -66,7 +65,7 @@ const PAGES = [
 /* إفصاح العدّاد: لازم يبان مرة واحدة بالظبط في كل صفحة من دول. */
 const COUNTER_NOTE = 'العدّاد يسجّل فتح الصفحات وتشغيل الدروس';
 const NOTE_PAGES = [
-  '/', '/fiqh-ibadat', '/fiqh-muamalat', '/fiqh-nawazil', '/fiqh-usra',
+  '/', '/fiqh-ibadat',
   '/hadith', '/halia', '/kutub', '/lessons', '/qibla', '/quran',
   '/salah', '/seerah', '/tawasul'
 ];

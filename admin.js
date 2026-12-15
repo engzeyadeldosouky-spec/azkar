@@ -20,9 +20,6 @@
     '/seerah': 'السيرة',
     '/tawasul': 'التوسل',
     '/fiqh-ibadat': 'فقه العبادات',
-    '/fiqh-muamalat': 'فقه المعاملات',
-    '/fiqh-nawazil': 'فقه النوازل',
-    '/fiqh-usra': 'فقه الأسرة',
     '/lingua': 'LINGUA AI',
     '/tarjama': 'الترجمة',
     '/he': 'الحديث اليومي'
