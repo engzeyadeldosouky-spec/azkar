@@ -1,0 +1,98 @@
+name: Deploy site to Cloudflare Pages
+
+# ينشر الموقع على binyan.pages.dev مع كل دفعة إلى main، ثم يتحقّق من الموقع
+# الحيّ: رؤوس الأمان، ووجود functions/ و _headers، وسلوك مسارات /api.
+# أي فحص يفشل يوقف الوظيفة برسالة واضحة، عشان النشر من مجلّد ناقص ما يمرّش صامت.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy and verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage the site and refuse an incomplete tree
+        env:
+          DIST_DIR: dist
+        run: |
+          set -euo pipefail
+          mkdir -p "$DIST_DIR"
+          rsync -a --delete \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'node_modules' \
+            --exclude 'dorar-proxy' \
+            --exclude 'README.md' \
+            --exclude 'package.json' \
+            --exclude 'package-lock.json' \
+            --exclude 'build.js' \
+            --exclude '.gitignore' \
+            --exclude '.wrangler' \
+            --exclude '*.log' \
+            --exclude 'dist' \
+            ./ "$DIST_DIR/"
+
+          # الملفّات اللي ضاعت قبل كده لمّا اتنشر مجلّد ناقص.
+          test -f "$DIST_DIR/index.html" || { echo "::error file=_headers::index.html is missing from the staged site"; exit 1; }
+          test -f "$DIST_DIR/_headers" || { echo "::error file=_headers::_headers is missing from the staged site; the deploy would strip every security header"; exit 1; }
+          test -f "$DIST_DIR/functions/api/[[path]].js" || { echo "::error file=functions/api/[[path]].js::functions/api/[[path]].js is missing from the staged site; /api/lessons and /api/admin would stop working"; exit 1; }
+          test -f "$DIST_DIR/lessons.html" || { echo "::error file=lessons.html::lessons.html is missing from the staged site"; exit 1; }
+
+          count=$(find "$DIST_DIR" -type f | wc -l)
+          echo "staged $count files"
+          if [ "$count" -lt 100 ]; then
+            echo "::error::only $count files staged, the site has ~180; refusing to deploy an incomplete tree"
+            exit 1
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: f17fce030099e828560a68917bcab844
+          CF_PROJECT: binyan
+          DIST_DIR: dist
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 pages deploy "$DIST_DIR" \
+            --project-name "$CF_PROJECT" \
+            --branch main \
+            --commit-hash "$GITHUB_SHA" \
+            --commit-message "$(git log -1 --pretty=%s)" 2>&1 | tee deploy.log
+          url=$(grep -Eo "https://[a-z0-9]+\.${CF_PROJECT}\.pages\.dev" deploy.log | tail -1 || true)
+          if [ -z "$url" ]; then
+            echo "::error::could not read the deployment URL from the wrangler output"
+            exit 1
+          fi
+          echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
+          echo "deployed $url"
+
+      - name: Verify the live site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: f17fce030099e828560a68917bcab844
+          CF_PROJECT: binyan
+          SITE_URL: https://binyan.pages.dev
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
+          DIST_DIR: dist
+        run: node .github/scripts/verify-deploy.mjs

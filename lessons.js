@@ -147,8 +147,8 @@
 
   /* الدورات وبادئة اسم الملف اللي تخصّها */
   var COURSES = [
-    { id: 'fiqh', title: 'الفقه الميسر', prefixes: ['fiqh'] },
-    { id: 'aqeeda', title: 'العقيدة', prefixes: ['aqeeda', 'aqeedah'] }
+    { id: 'fiqh', title: 'الفقه الميسر', teacher: 'الشيخ رجب العوضي', prefixes: ['fiqh'] },
+    { id: 'aqeeda', title: 'العقيدة', teacher: 'الشيخ مصطفى بلال', prefixes: ['aqeeda', 'aqeedah'] }
   ];
   /* <بادئة>-<رقم>.mp3 */
   var FILE_RE = /^([a-z]+)-(\d{1,3})\.mp3$/i;
@@ -691,7 +691,7 @@
       var list = byCourse[c.id];
       if (!list.length) { continue; }
       list.sort(function (x, y) { return y.n - x.n; });   /* الأحدث فوق */
-      out.push({ id: c.id, title: c.title, lessons: list });
+      out.push({ id: c.id, title: c.title, teacher: c.teacher || '', lessons: list });
     }
     return { courses: out };
   }
@@ -706,6 +706,57 @@
     indexData = cat;
     publishToBackground(cat);
     return cat;
+  }
+
+  /* الوضع العام: الزائر اللي معندوش كود مش مسجّل دخول أصلًا. فزرّ «خروج»
+     مالوش معنى، و«تغيير الكود» بيبقى «عندك كود؟» عشان ما يبانش كأن الصفحة
+     بتطلب كود. ولو فتح شاشة الكود، لازم يلاقي طريق رجوع للدروس. */
+  var publicMode = false;
+  function setPublicMode(on) {
+    publicMode = !!on;
+    var out = document.getElementById('ls-logout');
+    if (out) { out.style.display = on ? 'none' : ''; }
+    var change = document.getElementById('ls-code-change');
+    if (change) {
+      var label = on ? 'الإدارة' : 'تغيير الكود';
+      change.textContent = T(label);
+      change.setAttribute('data-i18n', label);
+    }
+    /* دخول كود الدروس بيفضل موجود كزرّ لوحده، عشان اللي معاه كود لدروس
+       لسه مقفولة يلاقي طريقه. «الإدارة» بقت للوحة التحكم. */
+    var entry = document.getElementById('ls-code-entry');
+    if (on) {
+      if (!entry) {
+        entry = document.createElement('button');
+        entry.type = 'button';
+        entry.id = 'ls-code-entry';
+        entry.className = 'ghost';
+        entry.setAttribute('data-i18n', 'كود الدروس');
+        entry.textContent = T('كود الدروس');
+        entry.addEventListener('click', function () { showCode(false); });
+        if (change && change.parentNode) { change.parentNode.insertBefore(entry, change); }
+      }
+      entry.hidden = false;
+    } else if (entry) { entry.hidden = true; }
+    var back = document.getElementById('ls-code-back');
+    if (on) {
+      if (!back) {
+        back = document.createElement('button');
+        back.type = 'button';
+        back.id = 'ls-code-back';
+        back.className = 'ghost';
+        back.setAttribute('data-i18n', 'رجوع للدروس');
+        back.textContent = T('رجوع للدروس');
+        back.addEventListener('click', function () {
+          var sec = document.getElementById('ls-code');
+          if (sec) { sec.hidden = true; }
+          show('courses');
+        });
+        var sec = document.getElementById('ls-code');
+        if (sec) { sec.appendChild(back); }
+      }
+      back.hidden = false;
+    } else if (back) { back.hidden = true; }
   }
 
   /* يترجم خطأ الشبكة لحالة دخول معروفة، أو يرميه لو مش مشكلة دخول */
@@ -730,6 +781,7 @@
       /* مفيش كود في الصفحة نسأل بيه: بنطلب القائمة، والخادم هو اللي يشوف
          الكوكي ويرد 401 لو مفيش جلسة. */
       return getJson(LESSONS_SOURCE.listUrl(), true, {}).then(function (res) {
+        setPublicMode(!!(res.data && res.data.public));
         return { data: applyCatalog(res.data), fromCache: res.fromCache, failed: res.failed, at: res.at };
       }).catch(authError);
     }
@@ -1425,7 +1477,7 @@
     if (!codeInput.value) { codeInput.value = LESSONS_SOURCE.code(); }
     /* زر الخروج في شاشة الكود يظهر بس لو داخل فعلًا (جاي من «تغيير الكود»)،
        مش لمّا الشاشة تظهر بسبب كود غلط أو جلسة خلصت. */
-    if (codeOutBtn) { codeOutBtn.hidden = !!wrong; }
+    if (codeOutBtn) { codeOutBtn.hidden = !!wrong || publicMode; }
     try { codeInput.focus(); } catch (e) { /* تجاهل */ }
   }
 
@@ -1533,8 +1585,16 @@
       courseCache = {};
       lastNet = { fromCache: false, failed: false, at: '' };
       codeInput.value = '';
-      showCode(false);
-      toast(T('خرجت'));
+      /* بعد الخروج: الزائر اللي مالوش كود ما ينفعش يتساب على شاشة كود.
+         بنسأل الخادم تاني؛ لو الدروس مفتوحة للزوار بنرجّعه للكتالوج،
+         ولو مقفولة بنعرض شاشة الكود زي ما كانت بالظبط. */
+      loadCatalog().then(function (res) {
+        if (res.auth) { showCode(false); } else { startScreens(res); }
+        toast(T('خرجت'));
+      }).catch(function () {
+        showCode(false);
+        toast(T('خرجت'));
+      });
     }
     if (LESSONS_SOURCE.mode === 'api') {
       LESSONS_SOURCE.logout().then(function (ok) {
@@ -1557,7 +1617,12 @@
     if (ev.key === 'Enter') { ev.preventDefault(); submitCode(); }
   });
   if (codeChange) {
-    codeChange.addEventListener('click', function () { showCode(false); });
+    codeChange.addEventListener('click', function () {
+      /* في الوضع العام الزرّ بقى «الإدارة» وبيودّي للوحة التحكم.
+         في الوضع المقفول بيرجّع شاشة الكود زي الأول. */
+      if (publicMode) { window.location.href = 'admin'; return; }
+      showCode(false);
+    });
   }
   var logoutBtn = document.getElementById('ls-logout');
   var codeOutBtn = document.getElementById('code-out');

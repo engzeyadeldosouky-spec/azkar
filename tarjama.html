@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e5f4e">
+<title>ترجمة بالصوت — بنيان</title>
+<link rel="canonical" href="https://binyan.pages.dev/tarjama">
+<style>
+@font-face{font-family:"Plex Arabic";src:url("fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Arabic";src:url("fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#0c141b; --bg2:#101a23; --card:rgba(52,73,94,.34); --card-line:rgba(197,164,109,.22);
+  --ink:#F5F0E6; --muted:rgba(245,240,230,.46);
+  --gold:#C5A46D; --gold-hi:#D3B27C; --gold-soft:rgba(197,164,109,.14);
+  --navy:#18232D; --warn:#E2A28F; --danger:#D98B7A; --line:rgba(197,164,109,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.6;
+  font-family:"Plex Arabic","Noto Kufi Arabic",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+  padding-bottom:env(safe-area-inset-bottom); -webkit-font-smoothing:antialiased;
+}
+header{
+  position:sticky; top:0; z-index:5; background:var(--navy); border-bottom:1px solid rgba(197,164,109,.38);
+  padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top));
+}
+.hrow{display:flex; align-items:center; gap:10px}
+header h1{font-size:17px; margin:0; font-weight:700; flex:1; color:var(--ink)}
+header a{color:rgba(197,164,109,.85); text-decoration:none; font-size:13px}
+.tabs{display:flex; gap:6px; margin-top:8px}
+.tabs button{flex:1; min-height:40px; border-radius:10px; border:1px solid rgba(197,164,109,.35);
+  background:transparent; color:rgba(245,240,230,.7); font-size:14px; font-weight:700}
+.tabs button.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold)); color:var(--navy); border-color:var(--gold)}
+main{max-width:640px; margin:0 auto; padding:12px 12px 40px}
+.card{background:var(--card); border:1px solid var(--card-line); border-radius:16px; padding:12px; margin-bottom:10px}
+.langrow{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+.langrow select{font-size:13.5px; padding:10px 11px}
+.lgrp{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
+.lbl{font-size:10.5px; color:var(--muted); padding-right:2px}
+select{flex:1; min-width:0; font:inherit; font-size:16px; padding:10px; border-radius:11px;
+  border:1px solid var(--line); background:var(--bg2); color:var(--ink); appearance:none}
+select option{background:#101a23; color:#F5F0E6}
+#swap{flex:0 0 auto; width:42px; height:42px; border-radius:11px; border:1px solid rgba(197,164,109,.35);
+  background:var(--gold-soft); color:var(--gold); font-size:17px; cursor:pointer}
+textarea{width:100%; min-height:100px; resize:vertical; font:inherit; font-size:16px; line-height:1.7; padding:11px;
+  border-radius:12px; border:1px solid rgba(197,164,109,.22); background:var(--bg2); color:var(--ink)}
+textarea::placeholder{color:rgba(245,240,230,.32)}
+.row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+button{font:inherit; font-size:15px; min-height:46px; padding:0 16px; border-radius:12px; font-weight:700;
+  border:1px solid rgba(197,164,109,.35); background:transparent; color:var(--ink); cursor:pointer; flex:1 1 auto}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.talkbtn{flex-direction:column}
+.talkbtn .tic{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#E06C63;display:inline-block;flex:0 0 auto}
+button:active{transform:scale(.985)}
+button.primary{background:linear-gradient(180deg,var(--gold-hi),var(--gold)); border-color:var(--gold); color:var(--navy)}
+button.ghost{background:transparent; color:rgba(245,240,230,.5); border-color:rgba(245,240,230,.12);
+  flex:0 0 auto; font-weight:400}
+button:disabled{opacity:.45; cursor:not-allowed}
+.mic{flex:0 0 auto; min-width:120px; padding:10px 14px; background:var(--gold-soft);
+  border:1px solid rgba(197,164,109,.4); color:#EBD3A6; font-size:14px}
+.mic.rec{background:rgba(217,92,92,.2); border-color:rgba(217,92,92,.55); color:#F0A6A0}
+.note{color:var(--muted); font-size:11.5px; margin:8px 0 0}
+.note.warn{color:var(--warn)}
+.microw{display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap}
+.microw label{font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.microw select{flex:0 0 auto; width:auto; padding:6px 8px; font-size:13px}
+.result .detected{font-size:11.5px; color:var(--muted); margin-bottom:6px}
+.srcline{font-size:12px; color:var(--muted); margin-bottom:6px; word-wrap:break-word; line-height:1.5}
+.tag{display:inline-block; font-size:10px; padding:1px 7px; border-radius:999px; border:1px solid var(--gold);
+  color:#E7C88F; background:rgba(197,164,109,.16); margin-inline-start:6px; vertical-align:middle}
+.ecard{background:var(--card); border:1px solid var(--card-line); border-radius:16px; margin-top:12px; padding:12px;
+  display:flex; flex-direction:column; gap:10px}
+.ecard textarea{min-height:120px}
+.actsrow button{flex:1 1 0; font-size:13px; padding:0 6px; white-space:nowrap}
+.out{font-size:20px; line-height:1.55; font-weight:700; word-wrap:break-word; white-space:pre-wrap}
+.hidden{display:none !important}
+.err{background:rgba(217,92,92,.14); border:1px solid rgba(217,92,92,.4); border-radius:12px; padding:11px;
+  font-size:12.5px; color:#F0B4AC; margin:0 0 10px; line-height:1.6}
+.listhead{display:flex; align-items:center; gap:8px; margin-bottom:4px}
+.listhead h2{font-size:14px; margin:0; flex:1; color:var(--ink)}
+.listhead button{flex:0 0 auto; min-height:36px; font-size:12px; padding:0 12px; border-radius:10px;
+  background:rgba(197,164,109,.18); border-color:var(--gold); color:#F3DFB8}
+ul#words,ul#talkList{list-style:none; margin:0; padding:0}
+ul#words li{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid rgba(245,240,230,.07)}
+ul#words li:last-child{border-bottom:0}
+.wmain{flex:1; min-width:0}
+.wsrc{font-size:10.5px; color:rgba(245,240,230,.42); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wtr{font-size:14.5px; font-weight:700; word-wrap:break-word}
+.wbtn{flex:0 0 auto; min-height:34px; width:34px; padding:0; font-size:14px; background:transparent;
+  border:0; color:rgba(245,240,230,.42); font-weight:400}
+.wbtn.del{color:var(--danger)}
+.status{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px; font-size:13px;
+  font-weight:700; background:rgba(245,240,230,.06); color:var(--muted); margin:0 0 10px;
+  border:1px solid rgba(245,240,230,.08)}
+.status.listening{background:rgba(217,92,92,.16); color:#F0A6A0; border-color:rgba(217,92,92,.4)}
+.status.translating{background:rgba(197,164,109,.16); color:#E7C88F; border-color:rgba(197,164,109,.45)}
+.status.speaking{background:rgba(197,164,109,.22); color:#F3DFB8; border-color:var(--gold)}
+.turnrow{display:flex; align-items:center; gap:6px; margin-top:10px; flex-wrap:wrap; font-size:11.5px; color:var(--muted)}
+.turn{flex:0 1 auto; min-height:34px; font-size:12px; padding:0 11px; border-radius:999px; background:transparent;
+  color:rgba(245,240,230,.66); border:1px solid rgba(197,164,109,.3); font-weight:400}
+.turn.on{background:rgba(197,164,109,.18); border-color:var(--gold); color:#EBD3A6; font-weight:700}
+.talkbtn{min-height:64px; font-size:17px; font-weight:700; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:2px; line-height:1.3; background:var(--gold-soft);
+  border-color:rgba(197,164,109,.4); color:#EBD3A6}
+.talkbtn small{font-size:11px; font-weight:400; opacity:.8}
+.talkbtn.on{background:rgba(217,92,92,.2); border-color:rgba(217,92,92,.55); color:#F0A6A0}
+.vs{flex:0 0 auto; color:var(--muted); font-size:16px}
+.opt{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-top:10px}
+.opt input{width:18px; height:18px; accent-color:var(--gold)}
+#talkList li{padding:8px 0; border-bottom:1px solid rgba(245,240,230,.07)}
+#talkList li:last-child{border-bottom:0}
+.bub{max-width:88%; padding:9px 11px; border-radius:14px; background:rgba(197,164,109,.10);
+  border:1px solid rgba(197,164,109,.22)}
+.bub.them{background:rgba(52,73,94,.55); border-color:rgba(245,240,230,.10); margin-left:auto}
+.bub .orig{font-size:11px; color:rgba(245,240,230,.5); margin-bottom:3px; word-wrap:break-word}
+.bub .tr{font-size:15.5px; font-weight:700; word-wrap:break-word}
+.bub .acts{display:flex; gap:12px; margin-top:6px}
+.bub .acts button{min-height:30px; width:auto; padding:0; font-size:10.5px; background:transparent; border:0;
+  color:rgba(245,240,230,.42); font-weight:400}
+.overlay{position:fixed; inset:0; background:#0a1119; z-index:20; display:flex; flex-direction:column; padding:16px;
+  padding-top:calc(16px + env(safe-area-inset-top))}
+.overlay .bar{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px}
+.overlay .bar button{flex:0 0 auto; background:transparent; border:0; color:rgba(197,164,109,.85);
+  min-height:40px; width:auto; font-size:14px; font-weight:400}
+.rcard{flex:1; background:var(--navy); border:1px solid rgba(197,164,109,.25); border-radius:18px; margin-top:12px;
+  padding:20px; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center; gap:14px; overflow:auto}
+.rsrc{font-size:24px; font-weight:700; word-wrap:break-word}
+.rtr{font-size:22px; color:#E7C88F; font-weight:700; word-wrap:break-word}
+.rlang{font-size:11.5px; color:var(--muted)}
+.rbtns{display:flex; gap:8px; width:100%}
+.rbtns button{flex:1}
+#toast{position:fixed; bottom:20px; right:50%; transform:translateX(50%); background:var(--navy); color:var(--ink);
+  border:1px solid rgba(197,164,109,.35); padding:10px 18px; border-radius:999px; font-size:13px; opacity:0;
+  transition:opacity .2s; pointer-events:none; z-index:30}
+#toast.on{opacity:.97}
+footer{text-align:center; color:rgba(245,240,230,.32); font-size:10.5px; padding:0 16px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <a href="/index.html">بنيان ›</a>
+    <h1>ترجمة بالصوت</h1>
+  </div>
+  <div class="tabs">
+    <button id="tabSingle" class="on">ترجمة</button>
+    <button id="tabTalk">محادثة</button>
+  </div>
+</header>
+
+<main>
+<div id="viewSingle">
+  <section class="card">
+    <div class="langrow">
+      <select id="src" aria-label="لغة النص"></select>
+      <button id="swap" aria-label="اقلب اللغتين" title="اقلب اللغتين">⇄</button>
+      <select id="dst" aria-label="الترجمة إلى"></select>
+    </div>
+    <textarea id="inp" dir="auto" placeholder="اكتب كلمة أو جملة، أو دوس «قول» واتكلم…"></textarea>
+    <div class="microw">
+      <button id="btnMic" class="mic">قول</button>
+      <label>بتسمع: <select id="micLang" aria-label="لغة الكلام"></select></label>
+    </div>
+    <div class="row">
+      <button id="btnGo" class="primary">ترجم</button>
+      <button id="btnClear" class="ghost">امسح</button>
+    </div>
+    <p id="micNote" class="note"></p>
+  </section>
+
+  <p id="err" class="err hidden"></p>
+
+  <section id="resultCard" class="card result hidden">
+    <div class="detected" id="detected"></div>
+    <div id="outOrig" class="srcline hidden" dir="auto"></div>
+    <div id="out" class="out" dir="auto"></div>
+    <div class="row actsrow">
+      <button id="btnSpeak">اسمع النطق</button>
+      <button id="btnCopy">انسخ</button>
+      <button id="btnSave">احفظ</button>
+    </div>
+    <p id="engineNote" class="note hidden"></p>
+    <p id="speakNote" class="note"></p>
+  </section>
+
+  <section class="card">
+    <div class="listhead">
+      <h2>كلماتي <span id="count"></span></h2>
+      <button id="btnReview">مراجعة</button>
+    </div>
+    <ul id="words"></ul>
+    <p id="emptyList" class="note">لسه مفيش كلمات محفوظة. بعد أي ترجمة دوس «احفظ».</p>
+  </section>
+</div>
+
+<div id="viewTalk" class="hidden">
+  <section class="card">
+    <div class="langrow">
+      <div class="lgrp"><span class="lbl">أنا</span><select id="tA" aria-label="لغتي أنا"></select></div>
+      <span class="vs">⇄</span>
+      <div class="lgrp"><span class="lbl">هو</span><select id="tB" aria-label="لغة الطرف التاني"></select></div>
+    </div>
+    <div id="convStatus" class="status idle">متوقف</div>
+    <div class="row">
+      <button id="convToggle" class="primary">ابدأ المحادثة</button>
+    </div>
+    <div class="turnrow">
+      <span class="note" style="margin:0">الدور دلوقتي:</span>
+      <button id="turnA" class="turn on">أنا</button>
+      <button id="turnB" class="turn">الطرف التاني</button>
+    </div>
+    <p id="talkNote" class="note">من غير ما تلمس حاجة: بيسمع، ولما تسكت بيترجم وينطق، وبعدها يسمع للطرف التاني لوحده.</p>
+    <p class="note warn">استخدم هيدفون لو تقدر. الصوت اللي بيتنطق بيرجع للميكروفون، والصفحة بتسكت الاستماع وقت الكلام، بس من غير هيدفون ممكن تسمع ترجمتها لنفسها.</p>
+  </section>
+
+  <section class="card">
+    <div class="listhead">
+      <h2>المحادثة</h2>
+      <button id="clearTalk">امسح الكلام</button>
+    </div>
+    <ul id="talkList"></ul>
+    <p id="talkEmpty" class="note">لسه مفيش كلام.</p>
+    <button id="manualToggle" class="ghost" style="margin-top:10px;width:100%">الوضع اليدوي (دوس واتكلم)</button>
+    <div id="manualBox" class="hidden">
+      <div class="row">
+        <button id="talkA" class="talkbtn"><span class="tic">اتكلم</span><small id="talkALab"></small></button>
+      </div>
+      <div class="row">
+        <button id="talkB" class="talkbtn"><span class="tic">اتكلم</span><small id="talkBLab"></small></button>
+      </div>
+      <p class="note">دوس على زرار اللي بيتكلم، اتكلم، ودوس تاني لما تخلص. ده احتياطي لو الاستماع المستمر اتلخبط.</p>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>الصفحة محتاجة إنترنت للترجمة. الكلمات المحفوظة والمراجعة شغالين من غير نت.    <p class="footer__source">العدّاد يسجّل فتح الصفحات وتشغيل الدروس بمعرّف عشوائي محفوظ في المتصفح، من غير استخدام ملفات تعريف الارتباط.</p>
+  </footer>
+
+<div id="review" class="overlay hidden">
+  <div class="bar">
+    <span id="rProg">1 / 1</span>
+    <span style="flex:1"></span>
+    <button id="rClose">اقفل ✕</button>
+  </div>
+  <div class="rcard">
+    <div class="rlang" id="rFrom"></div>
+    <div class="rsrc" id="rSrc" dir="auto"></div>
+    <div class="rtr hidden" id="rTr" dir="auto"></div>
+    <button id="rSpeak" class="hidden">اسمع النطق</button>
+    <div class="rbtns">
+      <button id="rShow" class="primary">اعرض الترجمة</button>
+    </div>
+    <div class="rbtns hidden" id="rKnowRow">
+      <button id="rKnown">عرفتها</button>
+      <button id="rAgain">لسه</button>
+    </div>
+  </div>
+</div>
+
+<div id="editOv" class="overlay hidden">
+  <div class="bar">
+    <span>عدّل الكلام اللي اتسمع</span>
+    <span style="flex:1"></span>
+    <button id="editClose">إلغاء ✕</button>
+  </div>
+  <div class="ecard">
+    <textarea id="editText" dir="auto"></textarea>
+    <p class="note">صحّح الكلام وبعدين احفظ — هيتترجم من جديد.</p>
+    <button id="editSave" class="primary">احفظ وأترجم</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="tarjama-app.js"></script>
+<script defer src="track.js"></script><script defer src="sw-register.js"></script>
+</body>
+</html>

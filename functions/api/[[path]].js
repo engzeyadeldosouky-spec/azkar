@@ -33,6 +33,22 @@ var LESSONS_WORKER = 'https://azkar-lessons.engzeyadeldosouky-f17.workers.dev';
 var ANALYTICS_WORKER = 'https://binyan-analytics.engzeyadeldosouky-f17.workers.dev';
 
 var LESSONS_COOKIE = 'bn_lessons';
+/* لازم يطابق PUBLIC_IDS في عامل الدروس. الفلتر هنا حزام أمان زيادة:
+   حتى لو العامل رجّع درس عام مش في القائمة دي، ما يوصلش للصفحة. */
+var PUBLIC_LESSON_IDS = ['aqeeda-01', 'aqeeda-02', 'aqeeda-03', 'fiqh-01', 'fiqh-02'];
+/* الدرس السادس: ملف واحد على مستودع GitHub، نشره صاحبه للجميع صراحةً.
+   بيتضاف هنا بس في الوضع العام، وما بيتكررش لو العامل رجّعه بعدين. */
+var PUBLIC_EXTRA = [{
+  id: 'fiqh-03',
+  filename: 'fiqh-03.mp3',
+  course: 'fiqh',
+  number: 3,
+  title: 'الدرس الثالث',
+  duration: '56:04',
+  size: 20188485,
+  public: true,
+  audio: 'https://azkar-lessons.engzeyadeldosouky-f17.workers.dev/lesson?id=fiqh-03'
+}];
 var ADMIN_COOKIE = 'bn_admin';
 var LESSONS_PATH = '/api/lessons';
 var ADMIN_PATH = '/api/admin';
@@ -125,7 +141,34 @@ function relay(res, contentType) {
 
 function lessonsCatalog(request) {
   var token = cookieValue(request, LESSONS_COOKIE);
-  if (!token) { return Promise.resolve(json({ ok: false, error: 'invalid_session' }, 401)); }
+  if (!token) {
+    /* مفيش جلسة: بنسأل العامل من غير أي بيانات. لو الدروس مفتوحة للزوار
+       بيرجّع قائمة عامة، وبنمرّر منها الدروس الخمسة بس. أي رد تاني — 400،
+       قائمة مش عامة، قائمة مفيهاش ولا درس من الخمسة، أو خطأ شبكة — بيرجّع
+       نفس 401 اللي كان بيرجعه قبل كده. */
+    return upstream('/list', {}).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (res.ok && data && data.public === true && data.lessons && data.lessons.length) {
+          var allowed = [];
+          for (var i = 0; i < data.lessons.length; i++) {
+            var item = data.lessons[i];
+            if (item && PUBLIC_LESSON_IDS.indexOf(String(item.id)) >= 0) { allowed.push(item); }
+          }
+          for (var x = 0; x < PUBLIC_EXTRA.length; x++) {
+            var seen = false;
+            for (var y = 0; y < allowed.length; y++) {
+              if (allowed[y] && String(allowed[y].id) === PUBLIC_EXTRA[x].id) { seen = true; break; }
+            }
+            if (!seen) { allowed.push(PUBLIC_EXTRA[x]); }
+          }
+          if (allowed.length) { return json({ ok: true, lessons: allowed, public: true }, 200); }
+        }
+        return json({ ok: false, error: 'invalid_session' }, 401);
+      });
+    }, function () {
+      return json({ ok: false, error: 'invalid_session' }, 401);
+    });
+  }
   return upstream('/list', { 'X-Lesson-Session': token }).then(function (res) {
     return res.json().catch(function () { return null; }).then(function (data) {
       if (!res.ok || !data || !data.lessons) {
