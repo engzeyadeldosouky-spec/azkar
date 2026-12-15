@@ -1,7 +1,11 @@
-/* السيرة النبوية: scrollytelling بـ GSAP + ScrollTrigger.
+/* السيرة النبوية: scrollytelling.
    المسرح (السنة + خريطة الموضع) يثبت أعلى الصفحة، والبطاقات تمرّ تحته،
    والخط الزمني الرأسي على جهة البداية يمتلئ مع التمرير.
-   التمرير تمرير الصفحة نفسها، فيعمل على أي مقاس وأي تكبير. */
+   التمرير تمرير الصفحة نفسها، فيعمل على أي مقاس وأي تكبير.
+   الحركة كلها CSS: مفيش GSAP ولا ScrollTrigger. الظهور مربوط بـ
+   IntersectionObserver يضيف كلاس، والانتقالات في seerah-detail.css، فمفيش أي
+   حساب في كل إطار تمرير. التمرير نفسه مقيّد بإطار واحد (rAF) وبيقرأ من
+   قياسات محفوظة، مش من تخطيط حيّ. */
 (function () {
   'use strict';
 
@@ -10,14 +14,8 @@
   var GEO = window.SEERAH_GEO;
   if (!I18N || !SRC || !GEO) { return; }
 
-  var GSAP = window.gsap;
-  var ST = window.ScrollTrigger;
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var ANIM = !!(GSAP && ST && !REDUCED);
-  if (ANIM) {
-    GSAP.registerPlugin(ST);
-    ST.config({ ignoreMobileResize: true });
-  }
+  var ANIM = !REDUCED;
 
   function T(key, params) { return I18N.t(key, params); }
   function fmt(n) { return I18N.num(n); }
@@ -60,7 +58,8 @@
 
   var state = {
     phase: 'all', q: '', events: [], nodes: [], ticks: [],
-    tops: [], bottoms: [], index: -1, railYear: null
+    tops: [], bottoms: [], listTop: 0, listBottom: 0,
+    index: -1, railYear: null, railP: -1
   };
 
   function scrollPos() { return window.pageYOffset || root.scrollTop || 0; }
@@ -136,12 +135,16 @@
 
   function movePin(p, animate) {
     var q = proj(p.lat, p.lon);
-    if (ANIM && animate) {
-      GSAP.to(pinEl, { x: q.x, y: q.y, duration: 0.55, ease: 'power2.inOut' });
-    } else if (ANIM) {
-      GSAP.set(pinEl, { x: q.x, y: q.y });
-    } else {
+    var at = 'translate(' + q.x.toFixed(2) + 'px,' + q.y.toFixed(2) + 'px)';
+    if (!ANIM) {
       pinEl.setAttribute('transform', 'translate(' + q.x.toFixed(2) + ',' + q.y.toFixed(2) + ')');
+      return;
+    }
+    if (!animate) { pinEl.classList.add('is-jump'); }
+    pinEl.style.transform = at;
+    if (!animate) {
+      void pinEl.getBoundingClientRect();
+      pinEl.classList.remove('is-jump');
     }
   }
 
@@ -168,12 +171,21 @@
     state.shownOnce = true;
 
     if (ANIM && !first) {
-      GSAP.fromTo(yearEl, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out', overwrite: true });
+      /* إعادة تشغيل الحركة: شيل الكلاس، اقرأ التخطيط مرّة، رجّعه */
+      yearEl.classList.remove('is-in');
+      void yearEl.offsetWidth;
+      yearEl.classList.add('is-in');
       if (p) {
         var ring = pinEl.querySelector('.sm__pin-ring');
-        if (ring) { GSAP.fromTo(ring, { scale: 2.1, opacity: 0 }, { scale: 1, opacity: 0.8, duration: 0.6, ease: 'power2.out', overwrite: true }); }
+        if (ring) {
+          ring.classList.remove('is-pulse');
+          void ring.getBoundingClientRect();
+          ring.classList.add('is-pulse');
+        }
       }
-      GSAP.fromTo(sweepEl, { xPercent: -260, opacity: 0 }, { xPercent: 260, opacity: 1, duration: 0.9, ease: 'power2.inOut', overwrite: true });
+      sweepEl.classList.remove('is-sweep');
+      void sweepEl.offsetWidth;
+      sweepEl.classList.add('is-sweep');
     }
   }
 
@@ -243,7 +255,6 @@
         this.setAttribute('aria-expanded', open ? 'true' : 'false');
         this.classList.toggle('is-on', open);
         measure();
-        if (ANIM) { ST.refresh(); }
       });
       card.appendChild(flag);
     }
@@ -370,6 +381,24 @@
       state.tops.push(r.top + sp);
       state.bottoms.push(r.bottom + sp);
     }
+    var lr = listEl.getBoundingClientRect();
+    state.listTop = lr.top + sp;
+    state.listBottom = lr.bottom + sp;
+  }
+
+  /* الخط الرأسي يمتلئ بنسبة التمرير داخل القائمة: حساب حسابي من الأرقام
+     المحفوظة، بلا أي قراءة تخطيط في كل إطار. */
+  function railProgress() {
+    if (!railEl) { return; }
+    var sp = scrollPos();
+    var vh = viewH();
+    var a = state.listTop - vh * 0.7;
+    var b = state.listBottom - vh;
+    var p = b > a ? (sp - a) / (b - a) : 1;
+    p = p < 0 ? 0 : (p > 1 ? 1 : p);
+    if (Math.abs(p - state.railP) < 0.002) { return; }
+    state.railP = p;
+    railEl.style.setProperty('--p', p.toFixed(4));
   }
 
   function setCurrent(i) {
@@ -405,19 +434,22 @@
   function activeIndex() {
     var n = state.nodes.length;
     if (!n) { return 0; }
-    var top = stageH() + 1;
+    var sp = scrollPos();
+    var top = stageH() + 1 + sp;   /* حدّ المسرح بإحداثيات الصفحة */
     var vh = viewH();
-    /* أول بطاقة لم ينتهِ آخرها فوق المسرح (بحث ثنائي على قياس حيّ) */
+    var vBottom = vh + sp;
+    /* أول بطاقة لم ينتهِ آخرها فوق المسرح: بحث ثنائي على أرقام مقاسة مسبقًا */
     var lo = 0, hi = n - 1, first = n - 1;
     while (lo <= hi) {
       var mid = (lo + hi) >> 1;
-      if (state.nodes[mid].getBoundingClientRect().bottom > top) { first = mid; hi = mid - 1; } else { lo = mid + 1; }
+      if (state.bottoms[mid] > top) { first = mid; hi = mid - 1; } else { lo = mid + 1; }
     }
     /* ثم نختار الأكثر ظهورًا بينها وبين التالية، حتى لا تُحسب ذيل البطاقة السابقة */
     var next = Math.min(first + 1, n - 1);
     function overlap(i) {
-      var r = state.nodes[i].getBoundingClientRect();
-      return Math.min(r.bottom, vh) - Math.max(r.top, top);
+      var b = Math.min(state.bottoms[i], vBottom);
+      var t = Math.max(state.tops[i], top);
+      return b - t;
     }
     return (next !== first && overlap(next) > overlap(first)) ? next : first;
   }
@@ -435,9 +467,25 @@
     setCurrent(i);
   }
 
-  /* الحدث الحالي يُحسب من مصفوفة مقاسة مسبقًا: لا قراءة تخطيط هنا، فيمكن تنفيذه مباشرة */
+  /* التمرير: إطار واحد لكل دفعة، والقراءة من الأرقام المحفوظة */
+  var ticking = false;
+  var remeasure = null;
   function onScroll() {
-    setCurrent(activeIndex());
+    if (ticking) { return; }
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      railProgress();
+      setCurrent(activeIndex());
+      /* الأرقام المحفوظة تقديرية للبطاقات اللي لسه ما اترسمتش (content-visibility)،
+         فبنعيد القياس مرة واحدة بعد ما التمرير يهدى */
+      if (remeasure) { clearTimeout(remeasure); }
+      remeasure = setTimeout(function () {
+        remeasure = null;
+        measure();
+        setCurrent(activeIndex());
+      }, 250);
+    });
   }
 
   function shownEvents() {
@@ -451,38 +499,29 @@
     return out;
   }
 
+  var revealIO = null;
   function buildAnimations() {
-    if (!ANIM) { return; }
-    ST.getAll().forEach(function (t) { t.kill(); });
+    if (revealIO) { revealIO.disconnect(); revealIO = null; }
+    if (!ANIM || !('IntersectionObserver' in window)) { return; }
+    /* البطاقات اللي لسه تحت الشاشة تبدأ مخفيّة (كلاس is-anim) وتظهر لمّا
+       القارئ يوصلها (كلاس is-in). اللي فوق الشاشة أصلًا ما يتلمسش. */
+    var vh = viewH();
+    var pending = [];
     for (var i = 0; i < state.nodes.length; i++) {
-      (function (node) {
-        var card = node.querySelector('.sm__card');
-        if (!card) { return; }
-        /* الحركة مربوطة بموضع التمرير (scrub) لا بمفتاح تشغيل/إيقاف،
-           فأي قفزة في التمرير تُظهر البطاقة في حالتها الصحيحة بدل أن تتركها مخفيّة */
-        var tl = GSAP.timeline({
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 98%',
-            end: 'top 62%',
-            scrub: 0.35
-          }
-        });
-        /* fromTo بقيم صريحة: from وحدها تُعيد قراءة الحالة الحالية عند كل تحديث فتبقى البطاقة مخفيّة */
-        tl.fromTo(card, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }, 0);
-        tl.fromTo(card.children, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.05, ease: 'power2.out' }, 0.06);
-      })(state.nodes[i]);
+      var node = state.nodes[i];
+      if (node.getBoundingClientRect().top < vh * 0.98) { continue; }
+      node.classList.add('is-anim');
+      pending.push(node);
     }
-    ST.create({
-      trigger: listEl,
-      start: 'top 70%',
-      end: 'bottom bottom',
-      scrub: true,
-      onUpdate: function (self) {
-        railEl.style.setProperty('--p', self.progress.toFixed(4));
+    if (!pending.length) { return; }
+    revealIO = new IntersectionObserver(function (entries) {
+      for (var e = 0; e < entries.length; e++) {
+        if (!entries[e].isIntersecting) { continue; }
+        entries[e].target.classList.add('is-in');
+        revealIO.unobserve(entries[e].target);
       }
-    });
-    ST.refresh();
+    }, { rootMargin: '0px 0px -2% 0px', threshold: 0 });
+    for (var j = 0; j < pending.length; j++) { revealIO.observe(pending[j]); }
   }
 
   function render(mode) {
@@ -544,14 +583,12 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', function () {
     measure();
-    if (ANIM) { ST.refresh(); }
     setCurrent(activeIndex());
   });
   window.addEventListener('orientationchange', function () {
     setTimeout(function () {
       measure();
-      if (ANIM) { ST.refresh(); }
-      setCurrent(activeIndex());
+        setCurrent(activeIndex());
     }, 250);
   });
 
@@ -562,13 +599,11 @@
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
     document.fonts.ready.then(function () {
       measure();
-      if (ANIM) { ST.refresh(); }
-      setCurrent(activeIndex());
+        setCurrent(activeIndex());
     });
   }
   window.addEventListener('load', function () {
     measure();
-    if (ANIM) { ST.refresh(); }
     setCurrent(activeIndex());
   });
 })();

@@ -34,3 +34,46 @@
   line-height: 1.7;
   color: var(--ink-soft);
 }
+
+/* ---------- الحركة: CSS وحده، بلا GSAP ---------- */
+
+/* بطاقة السيرة تبدأ مخفيّة وهي تحت الشاشة، وتظهر لمّا القارئ يوصلها.
+   الكلاس is-anim بيتحطّ من JS على البطاقات اللي تحت الشاشة وقت البناء،
+   وis-in بيتحطّ لمّا البطاقة تدخل. من غير JS مفيش كلاس، فالنصّ ظاهر عادي. */
+.sm__node.is-anim .sm__card {
+  opacity: 0;
+  transform: translateY(44px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.sm__node.is-anim.is-in .sm__card { opacity: 1; transform: none; }
+
+/* الصفحة ٦٨ ألف بكسل: البطاقات اللي برّه الشاشة ما تتخطّطش ولا تترسم أصلًا.
+   contain-intrinsic-size بيحفظ مكانها بارتفاع تقديري، وauto بيفضل فاكر آخر
+   ارتفاع حقيقي، فالتمرير ما بيقفزش. */
+.sm__node {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+/* الدبوس ينتقل بسلاسة بين المواضع، وبلا حركة لما نقفز لموضع جديد */
+#sm-pin { transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+#sm-pin.is-jump { transition: none; }
+
+/* السنة تدخل من تحت عند تغيّر الحدث */
+@keyframes sm-year-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sm__year.is-in b, .sm__year.is-in em { animation: sm-year-in 0.5s ease both; }
+
+/* حلقة الدبوس تنبض مرة عند الوصول */
+@keyframes sm-ring-pulse { from { transform: scale(2.1); opacity: 0; } to { transform: scale(1); opacity: 0.8; } }
+.sm__pin-ring.is-pulse { animation: sm-ring-pulse 0.6s ease both; transform-box: fill-box; transform-origin: center; }
+
+/* وميض المسح على الخريطة */
+@keyframes sm-sweep-run { from { transform: translateX(-260%); opacity: 0; } 50% { opacity: 1; } to { transform: translateX(260%); opacity: 0; } }
+.sm__sweep.is-sweep { animation: sm-sweep-run 0.9s ease-in-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sm__node.is-anim .sm__card { opacity: 1; transform: none; transition: none; }
+  #sm-pin { transition: none; }
+  .sm__year.is-in b, .sm__year.is-in em,
+  .sm__pin-ring.is-pulse, .sm__sweep.is-sweep { animation: none; }
+}
