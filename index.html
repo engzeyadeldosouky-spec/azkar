@@ -34,35 +34,8 @@
 
 <style>.intro { display: none; }</style>
 <link rel="stylesheet" href="intro.css">
-<script>
-/* بلا هاش: الصفحة تفتح على أذكار الصباح، فـ«النهاردة» لم تعد في الشريط.
-   لا انتقال إلى صفحة أخرى، فالمقدّمة تُعرض كما هي. */
-(function () {
-  if (window.location.hash) { return; }
-  var url = window.location.pathname + window.location.search + '#morning';
-  try { history.replaceState(null, '', url); } catch (e) { window.location.hash = 'morning'; }
-})();
-</script>
-<script>
-/* المقدّمة تُعرض مرة واحدة في المتصفّح. الصنف يُضاف قبل الرسم فلا تظهر ثم تختفي.
-   ?intro=0 يمنعها، و?intro=1 يعيدها. */
-(function () {
-  var want = null;
-  try { want = new URLSearchParams(window.location.search).get('intro'); } catch (e) { }
-  if (want === '0') { return; }
-  var seen = false;
-  try { seen = !!window.localStorage.getItem('bunyan.intro.v1'); } catch (e) { seen = false; }
-  if (want !== '1' && seen) { return; }
-  var root = document.documentElement;
-  root.className += ' intro-on';
-  /* إن لم يصل intro.js لأي سبب، لا نترك الصفحة محجوبة */
-  window.setTimeout(function () {
-    if (!window.__bunyanIntro) {
-      root.className = root.className.replace(/\s*intro-on\b/, '');
-    }
-  }, 6000);
-})();
-</script>
+<script src="boot-route.js"></script>
+<script src="boot-intro.js"></script>
 </head>
 <body>
 <div class="intro" id="intro" role="dialog" aria-labelledby="intro-title" aria-describedby="intro-line">

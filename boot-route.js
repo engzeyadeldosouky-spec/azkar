@@ -1,0 +1,8 @@
+
+/* بلا هاش: الصفحة تفتح على أذكار الصباح، فـ«النهاردة» لم تعد في الشريط.
+   لا انتقال إلى صفحة أخرى، فالمقدّمة تُعرض كما هي. */
+(function () {
+  if (window.location.hash) { return; }
+  var url = window.location.pathname + window.location.search + '#morning';
+  try { history.replaceState(null, '', url); } catch (e) { window.location.hash = 'morning'; }
+})();

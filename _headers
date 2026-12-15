@@ -1,0 +1,17 @@
+# رؤوس الأمان لموقع بنيان.
+#
+# تعمل هذه الملفّات على Cloudflare Pages فقط (binyan.pages.dev)، ولا مقابل لها
+# في نسخة GitHub Pages: لا تدعم GitHub Pages أي ملفّ رؤوس، فنسخة
+# engzeyadeldosouky-spec.github.io/azkar/ تخرج بلا هذه الرؤوس. التفصيل في README.
+#
+# سياسة المحتوى مبنية على جرد فعليّ لما تحمّله الصفحات؛ كل مصدر مذكور هنا
+# مقصود، وليس احتياطًا. لا يوجد catch-all.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' blob: https://cdn.mp3quran.net https://azkar-lessons.engzeyadeldosouky-f17.workers.dev; connect-src 'self' https://binyan-analytics.engzeyadeldosouky-f17.workers.dev https://azkar-lessons.engzeyadeldosouky-f17.workers.dev https://tarjama-llm.engzeyadeldosouky-f17.workers.dev https://dorar-hadith-proxy.engzeyadeldosouky-f17.workers.dev https://cdn.mp3quran.net https://cloudflareinsights.com https://clients5.google.com https://translate.googleapis.com https://api.mymemory.translated.net; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(self), fullscreen=(self), clipboard-write=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), bluetooth=(), idle-detection=(), screen-wake-lock=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  X-XSS-Protection: 0

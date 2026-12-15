@@ -15,6 +15,26 @@
     return !!t && t.length > MIN && t.indexOf('window.QURAN_DATA') === 0 && t.indexOf(CLOSE) === -1;
   }
 
+  /* يستخرج كائن البيانات من نصّ quran-data.js أو من نسخته المحفوظة. */
+  function parseText(text) {
+    try {
+      var from = text.indexOf('{');
+      var to = text.lastIndexOf('}');
+      if (from < 0 || to <= from) { return null; }
+      return JSON.parse(text.slice(from, to + 1));
+    } catch (e) { return null; }
+  }
+
+  /* احتياطي نادر: قراءة متزامنة للملفّ لو تلف المحفوظ. */
+  function fetchNow() {
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'quran-data.js', false);
+      x.send(null);
+      return (x.status === 200 || x.status === 0) ? parseText(x.responseText) : null;
+    } catch (e) { return null; }
+  }
+
   var cache = {
     get: function () {
       try {
@@ -32,10 +52,13 @@
         window.localStorage.setItem(TKEY, String(Date.now()));
       } catch (e) { /* الذاكرة ممتلئة أو محجوبة: بنكمّل من الشبكة عادي */ }
     },
+    /* النصّ المحفوظ بيانات لا كود: يُقرأ بـJSON.parse ويُسند إلى window.QURAN_DATA،
+       فلا حاجة إلى سكربت مضمَّن (وسياسة المحتوى تمنعه). نفس التوقيت: الإسناد
+       متزامن كما كان، فـquran.js وapp.js يجدا النصّ جاهزًا في اللحظة نفسها. */
     inject: function (text) {
-      var el = document.createElement('script');
-      el.textContent = text;
-      document.head.appendChild(el);
+      var data = parseText(text);
+      if (!data) { data = fetchNow(); } /* نصّ محفوظ تالف: نقرأه من الشبكة فورًا */
+      if (data) { window.QURAN_DATA = data; }
     },
     /* بعد التنزيل من الشبكة: ننسخ النصّ لجهاز المستخدم للمرة الجاية */
     prime: function () {
