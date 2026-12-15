@@ -5,10 +5,13 @@
    وأرقام صفحات الطبعة وحجم كلّ جزء، بلا نصّ)، ثم يُطلب نصّ الباب المفتوح وحده.
 
    الصفحة تقول ما تريد بهذه الواجهة:
-     BOOK.data                 بطاقة الكتاب وأبوابه (بلا نصّ)
-     BOOK.load(i, cb)          يحمّل الباب i جزءًا جزءًا، وينادي cb(فقرات، آخرُ جزء؟)
-     BOOK.prefetch(i)          تحميل صامت في الخلفية (الباب التالي)
-     BOOK.warm(except)         تحميل بقية الكتاب في الخلفية بعد أوّل رسم
+     BOOK.data                 بطاقة الكتاب وأبوابها (بلا نصّ)
+     BOOK.head(i)              أوّل جزء من الباب i، أسرع ما يمكن (وعد)
+     BOOK.blocks(i)            ما وصل من فقرات الباب i حتّى الآن
+     BOOK.hasHead(i)           هل أوّل جزء من الباب في الذاكرة؟
+     BOOK.load(i, cb)          يُكمل بقيّة الأجزاء، وينادي cb(فقرات، آخرُ جزء؟)
+     BOOK.prefetch(i)          تحميل صامت في الخلفية
+     BOOK.warm(center)         بقيّة الكتاب في الخلفية، بدءًا من الباب المفتوح
      BOOK.isLoaded(i)          هل الباب كامل؟
    ولا تُرمى أخطاء الشبكة في وجه القارئ: كلّ تحميل يُرجع وعدًا يفشل، والصفحة
    تقرّر ما تعرض. */
@@ -20,7 +23,7 @@
 
   var BASE = S.base || ('books/' + S.id + '/');
   var got = {};                 /* "باب-جزء" ← الفقرات، تملؤها ملفّات الأجزاء */
-  var state = [];               /* لكلّ باب: {blocks, parts, done, promise, failed} */
+  var state = [];               /* لكلّ باب: {blocks, parts, done, promise, failed, cbs} */
 
   /* ملفّ الجزء ينادي هذه الدالّة عند وصوله */
   window.BOOK_CHUNK = function (id, key, blocks) {
@@ -31,7 +34,9 @@
   function chapter(i) { return S.chapters[i]; }
 
   function fresh(i) {
-    return state[i] || (state[i] = { blocks: [], parts: 0, done: false, promise: null, failed: false, cbs: [] });
+    return state[i] || (state[i] = {
+      blocks: [], parts: 0, done: false, promise: null, failed: false, cbs: []
+    });
   }
 
   /* إدخال ملفّ جزء كوسم سكربت: يعمل على file:// داخل تطبيق أندرويد، بخلاف
@@ -53,11 +58,13 @@
     if (!ch) { return Promise.reject(new Error('no-chapter')); }
     var st = fresh(i);
 
-    if (st.done) {
-      if (onProgress) { onProgress(st.blocks, true); }
-      return Promise.resolve(st.blocks);
+    if (onProgress) {
+      st.cbs.push(onProgress);
+      /* ما وصل قبل الآن يُبلَّغ به فورًا، فلا تفوت الصفحة أوّل جزء */
+      if (st.parts > 0) { try { onProgress(st.blocks.slice(), st.done); } catch (e) { } }
     }
-    if (onProgress) { st.cbs.push(onProgress); }
+
+    if (st.done) { return Promise.resolve(st.blocks); }
     if (st.promise) { return st.promise; }
 
     st.failed = false;
@@ -85,15 +92,42 @@
         st.done = final;
         var cbs = st.cbs.slice();
         for (var c = 0; c < cbs.length; c++) {
-          try { cbs[c](st.blocks, final); } catch (e) { }
+          try { cbs[c](st.blocks.slice(), final); } catch (e) { }
         }
+        if (final) { st.cbs = []; }
       }
-      st.cbs = [];
       return st.blocks;
     })();
 
     return st.promise;
   }
+
+  /* أوّل جزء وحده: هذا ما ينتظره القارئ عند تغيير الباب، والباقي يجري بعده */
+  function head(i) {
+    var st = fresh(i);
+    if (st.parts > 0) { return Promise.resolve(st.blocks.slice()); }
+    var p = load(i);
+    if (!st.headPromise) {
+      st.headPromise = new Promise(function (resolve, reject) {
+        var tries = 0;
+        (function wait() {
+          if (st.parts > 0) { st.headPromise = null; resolve(st.blocks.slice()); return; }
+          if (st.failed) { st.headPromise = null; reject(new Error('chunk-failed')); return; }
+          if (++tries > 1200) { st.headPromise = null; reject(new Error('chunk-timeout')); return; }
+          setTimeout(wait, 15);
+        })();
+      });
+    }
+    p.catch(function () { });
+    return st.headPromise;
+  }
+
+  function blocks(i) {
+    var st = state[i];
+    return st ? st.blocks.slice() : [];
+  }
+
+  function hasHead(i) { return !!(state[i] && state[i].parts > 0); }
 
   function prefetch(i) {
     var st = state[i];
@@ -101,17 +135,30 @@
     return load(i).catch(function () { });
   }
 
-  /* تدفئة بقية الكتاب: أوّل رسم لا ينتظرها، لكنها تُكمل ما كان الملفّ الواحد
-     يوفّره من قبل (الكتاب كله محفوظ للعمل بلا إنترنت). تُحترم «توفير
-     البيانات» والشبكات البطيئة جدًّا. */
-  function warm(except, done) {
+  /* تدفئة بقية الكتاب: البابان المجاوران أوّلًا، فالذي يليهما، حتى يجد
+     القارئ الباب التالي جاهزًا إن أراد أن ينتقل. تُحترم «توفير البيانات»
+     والشبكات البطيئة جدًّا. */
+  function order(center) {
+    var n = S.chapters.length;
+    var out = [];
+    if (center >= 0 && center < n) { out.push(center); }
+    for (var d = 1; d < n; d++) {
+      if (center + d < n) { out.push(center + d); }
+      if (center - d >= 0) { out.push(center - d); }
+    }
+    for (var i = 0; i < n; i++) { if (out.indexOf(i) === -1) { out.push(i); } }
+    return out;
+  }
+
+  function warm(center, done) {
     var conn = navigator.connection;
     if (conn && (conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || ''))) { return; }
-    var i = 0;
+    var list = order(center);
+    var k = 0;
     function step() {
-      while (i < S.chapters.length && (i === except || (state[i] && state[i].done))) { i++; }
-      if (i >= S.chapters.length) { if (done) { done(); } return; }
-      var n = i++;
+      while (k < list.length && (state[list[k]] && state[list[k]].done)) { k++; }
+      if (k >= list.length) { if (done) { done(); } return; }
+      var n = list[k++];
       load(n).catch(function () { }).then(function () { setTimeout(step, 120); });
     }
     step();
@@ -124,6 +171,9 @@
     data: S,
     chapter: chapter,
     count: S.chapters.length,
+    head: head,
+    blocks: blocks,
+    hasHead: hasHead,
     load: load,
     prefetch: prefetch,
     warm: warm,

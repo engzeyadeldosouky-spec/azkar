@@ -87,6 +87,14 @@
 .rd__retry { font-family: var(--ui); font-size: 0.82rem; padding: 0.5rem 1.1rem; border-radius: var(--radius); border: 1px solid var(--line-gold); background: rgba(24, 35, 45, 0.5); color: var(--gold); cursor: pointer; }
 .rd__retry:hover { background: rgba(24, 35, 45, 0.8); }
 body.bk-wait .bk__flip, body.bk-wait .bk__bar, body.bk-wait .bk__hint { visibility: hidden; }
+.bk { position: relative; }
+.bk__busy { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 6;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 1rem; border-radius: var(--radius); background: rgba(18, 27, 35, 0.55); }
+.bk__busy[hidden] { display: none; }
+.bk__busy-t { display: inline-block; padding: 0.55rem 1.05rem; border-radius: var(--radius);
+  border: 1px solid var(--line-gold); background: rgba(18, 27, 35, 0.97);
+  color: var(--gold); font-family: var(--ui); font-size: 0.88rem; line-height: 1.9; }
 @media (max-width: 480px) {
   .hl__sec { padding: 0.85rem 0.7rem 0.7rem; }
   .hl__p { font-size: 0.96rem; line-height: 2; }
