@@ -1634,20 +1634,17 @@ html[dir="ltr"] .tl__summary { text-align: left; }
   .tl__year { padding-inline-start: 1.45rem; }
 }
 
-/* شريط الأقسام على الهاتف: صفّ واحد يمرّ أفقيًا بدل أربعة صفوف */
+/* شريط الأقسام على الهاتف: صفّان قابلان للقراءة بدل قصّ طرف الصف الطويل */
 @media (max-width: 34rem) {
   .switch {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    -webkit-overflow-scrolling: touch;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
   }
-  .switch::-webkit-scrollbar { display: none; }
   .switch__btn {
     flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0.68rem 0.85rem;
     white-space: nowrap;
   }
 }
