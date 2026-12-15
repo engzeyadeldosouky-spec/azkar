@@ -132,3 +132,123 @@ html.bk-full .bk__fs { background: rgba(214, 178, 96, 0.2); }
 @media (max-width: 700px) {
   .bk__page { padding: 0.9rem 0.9rem 1.9rem; font-size: 0.97rem; }
 }
+
+/* ===== شريط التنقّل: أين أنت في الكتاب، وإلى أين تقفز ===== */
+.bk__jump { position: relative; display: flex; flex-direction: column; gap: 0.1rem; margin: 0 0 0.45rem; }
+.bk__jump[hidden] { display: none; }
+
+/* السطر: زرّ الفهرس، ثم اسم الجزء (ويتحوّل إلى معاينة أثناء السحب) */
+.bk__hd { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.bk__ix {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0.32rem;
+  min-height: 38px; padding: 0.2rem 0.6rem;
+  font-family: var(--ui, system-ui, sans-serif); font-size: 0.7rem; line-height: 1;
+  color: #ecd9b0; cursor: pointer;
+  background: rgba(197, 164, 109, 0.10);
+  border: 1px solid rgba(197, 164, 109, 0.30);
+  border-radius: 0.6rem;
+}
+.bk__ix:hover { background: rgba(197, 164, 109, 0.16); border-color: rgba(197, 164, 109, 0.48); }
+.bk__ix[aria-expanded="true"] { background: rgba(197, 164, 109, 0.20); border-color: rgba(197, 164, 109, 0.6); }
+.bk__ix:focus-visible, .bk__track:focus-visible { outline: 2px solid rgba(197, 164, 109, 0.75); outline-offset: 2px; }
+.bk__ix-ico { width: 0.9rem; height: 0.9rem; flex: 0 0 auto; opacity: 0.9; }
+.bk__ix-txt { flex: 0 0 auto; }
+.bk__ix-caret { flex: 0 0 auto; font-size: 0.58rem; opacity: 0.7; }
+.bk__now {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  text-align: center; font-family: var(--ui, system-ui, sans-serif); font-size: 0.7rem;
+  color: rgba(245, 240, 230, 0.62);
+}
+.bk__now-l { font-weight: 500; color: rgba(245, 240, 230, 0.84); }
+.bk__now-l.is-hot { color: #f0dcb4; }
+.bk__now-x { color: rgba(245, 240, 230, 0.62); font-variant-numeric: tabular-nums; }
+
+/* المسار: عرض كامل، والخطّ نفسه رقيق */
+.bk__track { position: relative; height: 38px; cursor: pointer; touch-action: pan-y; }
+.bk__rail {
+  position: absolute; inset-inline: 8px; top: 50%; height: 6px; margin-top: -3px;
+  border-radius: 999px; background: rgba(245, 240, 230, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 230, 0.08);
+}
+/* ما قُرئ: من اليمين (أوّل الكتاب) إلى المِقبض */
+.bk__fill {
+  position: absolute; right: 8px; top: 50%; height: 6px; margin-top: -3px; width: 0;
+  border-radius: 999px;
+  background: linear-gradient(to left, rgba(197, 164, 109, 0.92), rgba(197, 164, 109, 0.42));
+  transition: width 0.18s ease;
+}
+.bk__track.is-drag .bk__fill, .bk__track.is-drag .bk__thumb { transition: none; }
+.bk__ticks { position: absolute; inset-inline: 8px; top: 0; bottom: 0; }
+.bk__tick {
+  position: absolute; top: 50%; width: 1px; height: 9px; margin: -4.5px 0 0 -0.5px;
+  background: rgba(245, 240, 230, 0.26); border-radius: 1px;
+}
+.bk__tick--cur {
+  width: 2px; height: 15px; margin: -7.5px 0 0 -1px;
+  background: var(--gold, #c5a46d); box-shadow: 0 0 6px rgba(197, 164, 109, 0.55);
+}
+.bk__thumb {
+  position: absolute; top: 50%; left: 100%; width: 16px; height: 16px; border-radius: 50%;
+  transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(circle at 34% 30%, #f3e3bf, #c5a46d 58%, #97763f);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(197, 164, 109, 0.16);
+  transition: left 0.18s ease, box-shadow 0.15s ease;
+}
+.bk__track.is-drag .bk__thumb {
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.55), 0 0 0 5px rgba(197, 164, 109, 0.22);
+}
+/* على الأجهزة التي فيها مؤشّر فقط: لا حلقة عالقة بعد لمسة على الهاتف */
+@media (hover: hover) {
+  .bk__track:hover .bk__thumb {
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.55), 0 0 0 5px rgba(197, 164, 109, 0.22);
+  }
+  .bk__pop-item:hover { background: rgba(245, 240, 230, 0.07); }
+}
+
+/* الفهرس: لوحة تحت الشريط */
+.bk__pop {
+  position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 40;
+  display: flex; flex-direction: column;
+  max-height: min(62vh, 26rem); overflow: hidden; padding: 0.35rem;
+  background: #18232d; border: 1px solid rgba(197, 164, 109, 0.34); border-radius: 0.8rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+}
+.bk__pop[hidden] { display: none; }
+.bk__pop-hd {
+  flex: 0 0 auto;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
+  padding: 0.45rem 0.5rem 0.4rem;
+}
+/* القائمة وحدها هي التي تُمرَّر: أقسام الكتاب تبقى ظاهرة دائمًا */
+.bk__pop-list { flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+.bk__pop-title { font-family: var(--ui, system-ui, sans-serif); font-size: 0.8rem; font-weight: 600; color: #f0dcb4; }
+.bk__pop-sub { font-family: var(--ui, system-ui, sans-serif); font-size: 0.66rem; color: rgba(245, 240, 230, 0.6); }
+.bk__pop-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.1rem 0.35rem 0.5rem; }
+.bk__pop-chip {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--ui, system-ui, sans-serif); font-size: 0.66rem; padding: 0.3rem 0.6rem;
+  border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line-soft, rgba(245, 240, 230, 0.12));
+  background: rgba(255, 255, 255, 0.04); color: var(--ink-soft, rgba(245, 240, 230, 0.74));
+}
+.bk__pop-chip.is-cur { border-color: rgba(197, 164, 109, 0.6); color: #f0dcb4; background: rgba(197, 164, 109, 0.14); }
+.bk__pop-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; width: 100%;
+  padding: 0.42rem 0.55rem; border: 0; border-radius: 0.5rem; background: none;
+  color: var(--ivory, #f5f0e6); font-family: var(--ui, system-ui, sans-serif);
+  font-size: 0.74rem; line-height: 1.5; text-align: start; cursor: pointer;
+}
+.bk__pop-item:hover, .bk__pop-item:focus-visible { background: rgba(245, 240, 230, 0.07); outline: none; }
+.bk__pop-item.is-cur { background: rgba(197, 164, 109, 0.16); box-shadow: inset -2px 0 0 var(--gold, #c5a46d); }
+.bk__pop-item--grp { font-weight: 600; color: #ecd9b0; margin-top: 0.15rem; padding-top: 0.5rem; border-top: 1px solid rgba(245, 240, 230, 0.07); }
+.bk__pop-t { min-width: 0; }
+.bk__pop-n { flex: 0 0 auto; font-size: 0.66rem; color: rgba(245, 240, 230, 0.6); font-variant-numeric: tabular-nums; }
+.bk__pop-item.is-cur .bk__pop-n { color: #e3cd9f; }
+
+@media (max-width: 480px) {
+  .bk__now { font-size: 0.66rem; }
+  .bk__ix { padding-inline: 0.5rem; }
+  .bk__pop { max-height: 58vh; }
+}
+html.bk-full .bk__jump { margin-bottom: 0.3rem; }
+html.bk-full .bk__ix { background: rgba(255, 255, 255, 0.09); }
