@@ -6,9 +6,14 @@
 #
 # سياسة المحتوى مبنية على جرد فعليّ لما تحمّله الصفحات؛ كل مصدر مذكور هنا
 # مقصود، وليس احتياطًا. لا يوجد catch-all.
+#
+# المصادر الجديدة (١٦ ديسمبر ٢٠٢٦): js-de.sentry-cdn.com و
+# o4512610899787776.ingest.de.sentry.io لرصد أخطاء الصفحة (Sentry)،
+# و eu-assets.i.posthog.com و eu.i.posthog.com لتحليلات الزيارة (PostHog).
+# الاتنين بيتحمّلوا من insights.js على نسخة Cloudflare بس.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' blob: https://cdn.mp3quran.net https://azkar-lessons.engzeyadeldosouky-f17.workers.dev; connect-src 'self' https://binyan-analytics.engzeyadeldosouky-f17.workers.dev https://azkar-lessons.engzeyadeldosouky-f17.workers.dev https://tarjama-llm.engzeyadeldosouky-f17.workers.dev https://dorar-hadith-proxy.engzeyadeldosouky-f17.workers.dev https://cdn.mp3quran.net https://cloudflareinsights.com https://clients5.google.com https://translate.googleapis.com https://api.mymemory.translated.net; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://js-de.sentry-cdn.com https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' blob: https://cdn.mp3quran.net https://azkar-lessons.engzeyadeldosouky-f17.workers.dev; connect-src 'self' https://binyan-analytics.engzeyadeldosouky-f17.workers.dev https://azkar-lessons.engzeyadeldosouky-f17.workers.dev https://tarjama-llm.engzeyadeldosouky-f17.workers.dev https://dorar-hadith-proxy.engzeyadeldosouky-f17.workers.dev https://cdn.mp3quran.net https://cloudflareinsights.com https://clients5.google.com https://translate.googleapis.com https://api.mymemory.translated.net https://o4512610899787776.ingest.de.sentry.io https://js-de.sentry-cdn.com https://eu.i.posthog.com https://eu-assets.i.posthog.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(self), geolocation=(self), fullscreen=(self), clipboard-write=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), idle-detection=(), screen-wake-lock=()
