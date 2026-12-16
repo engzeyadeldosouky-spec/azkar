@@ -22,7 +22,7 @@
                 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-  var state = { view: 'today', section: 'morning', counts: { morning: {}, evening: {} } };
+  var state = { view: 'morning', section: 'morning', counts: { morning: {}, evening: {} } };
 
   var panel = document.getElementById('panel');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.switch__btn[data-view]'));
@@ -38,7 +38,16 @@
   var live = document.getElementById('live');
   var cards = [];
 
-  function isView(v) { return v === 'today' || v === 'morning' || v === 'evening'; }
+  /* الأقسام الممكنة هي التبويبات اللي في الصفحة نفسها، مفيش قايمة تانية.
+     «النهاردة» مش تبويب، فمينفعش يبقى حالة توصلها — لا بالكيبورد ولا بالهاش
+     ولا من قيمة قديمة محفوظة في المتصفح. */
+  function tabViews() {
+    var views = [];
+    for (var i = 0; i < tabs.length; i++) { views.push(tabs[i].getAttribute('data-view')); }
+    return views;
+  }
+
+  function isView(v) { return tabViews().indexOf(v) !== -1; }
 
   /* ---------- الحفظ ---------- */
 
@@ -763,7 +772,7 @@
   /* ---------- التنقّل ---------- */
 
   function setView(view) {
-    if (view !== 'today' && view !== 'morning' && view !== 'evening') { return; }
+    if (!isView(view)) { return; }
     state.view = view;
     if (view !== 'today') { state.section = view; }
     save();
@@ -794,15 +803,16 @@
         setView(tab.getAttribute('data-view'));
       });
       tab.addEventListener('keydown', function (ev) {
-        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
-          ev.preventDefault();
-          var order = ['today', 'morning', 'evening'];
-          var at = order.indexOf(state.view);
-          var step = ev.key === 'ArrowLeft' ? 1 : -1;
-          var next = order[(at + step + order.length) % order.length];
-          setView(next);
-          document.getElementById('tab-' + next).focus();
-        }
+        if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') { return; }
+        var order = tabViews();
+        if (order.length < 2) { return; }
+        ev.preventDefault();
+        var at = order.indexOf(state.view);
+        var step = ev.key === 'ArrowLeft' ? 1 : -1;
+        var next = order[(at + step + order.length) % order.length];
+        setView(next);
+        var target = document.getElementById('tab-' + next);
+        if (target) { target.focus(); }
       });
     })(tabs[i]);
   }
@@ -844,7 +854,7 @@
 
   function fromHash() {
     var h = (location.hash || '').replace(/^#/, '');
-    if (h === 'today' || h === 'morning' || h === 'evening') { setView(h); }
+    if (isView(h)) { setView(h); }
   }
 
   /* تبديل اللغة: يعيد بناء ما هو معروض الآن باللغة الجديدة */
@@ -862,9 +872,8 @@
     else { render(); }
   });
   I18N.start(applyLang);
-  if (/^#(today|morning|evening)$/.test(location.hash || '')) {
-    state.view = location.hash.slice(1);
-  }
+  var startHash = (location.hash || '').replace(/^#/, '');
+  if (isView(startHash)) { state.view = startHash; }
   setView(state.view);
   window.addEventListener('hashchange', fromHash);
 })();

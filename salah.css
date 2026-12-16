@@ -82,11 +82,11 @@
 .salah__row--sun { background: transparent; border-style: dashed; }
 .salah__row--sun .salah__row-name { color: var(--ink-faint); }
 .salah__row--sun .salah__row-time { color: var(--ink-faint); font-weight: 500; }
-.salah__row.is-past .salah__row-name { color: var(--ink-ghost); }
-.salah__row.is-past .salah__row-time { color: var(--ink-ghost); }
+.salah__row.is-past .salah__row-name { color: var(--ink-faint); }
+.salah__row.is-past .salah__row-time { color: var(--ink-faint); }
 .salah__row.is-next {
   border-color: var(--line-gold);
-  background: var(--gold-wash-strong);
+  background: rgba(197, 164, 109, 0.10);
 }
 .salah__row.is-next .salah__row-name { color: var(--gold); font-weight: 600; }
 .salah__row.is-next .salah__row-time { color: var(--ivory); }

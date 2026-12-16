@@ -87,6 +87,11 @@ jobs:
           echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
           echo "deployed $url"
 
+      - name: Check the tab state on the live site
+        env:
+          SITE_URL: https://binyan.pages.dev
+        run: node .github/scripts/check-tabs.mjs
+
       - name: Verify the live site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
