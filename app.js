@@ -790,7 +790,7 @@
     if (todayFooter) { todayFooter.hidden = !isToday; }
 
     if (isToday) {
-      renderToday();
+      ensureQuran(function () { renderToday(); });
     } else {
       disarm();
       render();
@@ -867,10 +867,14 @@
 
   load();
   buildIndex();
-  ensureQuran(function () {
-    if (state.view === 'today') { renderToday(); }
-    else { render(); }
-  });
+  /* نصّ المصحف ١.٣٥ م.ب مش بينزل مع فتح الصفحة: صفحة الأذكار ما بتحتاجوش،
+     ولوحة «النهاردة» وحدها هي اللي بتعرض ورد القرآن. بينزل أول مرة تُفتح
+     اللوحة، وبعدها بيفضل محفوظ. */
+  if (state.view === 'today') {
+    ensureQuran(function () { renderToday(); });
+  } else {
+    render();
+  }
   I18N.start(applyLang);
   var startHash = (location.hash || '').replace(/^#/, '');
   if (isView(startHash)) { state.view = startHash; }
