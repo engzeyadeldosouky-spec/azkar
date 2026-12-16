@@ -2163,14 +2163,18 @@ body.has-tl { padding-bottom: 9.5rem; }
 body.has-tl .toast { top: calc(0.9rem + env(safe-area-inset-top)); bottom: auto; }
 body.has-tl .toast.is-shown { transform: translateY(0); }
 
+/* شريط التلاوة: كان ٣ صفوف ≈١٠٠px فوق نصّ المصحف. بقى صفًّا واحدًا للأزرار
+   وخطّ موضع رفيع فوقه، فما بياخدش غير ~٦٥px من الشاشة. */
 .tl {
   position: fixed;
   inset-inline: 0;
   bottom: 0;
   z-index: 18;
   display: flex;
-  flex-direction: column;
-  padding: 0.45rem clamp(0.85rem, 3.5vw, 2rem) calc(0.5rem + env(safe-area-inset-bottom));
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+  padding: 0.3rem clamp(0.85rem, 3.5vw, 2rem) calc(0.35rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line-soft);
   background: rgba(24, 35, 45, 0.97);
   -webkit-backdrop-filter: blur(10px);
@@ -2180,7 +2184,7 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
 }
 .tl[hidden] { display: none; }
 
-.tl__row1 { display: flex; align-items: center; gap: 0.45rem; }
+.tl__row1 { display: flex; align-items: center; gap: 0.45rem; flex: 1 1 7rem; min-width: 0; }
 .tl__name {
   flex: 1;
   min-width: 0;
@@ -2223,7 +2227,7 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
 .tl__icon:hover { color: var(--ivory); border-color: var(--line-soft); }
 .tl__icon:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
 
-.tl__seek { display: flex; align-items: center; gap: 0.45rem; margin: 0.1rem 0; }
+.tl__seek { order: -1; flex: 1 0 100%; display: flex; align-items: center; gap: 0.45rem; margin: 0; }
 .tl__range {
   flex: 1;
   height: 1.2rem;
@@ -2239,7 +2243,12 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
   font-variant-numeric: tabular-nums;
 }
 
-.tl__row3 { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; margin-top: 0.15rem; }
+.tl__row3 { display: flex; align-items: center; justify-content: flex-end; gap: 0.3rem; margin: 0; flex: 0 0 auto; }
+/* على الموبايل «تحميل» موجود في لوحة الخيارات (⋯)، فبيطلع من الشريط
+   عشان اسم السورة والقارئ ياخدوا مساحتهم. */
+@media (max-width: 34rem) {
+  .tl #tl-dl { display: none; }
+}
 .tl__btn {
   appearance: none;
   padding: 0.4rem 0.85rem;
