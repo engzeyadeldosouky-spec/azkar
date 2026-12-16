@@ -1431,6 +1431,18 @@ select.field__input { padding-inline-end: 0.5rem; cursor: pointer; }
 }
 span.hcard__grade { cursor: help; }
 .hcard__grade.is-conflict { border-color: var(--line); color: var(--ink); }
+/* الدرجة اللي نصّها طويل (نقول وأحكام مركّبة): سطر كامل تحت العنوان بدل ما تختفي */
+.hcard__grade.is-long {
+  display: block;
+  margin-top: 0.4rem;
+  white-space: normal;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  text-align: start;
+}
 .hcard__grade.is-open { background: var(--gold-wash); border-color: var(--line-gold); color: var(--ink); }
 .hcard__grade:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
 .hcard__grade-mark { color: var(--gold); }

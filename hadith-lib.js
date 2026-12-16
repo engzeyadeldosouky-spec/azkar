@@ -103,17 +103,37 @@
     }
   })();
 
-  /* ---------- الدرجات ---------- */
-  var GRADES = (function () {
-    var seen = {}, out = [];
-    for (var i = 0; i < LIST.length; i++) {
-      var g = LIST[i][2];
-      if (!g) { continue; }
-      if (!seen[g]) { seen[g] = 0; out.push(g); }
-      seen[g]++;
+  /* ---------- الدرجات ----------
+     نصوص الدرجة في المصدر ٥٠ صيغة خام، أطولها ١٨٨ حرفًا وفيها نقول وأحكام
+     مركّبة. الفلتر بيصنّفها في خمس خانات، والنصّ الكامل بيفضل ظاهر على الحديث
+     نفسه، فما فيش حكم بيتغيّر ولا نصّ بيتقصّ. */
+  var GRADE_CATS = ['صحيح', 'حسن', 'ضعيف', 'مختلف فيه', 'غير ذلك'];
+  function bare(s) {
+    return String(s || '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+  }
+  function gradeCat(g) {
+    var s = bare(g);
+    if (!s) { return 'غير ذلك'; }
+    if (s.indexOf('مختلف') >= 0 || s.indexOf('اختلاف') >= 0) { return 'مختلف فيه'; }
+    if (/ليس\s*بصحيح|غير\s*صحيح|لا\s*يصح|لم\s*يصح/.test(s)) { return 'ضعيف'; }
+    if (/حسن\s*صحيح/.test(s)) { return 'صحيح'; }
+    /* «صححه الحافظ» و«تصحيحه» ما فيهمش لفظ «صحيح»، ومعناها تصحيح. */
+    if (/صحح|صحيح/.test(s) && !/ضعي?ف|منكر|شاذ|موضوع/.test(s)) { return 'صحيح'; }
+    var words = ['صحيح', 'حسن', 'ضعيف'], at = -1, hit = '';
+    for (var i = 0; i < words.length; i++) {
+      var p = s.indexOf(words[i]);
+      if (p >= 0 && (at < 0 || p < at)) { at = p; hit = words[i]; }
     }
-    out.sort(function (a, b) { return seen[b] - seen[a]; });
-    return out;
+    return hit || 'غير ذلك';
+  }
+  var GRADE_OF = [], GRADE_COUNT = {};
+  (function () {
+    for (var i = 0; i < LIST.length; i++) {
+      var c = gradeCat(LIST[i][2]);
+      GRADE_OF.push(c);
+      GRADE_COUNT[c] = (GRADE_COUNT[c] || 0) + 1;
+    }
   })();
 
   var PAGE = 30;
@@ -131,7 +151,7 @@
 
   function matches(i) {
     var row = LIST[i];
-    if (state.grade && row[2] !== state.grade) { return false; }
+    if (state.grade && GRADE_OF[i] !== state.grade) { return false; }
     var set = state.sub ? subtree(state.sub) : (state.cat ? subtree(state.cat) : null);
     if (set) {
       var rc = ROWN[i], hit = false;
@@ -256,7 +276,12 @@
     var tt = el('span', 'he__title', row[1]);
     tt.dir = 'rtl'; tt.lang = 'ar';
     btn.appendChild(tt);
-    if (row[2] && row[2].length <= 20) { btn.appendChild(el('span', 'hcard__grade', T(row[2]))); }
+    if (row[2]) {
+      var chip = el('span', 'hcard__grade', T(row[2]));
+      /* الدرجة الطويلة كانت بتختفي من البطاقة؛ بقت تظهر كسطر كامل تحتها. */
+      if (bare(row[2]).length > 20) { chip.className = 'hcard__grade is-long'; }
+      btn.appendChild(chip);
+    }
     var body = el('div', 'he__body');
     body.hidden = true;
     art.appendChild(btn);
@@ -332,9 +357,11 @@
     var all = el('option', null, T('كل الدرجات'));
     all.value = '';
     gradeEl.appendChild(all);
-    for (var i = 0; i < GRADES.length; i++) {
-      var o = el('option', null, T(GRADES[i]));
-      o.value = GRADES[i];
+    /* الخانة اللي مفيش فيها ولا حديث ما تظهرش، عشان مايبقاش فيه اختيار بيرجّع صفر. */
+    for (var i = 0; i < GRADE_CATS.length; i++) {
+      if (!GRADE_COUNT[GRADE_CATS[i]]) { continue; }
+      var o = el('option', null, T(GRADE_CATS[i]));
+      o.value = GRADE_CATS[i];
       gradeEl.appendChild(o);
     }
     gradeEl.value = keep || '';
