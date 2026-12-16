@@ -1921,7 +1921,7 @@ body.page-seerah { background: transparent; }
   padding: 0.12rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--gold);
   background: var(--gold-wash);
 }
@@ -2046,7 +2046,7 @@ html[dir="ltr"] .sm__summary { text-align: left; }
   .page--seerah .switch { margin-top: 1rem; }
   .sm__stage { height: clamp(10rem, 36svh, 17rem); }
   .sm__card { padding: 1rem 1.15rem 1.05rem; }
-  .sm__summary { font-size: 0.88rem; line-height: 1.9; }
+  .sm__summary { font-size: 0.95rem; line-height: 1.85; }
 }
 @media (min-width: 56rem) {
   .sm__rail-year { display: block; }
@@ -2056,7 +2056,7 @@ html[dir="ltr"] .sm__summary { text-align: left; }
 @media (min-width: 100rem) {
   body.page-seerah { --measure: 68rem; }
   .sm__stage { height: clamp(12rem, 32svh, 22rem); }
-  .sm__summary { font-size: 0.95rem; }
+  .sm__summary { font-size: 1rem; }
   .sm__card { padding: 1.15rem 1.3rem 1.2rem; }
 }
 /* شاشات منخفضة الارتفاع: لابتوب صغير أو هاتف بالعرض */
@@ -2073,8 +2073,8 @@ html[dir="ltr"] .sm__summary { text-align: left; }
   .sm__list { padding-bottom: 34svh; }
   .sm__card { padding: 0.6rem 0.75rem 0.65rem; }
   .sm__meta { gap: 0.3rem; }
-  .sm__title { font-size: 0.95rem; line-height: 1.5; margin-top: 0.25rem; }
-  .sm__summary { font-size: 0.77rem; line-height: 1.62; margin-top: 0.25rem; }
+  .sm__title { font-size: 1.02rem; line-height: 1.5; margin-top: 0.25rem; }
+  .sm__summary { font-size: 0.88rem; line-height: 1.7; margin-top: 0.25rem; }
   .sm__card .tl__chips { margin-top: 0.35rem; }
   .sm__card .tl__place { margin-top: 0.3rem; }
   .sm__card .tl__sources-wrap { margin-top: 0.3rem; }
@@ -2092,7 +2092,7 @@ html[dir="ltr"] .sm__summary { text-align: left; }
   .sm__year b { font-size: 1.2rem; }
   .sm__card { padding: 0.7rem 0.78rem 0.75rem; }
   .sm__title { font-size: 1.05rem; line-height: 1.6; }
-  .sm__summary { font-size: 0.82rem; line-height: 1.78; }
+  .sm__summary { font-size: 0.95rem; line-height: 1.8; }
 }
 
 /* ---------- مكتبة الحديث (Hadeethenc) ---------- */
