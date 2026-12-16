@@ -22,12 +22,21 @@
                 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-  var state = { view: 'morning', section: 'morning', counts: { morning: {}, evening: {} } };
+  var state = { view: 'morning', section: 'morning', counts: {} };
 
   var panel = document.getElementById('panel');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.switch__btn[data-view]'));
   var todayPanel = document.getElementById('today-panel');
   var adhkarView = document.getElementById('adhkar-view');
+  var sectionsView = document.getElementById('sections-view');
+  var otherView = document.getElementById('other-view');
+  var fadlView = document.getElementById('fadl-view');
+  var sectionsList = document.getElementById('sections-list');
+  var otherList = document.getElementById('other-list');
+  var fadlList = document.getElementById('fadl-list');
+  var viewhead = document.getElementById('viewhead');
+  var viewheadTitle = document.getElementById('viewhead-title');
+  var viewheadBack = document.getElementById('viewhead-back');
   var todayFooter = document.getElementById('today-footer');
   var fill = document.getElementById('progress-fill');
   var bar = document.getElementById('progressbar');
@@ -59,7 +68,21 @@
     return views;
   }
 
-  function isView(v) { return tabViews().indexOf(v) !== -1; }
+  /* قوايم الأقسام: قسم لكل مصدر، ومجموعة «أذكار أخرى» لكل موقف،
+     ومجموعة «فضائل». المفاتيح هي الحالات اللي بتتحفظ وبتوصل من الهاش. */
+  var SECTIONS = DATA.sections || { main: [], fadl: [], occasions: [] };
+  var HUBS = { sections: true, other: true, fadl: true };
+  var SECTION_MAP = {};
+
+  (function () {
+    var groups = [SECTIONS.main || [], SECTIONS.fadl || [], SECTIONS.occasions || []];
+    for (var g = 0; g < groups.length; g++) {
+      for (var i = 0; i < groups[g].length; i++) { SECTION_MAP[groups[g][i].key] = groups[g][i]; }
+    }
+  })();
+
+  function hasSection(v) { return Object.prototype.hasOwnProperty.call(SECTION_MAP, v); }
+  function isView(v) { return v === 'today' || !!HUBS[v] || hasSection(v); }
 
   /* ---------- الحفظ ---------- */
 
@@ -80,10 +103,9 @@
     var saved = read(KEY, null);
     if (saved && typeof saved === 'object') {
       if (saved.counts && typeof saved.counts === 'object') {
-        state.counts.morning = saved.counts.morning || {};
-        state.counts.evening = saved.counts.evening || {};
+        state.counts = saved.counts;
       }
-      if (saved.section === 'morning' || saved.section === 'evening') {
+      if (typeof saved.section === 'string' && hasSection(saved.section)) {
         state.section = saved.section;
       }
     }
@@ -101,10 +123,16 @@
 
   /* ---------- الأذكار: الحساب ---------- */
 
-  function entries() { return DATA[state.section]; }
+  function entries() { return DATA[state.section] || []; }
+
+  /* كل قسم عدّاداته لوحده؛ بننشئ الوعاء أول ما نحتاجه */
+  function bucket(key) {
+    if (!state.counts[key] || typeof state.counts[key] !== 'object') { state.counts[key] = {}; }
+    return state.counts[key];
+  }
 
   function doneFor(n) {
-    var c = state.counts[state.section][n];
+    var c = bucket(state.section)[n];
     return typeof c === 'number' && c > 0 ? c : 0;
   }
 
@@ -202,6 +230,40 @@
     return box;
   }
 
+  /* المصدر والتخريج: نصّ المصدر كما هو، بلا تصرّف */
+  function buildRefs(entry) {
+    var refs = entry.refs || [];
+    if (!refs.length) { return null; }
+
+    var box = document.createElement('details');
+    box.className = 'card__fadl';
+
+    var sum = document.createElement('summary');
+    sum.className = 'card__fadl-sum';
+    sum.textContent = T('المصدر والتخريج');
+    box.appendChild(sum);
+
+    for (var i = 0; i < refs.length; i++) {
+      var ref = refs[i] || {};
+      if (ref.t) {
+        var head = document.createElement('p');
+        head.className = 'card__refs-title';
+        head.dir = 'rtl';
+        head.textContent = ref.t;
+        box.appendChild(head);
+      }
+      var lines = ref.b || [];
+      for (var j = 0; j < lines.length; j++) {
+        var line = document.createElement('p');
+        line.className = 'card__fadl-text';
+        line.dir = 'rtl';
+        line.textContent = lines[j];
+        box.appendChild(line);
+      }
+    }
+    return box;
+  }
+
   function buildCard(entry, index) {
     var card = document.createElement('article');
     card.className = 'card';
@@ -215,10 +277,21 @@
     var body = document.createElement('div');
     body.className = 'card__body';
 
+    /* عنوان الذكر جوّا الموقف (أذكار أخرى): بيظهر لما الموقف فيه أكتر من ذكر */
+    if (entry.label) {
+      var label = document.createElement('p');
+      label.className = 'card__label';
+      label.dir = 'rtl';
+      label.textContent = entry.label;
+      body.appendChild(label);
+    }
+
     var text = document.createElement('p');
     text.className = 'card__text';
     text.dir = 'rtl';
     text.lang = 'ar';
+    /* النصّ اللي في المصدر على أكتر من سطر يفضل على أسطره، ما يتلحمش في فقرة واحدة */
+    if (entry.text.indexOf('\n') !== -1) { text.className += ' card__text--lines'; }
     fillText(text, entry.text);
 
     /* عمود العدّ: زخرفة فقط، بلا طبقة لمس خاصة. اللمس يمرّ لطبقة الكارت
@@ -293,7 +366,7 @@
     }
     body.appendChild(foot);
     /* الفضل بعد صفّ العدّاد حتى لا يتحرك العدّاد ولا زرّ التصفير عند فتحه */
-    var fadl = buildFadl(entry, state.section);
+    var fadl = buildFadl(entry, state.section) || buildRefs(entry);
     if (fadl) { body.appendChild(fadl); }
     card.appendChild(hit);
     card.appendChild(body);
@@ -423,9 +496,9 @@
 
   function setCount(n, value) {
     if (value <= 0) {
-      delete state.counts[state.section][n];
+      delete bucket(state.section)[n];
     } else {
-      state.counts[state.section][n] = value;
+      bucket(state.section)[n] = value;
     }
     save();
     paintAll();
@@ -458,7 +531,7 @@
       frag.appendChild(card);
     }
     panel.appendChild(frag);
-    panel.setAttribute('aria-labelledby', 'tab-' + state.section);
+    panel.setAttribute('aria-labelledby', document.getElementById('tab-' + state.section) ? 'tab-' + state.section : 'tab-sections');
     paintAll();
   }
 
@@ -863,30 +936,161 @@
     live.textContent = T('حُفظ موضعك. غدًا يبدأ الورد من حيث انتهيت.');
   }
 
+  /* ---------- قوايم الأقسام ---------- */
+
+  function sectionDone(key) {
+    var list = DATA[key] || [];
+    var map = state.counts[key] || {};
+    var done = 0;
+    for (var i = 0; i < list.length; i++) {
+      if ((map[list[i].n] || 0) >= list[i].count) { done++; }
+    }
+    return done;
+  }
+
+  function countLabel(n) {
+    if (I18N.lang && I18N.lang() !== 'ar') { return T('{n} أذكار', { n: fmt(n) }); }
+    if (n === 1) { return T('ذكر واحد'); }
+    if (n === 2) { return T('ذكران'); }
+    if (n >= 3 && n <= 10) { return T('{n} أذكار', { n: fmt(n) }); }
+    return T('{n} ذكرًا', { n: fmt(n) });
+  }
+
+  function sectionCard(sec, hub, quietSingle) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sections__card' + (hub ? ' sections__card--hub' : '');
+    btn.setAttribute('data-view', sec.key);
+
+    var title = document.createElement('span');
+    title.className = 'sections__title';
+    title.textContent = sec.title;
+    btn.appendChild(title);
+
+    var count = document.createElement('span');
+    count.className = 'sections__count';
+    if (hub) {
+      count.textContent = sec.countText || '';
+    } else {
+      var total = (DATA[sec.key] || []).length;
+      var done = sectionDone(sec.key);
+      if (done > 0) {
+        count.textContent = T('{done} من {total}', { done: fmt(done), total: fmt(total) });
+      } else if (!(quietSingle && total <= 1)) {
+        count.textContent = countLabel(total);
+      }
+    }
+    btn.appendChild(count);
+
+    btn.addEventListener('click', function () { setView(sec.key); });
+    return btn;
+  }
+
+  function renderIndex(listEl, list, group) {
+    if (!listEl) { return; }
+    listEl.textContent = '';
+    var frag = document.createDocumentFragment();
+    var dividerAdded = false;
+    for (var i = 0; i < list.length; i++) {
+      /* مواقف «أذكار أخرى»: اللي طلبه زياد الأول، وبعدين الباقي تحت فاصل */
+      if (group === 'other' && !dividerAdded && i > 0 && !list[i].named && list[i - 1].named) {
+        var sep = document.createElement('p');
+        sep.className = 'sections__divider';
+        sep.textContent = T('مواقف أخرى');
+        frag.appendChild(sep);
+        dividerAdded = true;
+      }
+      frag.appendChild(sectionCard(list[i], false, group === 'other'));
+    }
+    if (group === 'sections') {
+      /* البوابات تظهر لما يكون جوّاها حاجة فعلًا */
+      if ((SECTIONS.occasions || []).length) {
+        frag.appendChild(sectionCard({
+          key: 'other', title: T('أذكار أخرى'),
+          countText: T('{n} موقفًا', { n: fmt((SECTIONS.occasions || []).length) })
+        }, true));
+      }
+      if ((SECTIONS.fadl || []).length) {
+        frag.appendChild(sectionCard({
+          key: 'fadl', title: T('فضائل'),
+          countText: T('{n} أقسام', { n: fmt((SECTIONS.fadl || []).length) })
+        }, true));
+      }
+    }
+    listEl.appendChild(frag);
+  }
+
+  /* مكان الرجوع: الفضائل والأذكار الأخرى لكل واحد منها قايمته */
+  function backTo(key) {
+    var i;
+    for (i = 0; i < (SECTIONS.fadl || []).length; i++) {
+      if (SECTIONS.fadl[i].key === key) { return 'fadl'; }
+    }
+    for (i = 0; i < (SECTIONS.occasions || []).length; i++) {
+      if (SECTIONS.occasions[i].key === key) { return 'other'; }
+    }
+    return 'sections';
+  }
+
+  function paintViewHead() {
+    if (!viewhead) { return; }
+    var key = state.section;
+    var show = key !== 'morning' && key !== 'evening' && hasSection(key);
+    viewhead.hidden = !show;
+    if (!show) { return; }
+    if (viewheadTitle) { viewheadTitle.textContent = (SECTION_MAP[key] && SECTION_MAP[key].title) || ''; }
+    if (viewheadBack) {
+      viewheadBack.setAttribute('data-back', backTo(key));
+      viewheadBack.textContent = T('رجوع');
+    }
+  }
+
+  if (viewheadBack) {
+    viewheadBack.addEventListener('click', function () {
+      var to = viewheadBack.getAttribute('data-back') || 'sections';
+      setView(to);
+    });
+  }
+
   /* ---------- التنقّل ---------- */
 
   function setView(view) {
     if (!isView(view)) { return; }
     state.view = view;
-    if (view !== 'today') { state.section = view; }
+    var section = hasSection(view);
+    if (section) { state.section = view; }
     save();
 
+    /* التبويب المعلَّم: القسم اللي له تبويب بيعلّم تبويبه، وأي حاجة تانية
+       بتتفتح من «الأقسام» فبتعلّم «الأقسام». */
+    var mark = (view === 'morning' || view === 'evening') ? view
+             : (section || HUBS[view] ? 'sections' : null);
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
-      var on = t.getAttribute('data-view') === view;
+      var on = mark !== null && t.getAttribute('data-view') === mark;
       t.setAttribute('aria-selected', on ? 'true' : 'false');
       t.setAttribute('tabindex', on ? '0' : '-1');
     }
+    if (mark === null && tabs.length) { tabs[0].setAttribute('tabindex', '0'); }
 
-    var isToday = view === 'today';
-    todayPanel.hidden = !isToday;
-    adhkarView.hidden = isToday;
-    if (todayFooter) { todayFooter.hidden = !isToday; }
+    if (todayPanel) { todayPanel.hidden = view !== 'today'; }
+    if (sectionsView) { sectionsView.hidden = view !== 'sections'; }
+    if (otherView) { otherView.hidden = view !== 'other'; }
+    if (fadlView) { fadlView.hidden = view !== 'fadl'; }
+    if (adhkarView) { adhkarView.hidden = !section; }
+    if (todayFooter) { todayFooter.hidden = view !== 'today'; }
 
-    if (isToday) {
+    if (view === 'today') {
       ensureQuran(function () { renderToday(); });
+    } else if (view === 'sections') {
+      renderIndex(sectionsList, SECTIONS.main || [], 'sections');
+    } else if (view === 'other') {
+      renderIndex(otherList, SECTIONS.occasions || [], 'other');
+    } else if (view === 'fadl') {
+      renderIndex(fadlList, SECTIONS.fadl || [], 'fadl');
     } else {
       disarm();
+      paintViewHead();
       render();
     }
   }
@@ -955,6 +1159,7 @@
   function applyLang() {
     disarm();
     if (state.view === 'today') { renderToday(); }
+    else if (HUBS[state.view]) { setView(state.view); }
     else { render(); }
     paintProgress();
   }
@@ -966,7 +1171,7 @@
      اللوحة، وبعدها بيفضل محفوظ. */
   if (state.view === 'today') {
     ensureQuran(function () { renderToday(); });
-  } else {
+  } else if (!HUBS[state.view]) {
     render();
   }
   I18N.start(applyLang);

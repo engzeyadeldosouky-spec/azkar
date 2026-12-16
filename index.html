@@ -71,6 +71,8 @@
               data-view="morning" aria-selected="true" aria-controls="panel" data-i18n="أذكار الصباح">أذكار الصباح</button>
       <button class="switch__btn" type="button" role="tab" id="tab-evening"
               data-view="evening" aria-selected="false" aria-controls="panel" data-i18n="أذكار المساء">أذكار المساء</button>
+      <button class="switch__btn" type="button" role="tab" id="tab-sections"
+              data-view="sections" aria-selected="false" aria-controls="sections-view" data-i18n="الأقسام">الأقسام</button>
       <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
       <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
       <a class="switch__btn switch__link" href="salah.html" data-i18n="مواقيت الصلاة">مواقيت الصلاة</a>
@@ -106,7 +108,35 @@
     </article>
   </section>
 
+  <section class="sections" id="sections-view" role="region" aria-labelledby="sections-title" hidden>
+    <div class="sections__head">
+      <h2 class="kicker" id="sections-title" data-i18n="أقسام الأذكار">أقسام الأذكار</h2>
+      <p class="sections__note" data-i18n="كل قسم يفتح أذكاره بعدّاد مستقل، وتقدّمك محفوظ في هذا المتصفح.">كل قسم يفتح أذكاره بعدّاد مستقل، وتقدّمك محفوظ في هذا المتصفح.</p>
+    </div>
+    <div class="sections__grid" id="sections-list"></div>
+  </section>
+
+  <section class="sections" id="other-view" role="region" aria-labelledby="other-title" hidden>
+    <div class="sections__head">
+      <h2 class="kicker" id="other-title" data-i18n="أذكار أخرى">أذكار أخرى</h2>
+      <p class="sections__note" data-i18n="أذكار وأدعية لكل موقف، كل موقف يفتح أذكاره بعدّاد مستقل.">أذكار وأدعية لكل موقف، كل موقف يفتح أذكاره بعدّاد مستقل.</p>
+    </div>
+    <div class="sections__grid" id="other-list"></div>
+  </section>
+
+  <section class="sections" id="fadl-view" role="region" aria-labelledby="fadl-title" hidden>
+    <div class="sections__head">
+      <h2 class="kicker" id="fadl-title" data-i18n="فضائل">فضائل</h2>
+      <p class="sections__note" data-i18n="فضائل الدعاء والذكر والقرآن والسور، بنصّها وتخريجها.">فضائل الدعاء والذكر والقرآن والسور، بنصّها وتخريجها.</p>
+    </div>
+    <div class="sections__grid" id="fadl-list"></div>
+  </section>
+
   <div id="adhkar-view" hidden>
+    <div class="viewhead" id="viewhead" hidden>
+      <button class="viewhead__back" type="button" id="viewhead-back" data-i18n="رجوع">رجوع</button>
+      <h2 class="viewhead__title" id="viewhead-title"></h2>
+    </div>
     <section class="progress" aria-labelledby="progress-title">
       <div class="progress__head">
         <h2 class="progress__title" id="progress-title" data-i18n="التقدّم">التقدّم</h2>

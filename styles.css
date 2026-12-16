@@ -3164,3 +3164,136 @@ body.has-tl .np { bottom: 9.5rem; }
 @media (prefers-reduced-motion: reduce) {
   .card--arrive { transition: none; }
 }
+
+/* ---------- قوايم الأقسام: أقسام الأذكار، أذكار أخرى، فضائل ---------- */
+
+.sections {
+  max-width: var(--measure);
+  margin: clamp(1.5rem, 3.5vw, 2.25rem) auto 0;
+  padding: 0 0.15rem;
+}
+
+.sections[hidden] { display: none; }
+
+.sections__head { margin-bottom: 1rem; }
+
+.sections__note {
+  margin: 0.45rem 0 0;
+  font-family: var(--ui);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+
+.sections__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr));
+  gap: 0.6rem;
+}
+
+.sections__card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-start;
+  min-height: 4.1rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, var(--surface-strong), var(--surface));
+  color: var(--ink);
+  font-family: var(--ui);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 200ms ease, background-color 200ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sections__card:hover { border-color: var(--line); }
+.sections__card:active { transform: translateY(1px); }
+.sections__card:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+
+.sections__title {
+  font-family: var(--dhikr);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.sections__count {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.sections__card--hub {
+  border-color: var(--line);
+  background: linear-gradient(180deg, var(--gold-wash-strong), var(--surface));
+}
+.sections__card--hub .sections__title { color: var(--gold); }
+
+/* رأس القسم المفتوح: عنوانه وزرّ الرجوع لقايمته */
+.viewhead {
+  max-width: var(--measure);
+  margin: clamp(1.2rem, 3vw, 1.7rem) auto 0;
+  padding: 0 0.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.viewhead[hidden] { display: none; }
+.viewhead__title {
+  margin: 0;
+  font-family: var(--dhikr);
+  font-size: clamp(1.15rem, 1rem + 0.9vw, 1.45rem);
+  font-weight: 400;
+  color: var(--gold);
+}
+.viewhead__back {
+  appearance: none;
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.viewhead__back:hover { color: var(--ink); border-color: var(--line); }
+.viewhead__back:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+
+/* عنوان الذكر جوّا موقف فيه أكتر من ذكر */
+.card__label {
+  margin: 0 0 0.5rem;
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* عنوان بند المصدر جوّا كارت الذكر */
+.card__refs-title {
+  margin: 0.55rem 0 0;
+  font-family: var(--ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* فاصل بين المواقف اللي طلبها زياد الأول وباقي المواقف */
+.sections__divider {
+  grid-column: 1 / -1;
+  margin: 0.9rem 0 0.15rem;
+  font-family: var(--ui);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+/* ذكر نصّه في المصدر على أكتر من سطر: السطور تفضل زي ما هي */
+.card__text--lines { white-space: pre-line; }
