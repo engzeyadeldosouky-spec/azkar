@@ -1075,12 +1075,6 @@
     }
     if (mark === null && tabs.length) { tabs[0].setAttribute('tabindex', '0'); }
 
-    /* الدرج والرأس بيقروا الحالي من هنا */
-    document.body.setAttribute('data-view', view);
-    document.body.setAttribute('data-view-label',
-      (SECTION_MAP[view] && SECTION_MAP[view].title) ||
-      (view === 'sections' ? 'الأقسام' : view === 'other' ? 'أذكار أخرى' : view === 'fadl' ? 'الفضائل' : ''));
-
     if (todayPanel) { todayPanel.hidden = view !== 'today'; }
     if (sectionsView) { sectionsView.hidden = view !== 'sections'; }
     if (otherView) { otherView.hidden = view !== 'other'; }

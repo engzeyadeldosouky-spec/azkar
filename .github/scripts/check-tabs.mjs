@@ -7,15 +7,12 @@
   على tab-today اللي مش موجود. الإصلاح خلّى الأقسام الممكنة هي التبويبات
   الموجودة بس. الفحص ده بيمنع رجوع العطل من غير ما حد ياخد باله:
 
-    1. زرّ القائمة ٤٤×٤٤، والدرج والخلفية مقفولين عند التحميل، والرأس بيعرض
-       القسم الحالي، والصفحة بتفتح على الأذكار و«النهاردة» مخفي.
-    2. الفتح من الزرّ: الدرج والخلفية بيظهروا، والتركيز بيدخل الدرج.
-    3. مجموعتان «أذكار أخرى» و«الأقسام» بعدّاد مطابق لعدد عناصر كل واحدة،
-       وعنصر واحد بس معلَّم «الحالي» ومطابق للاسم في الرأس.
-    4. الغلق بـEsc وبالخلفية وبزرّ ✕، والتركيز بيرجع لزرّ القائمة.
-    5. اختيار قسم من الدرج بيبدّل العرض، ويحدّث الرأس والهاش، ويقفل الدرج.
-    6. #today القديم وقيمة محفوظة قديمة ما يخفوش الأذكار.
-    7. مفيش خطأ في الكونسول ولا استثناء في الصفحة طول الفحص.
+    1. كل تبويب له id="tab-<view>" والعنصر اللي بيوصله aria-controls موجود.
+    2. الصفحة تفتح على الأذكار، و«النهاردة» مش ظاهر ولا مرة.
+    3. أسهم الكيبورد بتنقّل بين التبويبات بس: كل تبويب بيعرض عرضه (تبويبا
+       الأذكار بيعرضوا القائمة، و«الأقسام» بيفتح فهرس الأقسام)، والتركيز يفضل
+       على تبويب حقيقي، والهاش ما يبقاش #today.
+    4. مفيش خطأ في الكونسول ولا استثناء في الصفحة طول الفحص.
 
   بيشتغل بمتصفح Chrome الموجود على الـ runner، من غير أي مكتبة خارجية.
 */
@@ -62,37 +59,31 @@ function chromeBinary() {
 const STATE = `(() => {
   const shown = (el) => !!el && !el.hidden && el.getBoundingClientRect().height > 1 &&
     getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
-  const btn = document.getElementById('menu-btn');
-  const drawer = document.getElementById('drawer');
-  const overlay = document.getElementById('drawer-overlay');
-  const now = document.getElementById('now-section');
-  const r = btn ? btn.getBoundingClientRect() : null;
-  const groups = Array.from(document.querySelectorAll('.dgroup')).map((g) => ({
-    label: (g.querySelector('.dgroup__label') || {}).textContent || '',
-    count: (g.querySelector('.dgroup__count') || {}).textContent || '',
-    items: g.querySelectorAll('.ditem[data-key]').length
-  }));
-  const current = Array.from(document.querySelectorAll('.ditem.is-now')).map((a) => (a.querySelector('.ditem__t') || {}).textContent || '');
-  const badges = Array.from(document.querySelectorAll('.ditem.is-now .ditem__now')).filter((b) => !b.hidden).length;
+  const tabs = Array.from(document.querySelectorAll('.switch__btn[data-view]'));
+  const active = document.activeElement;
   return {
-    hasButton: !!btn,
-    buttonSize: r ? [Math.round(r.width), Math.round(r.height)] : null,
-    expanded: btn ? btn.getAttribute('aria-expanded') : null,
-    drawer: shown(drawer),
-    overlay: shown(overlay),
-    focusInDrawer: !!(drawer && document.activeElement && drawer.contains(document.activeElement)),
-    focusIsButton: !!(btn && document.activeElement === btn),
-    label: now ? now.textContent.trim() : null,
-    groups,
-    current,
-    badges,
+    tabs: tabs.map((t) => ({
+      view: t.getAttribute('data-view'),
+      id: t.id,
+      selected: t.getAttribute('aria-selected'),
+      controls: t.getAttribute('aria-controls') || '',
+      panelExists: !!document.getElementById(t.getAttribute('aria-controls') || '')
+    })),
     adhkar: shown(document.getElementById('adhkar-view')),
+    sections: shown(document.getElementById('sections-view')),
     today: shown(document.getElementById('today-panel')),
-    sectionsView: shown(document.getElementById('sections-view')),
     cards: document.querySelectorAll('#panel .card').length,
+    selected: tabs.filter((t) => t.getAttribute('aria-selected') === 'true').map((t) => t.getAttribute('data-view')),
+    activeId: active ? (active.id || active.tagName) : null,
+    activeIsTab: !!(active && active.matches && active.matches('.switch__btn[data-view]')),
     hash: location.hash
   };
 })()`;
+
+/* كل تبويب وشنو بيظهر: تبويبا الأذكار بيعرضوا القائمة، و«الأقسام» بيفتح
+   فهرس الأقسام. أي تبويب تالت بيفتح عرضه هو، مش الأذكار. */
+const EXPECT = { morning: 'adhkar', evening: 'adhkar', sections: 'sections' };
+const expectOf = (view) => EXPECT[view] || 'adhkar';
 
 async function main() {
   const bin = chromeBinary();
@@ -210,105 +201,79 @@ async function main() {
       await sleep(100);
     }
 
-    /* 1. زرّ القائمة والحالة الأولى */
-    const before = problems.length;
-    if (!state.hasButton) bad('no menu button (#menu-btn) on the page');
-    else {
-      if (state.buttonSize[0] < 44 || state.buttonSize[1] < 44) bad('the menu button is ' + state.buttonSize.join('x') + ', expected at least 44x44');
-      if (state.expanded !== 'false') bad('the menu button starts with aria-expanded="' + state.expanded + '"');
+    /* 1. الربط بين التبويبات واللوحات */
+    if (!state.tabs.length) bad('no tab buttons with data-view were found on the page');
+    for (const t of state.tabs) {
+      if (t.id !== 'tab-' + t.view) bad('tab "' + t.view + '" has id "' + t.id + '", expected "tab-' + t.view + '"');
+      if (!t.panelExists) bad('tab "' + t.view + '" points aria-controls at "' + t.controls + '", which is not on the page');
     }
-    if (state.drawer) bad('the drawer is open when the page loads');
-    if (state.overlay) bad('the overlay is visible when the page loads');
-    if (!state.label) bad('the header shows no current-section label');
+    if (!problems.length) ok(state.tabs.length + ' tabs are wired to their panels (' + state.tabs.map((t) => t.view).join(', ') + ')');
+
+    /* 2. الحالة الأولى: الأذكار ظاهرة و«النهاردة» مخفي */
+    const before = problems.length;
     if (!state.adhkar) bad('the adhkar view is not visible when the page opens');
     if (state.today) bad('the "today" panel is visible when the page opens');
     if (state.cards < 5) bad('only ' + state.cards + ' adhkar cards rendered when the page opens');
-    if (problems.length === before) ok('closed on load: menu button ' + state.buttonSize.join('x') + ', label "' + state.label + '", adhkar visible');
+    if (state.selected.length !== 1) bad(state.selected.length + ' tabs are marked selected, expected exactly 1');
+    if (problems.length === before) ok('the page opens on the adhkar (' + state.cards + ' cards), "today" hidden');
 
-    /* 2. الفتح */
-    const openDrawer = async (label) => {
-      const b = problems.length;
-      await evaluate("document.getElementById('menu-btn').click()");
-      await sleep(350);
-      const s2 = await evaluate(STATE);
-      if (!s2.drawer) bad(label + ': the drawer did not open');
-      if (!s2.overlay) bad(label + ': the overlay did not appear');
-      if (s2.expanded !== 'true') bad(label + ': aria-expanded is "' + s2.expanded + '"');
-      if (!s2.focusInDrawer) bad(label + ': focus did not move into the drawer');
-      return s2;
-    };
-
-    let st = await openDrawer('opening with the menu button');
-    if (problems.length === before) ok('the drawer opens from the menu button, overlay shown, focus inside');
-
-    /* 3. المجموعتان والعدّاد والحالي */
-    const b3 = problems.length;
-    if (st.groups.length !== 2) bad(st.groups.length + ' groups in the drawer, expected 2');
-    const names = st.groups.map((g) => g.label);
-    if (names[0] !== 'أذكار أخرى') bad('the first group is "' + names[0] + '", expected «أذكار أخرى»');
-    if (names[1] !== 'الأقسام') bad('the second group is "' + names[1] + '", expected «الأقسام»');
-    for (const g of st.groups) {
-      if (!/^\d+$/.test(g.count)) bad('group «' + g.label + '» has no numeric count badge ("' + g.count + '")');
-      else if (Number(g.count) !== g.items) bad('group «' + g.label + '» badge says ' + g.count + ' but has ' + g.items + ' items');
+    /* 3. أسهم الكيبورد على كل تبويب */
+    for (const tab of state.tabs) {
+      for (const [name, vk] of [['ArrowLeft', 37], ['ArrowRight', 39]]) {
+        /* نبدأ من التبويب نفسه في كل ضغطة، وإلا السهم ممكن يعدّي على «النهاردة»
+           من غير ما يلمسها الفحص. */
+        await evaluate(`document.getElementById('tab-${tab.view}').click()`);
+        await sleep(150);
+        const focused = await evaluate(`(() => { const el = document.getElementById('tab-${tab.view}'); if (!el) return false; el.focus(); return document.activeElement === el; })()`);
+        if (!focused) { bad('could not focus tab-' + tab.view); continue; }
+        const from = await evaluate(STATE);
+        if (from.selected[0] !== tab.view) bad(name + ': started on ' + from.selected[0] + ' instead of ' + tab.view);
+        await key(name, vk);
+        await sleep(250);
+        const after = await evaluate(STATE);
+        const label = name + ' on tab-' + tab.view;
+        /* لازم الحركة تحصل فعلًا، وإلا الفحص بيمرّ من غير ما يجرّب حاجة. */
+        if (after.selected[0] === from.selected[0]) bad(label + ': the arrow key did not move the selected tab');
+        if (after.today) bad(label + ': the "today" panel became visible');
+        const want = expectOf(after.selected[0]);
+        if (want === 'sections') {
+          if (!after.sections) bad(label + ': tab-' + after.selected[0] + ' should open the sections index, but it is hidden');
+          if (after.adhkar) bad(label + ': tab-' + after.selected[0] + ' should hide the adhkar list');
+        } else {
+          if (!after.adhkar) bad(label + ': the adhkar view was hidden');
+          if (after.cards < 5) bad(label + ': the adhkar list is empty (' + after.cards + ' cards)');
+          if (after.sections) bad(label + ': the sections index stayed visible on ' + after.selected[0]);
+        }
+        if (!after.activeIsTab) bad(label + ': focus moved to "' + after.activeId + '", which is not a tab');
+        if (after.selected.length !== 1) bad(label + ': ' + after.selected.length + ' tabs are marked selected');
+        if (after.hash === '#today') bad(label + ': the URL hash became #today');
+        if (after.activeIsTab && after.activeId !== 'tab-' + after.selected[0]) {
+          bad(label + ': focus is on ' + after.activeId + ' but ' + after.selected[0] + ' is the selected tab');
+        }
+      }
     }
-    if (st.current.length !== 1) bad(st.current.length + ' items are marked current, expected exactly 1');
-    if (st.badges !== 1) bad(st.badges + ' «الحالي» badges visible, expected exactly 1');
-    if (st.current[0] && st.label && st.current[0] !== st.label) bad('the current item is "' + st.current[0] + '" but the header says "' + st.label + '"');
-    if (problems.length === b3) ok('two groups with honest counts (' + st.groups.map((g) => g.label + ' ' + g.count).join(', ') + '), one current item with «الحالي», header matches');
+    if (problems.length === before) ok('arrow keys stay inside the tabs: each tab shows its own view, focus on a real tab, no #today');
 
-    /* 4. Esc */
-    const b4 = problems.length;
-    await key('Escape', 27);
-    await sleep(300);
-    let s4 = await evaluate(STATE);
-    if (s4.drawer) bad('Esc did not close the drawer');
-    if (s4.overlay) bad('Esc did not hide the overlay');
-    if (!s4.focusIsButton) bad('Esc did not return focus to the menu button');
-    if (problems.length === b4) ok('Esc closes the drawer and returns focus to the menu button');
+    /* 4. النقر بالماوس على كل تبويب */
+    for (const tab of state.tabs) {
+      await evaluate(`document.getElementById('tab-${tab.view}').click()`);
+      await sleep(200);
+      const after = await evaluate(STATE);
+      if (after.today) bad('clicking tab-' + tab.view + ': the "today" panel became visible');
+      const want = expectOf(tab.view);
+      if (want === 'sections') {
+        if (!after.sections) bad('clicking tab-' + tab.view + ': the sections index should be visible');
+        if (after.adhkar) bad('clicking tab-' + tab.view + ': the adhkar list should be hidden');
+      } else {
+        if (!after.adhkar) bad('clicking tab-' + tab.view + ': the adhkar view was hidden');
+        if (after.cards < 5) bad('clicking tab-' + tab.view + ': the adhkar list is empty (' + after.cards + ' cards)');
+        if (after.sections) bad('clicking tab-' + tab.view + ': the sections index stayed visible');
+      }
+      if (after.selected[0] !== tab.view) bad('clicking tab-' + tab.view + ': selected tab is ' + after.selected[0]);
+    }
+    if (problems.length === before) ok('clicking each tab opens its own view (adhkar list or sections index)');
 
-    /* 5. النقر على الخلفية */
-    const b5 = problems.length;
-    await openDrawer('reopening for the overlay test');
-    await evaluate("document.getElementById('drawer-overlay').click()");
-    await sleep(300);
-    s4 = await evaluate(STATE);
-    if (s4.drawer) bad('clicking the overlay did not close the drawer');
-    if (!s4.focusIsButton) bad('closing on the overlay did not return focus to the menu button');
-    if (problems.length === b5) ok('the overlay closes the drawer');
-
-    /* 6. زرّ الإغلاق */
-    const b6 = problems.length;
-    await openDrawer('reopening for the close button');
-    await evaluate("document.querySelector('.drawer__close').click()");
-    await sleep(300);
-    s4 = await evaluate(STATE);
-    if (s4.drawer) bad('the close button did not close the drawer');
-    if (!s4.focusIsButton) bad('the close button did not return focus to the menu button');
-    if (problems.length === b6) ok('the X button closes the drawer');
-
-    /* 7. اختيار قسم من الدرج */
-    const b7 = problems.length;
-    await openDrawer('reopening to pick a section');
-    const picked = await evaluate(`(() => {
-      const g = document.querySelectorAll('.dgroup')[1];
-      const items = Array.from(g.querySelectorAll('.ditem[data-key]'));
-      const target = items.find((a) => !a.classList.contains('is-now'));
-      const key = target.getAttribute('data-key');
-      const title = target.querySelector('.ditem__t').textContent;
-      target.click();
-      return { key, title };
-    })()`);
-    await sleep(700);
-    const s7 = await evaluate(STATE);
-    if (s7.drawer) bad('picking a section did not close the drawer');
-    if (s7.hash !== '#' + picked.key) bad('after picking "' + picked.title + '" the hash is "' + s7.hash + '", expected "#' + picked.key + '"');
-    if (s7.label !== picked.title) bad('after picking "' + picked.title + '" the header says "' + s7.label + '"');
-    if (s7.today) bad('picking a section opened the "today" panel');
-    if (!s7.adhkar) bad('picking "' + picked.title + '" hid the adhkar view');
-    if (s7.cards < 1) bad('picking "' + picked.title + '" rendered no cards');
-    if (problems.length === b7) ok('picking a section from the drawer switches the view, updates the header, closes the drawer (' + picked.title + ', ' + s7.cards + ' cards)');
-
-    /* 8. مدخلات قديمة: قيمة محفوظة في المتصفح أو #today في الرابط */
+    /* 5. مدخلات قديمة: قيمة محفوظة في المتصفح أو #today في الرابط */
     const STALE = `(() => {
       const d = new Date();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -318,21 +283,20 @@ async function main() {
     })()`;
     const afterStaleLoad = async (url, label) => {
       await send('Page.navigate', { url });
-      let s2 = null;
+      let s = null;
       for (let i = 0; i < 200; i++) {
         await sleep(100);
-        try { s2 = await evaluate(STATE); if (s2.cards > 0) break; } catch { /* لسه بتفتح */ }
+        try { s = await evaluate(STATE); if (s.cards > 0) break; } catch { /* لسه بتفتح */ }
       }
-      if (!s2) { bad(label + ': the page did not load'); return; }
-      if (s2.today) bad(label + ': the "today" panel became visible');
-      if (!s2.adhkar) bad(label + ': the adhkar view is hidden');
-      if (s2.cards < 5) bad(label + ': the adhkar list is empty (' + s2.cards + ' cards)');
+      if (!s) { bad(label + ': the page did not load'); return; }
+      if (s.today) bad(label + ': the "today" panel became visible');
+      if (!s.adhkar) bad(label + ': the adhkar view is hidden');
+      if (s.cards < 5) bad(label + ': the adhkar list is empty (' + s.cards + ' cards)');
     };
     await evaluate(STALE);
-    const b8 = problems.length;
     await afterStaleLoad(PAGE_URL + '&stale=1', 'a saved "today" view in the browser');
     await afterStaleLoad(SITE + '/#today', 'the URL hash #today');
-    if (problems.length === b8) ok('a saved "today" view and #today both open on the adhkar');
+    if (problems.length === before) ok('a saved "today" view and #today both open on the adhkar');
 
     /* 6. الكونسول */
     if (exceptions.length) bad('page threw ' + exceptions.length + ' exception(s): ' + exceptions[0].split('\n')[0].slice(0, 160));
