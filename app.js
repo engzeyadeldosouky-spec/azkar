@@ -82,7 +82,9 @@
   })();
 
   function hasSection(v) { return Object.prototype.hasOwnProperty.call(SECTION_MAP, v); }
-  function isView(v) { return v === 'today' || !!HUBS[v] || hasSection(v); }
+  /* «today» مش عرض: لوحة «النهاردة» مش مدخل، والوصول ليها بهاش قديم كان
+     بيخفي الأذكار. الهاش القديم بقى يتجاهَل زي أي هاش مش معروف. */
+  function isView(v) { return !!HUBS[v] || hasSection(v); }
 
   /* ---------- الحفظ ---------- */
 
@@ -1165,6 +1167,8 @@
   }
 
   load();
+  /* قيمة محفوظة قديمة (view: 'today') ما تسيبش الصفحة فاضية: بترجع للأذكار */
+  if (!isView(state.view)) { state.view = 'morning'; state.section = 'morning'; }
   buildIndex();
   /* نصّ المصحف ١.٣٥ م.ب مش بينزل مع فتح الصفحة: صفحة الأذكار ما بتحتاجوش،
      ولوحة «النهاردة» وحدها هي اللي بتعرض ورد القرآن. بينزل أول مرة تُفتح

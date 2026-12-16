@@ -9,8 +9,9 @@
 
     1. كل تبويب له id="tab-<view>" والعنصر اللي بيوصله aria-controls موجود.
     2. الصفحة تفتح على الأذكار، و«النهاردة» مش ظاهر ولا مرة.
-    3. أسهم الكيبورد بتنقّل بين التبويبات بس: الأذكار تفضل ظاهرة، والتركيز
-       يفضل على تبويب حقيقي، والهاش ما يبقاش #today.
+    3. أسهم الكيبورد بتنقّل بين التبويبات بس: كل تبويب بيعرض عرضه (تبويبا
+       الأذكار بيعرضوا القائمة، و«الأقسام» بيفتح فهرس الأقسام)، والتركيز يفضل
+       على تبويب حقيقي، والهاش ما يبقاش #today.
     4. مفيش خطأ في الكونسول ولا استثناء في الصفحة طول الفحص.
 
   بيشتغل بمتصفح Chrome الموجود على الـ runner، من غير أي مكتبة خارجية.
@@ -60,6 +61,7 @@ const STATE = `(() => {
       panelExists: !!document.getElementById(t.getAttribute('aria-controls') || '')
     })),
     adhkar: shown(document.getElementById('adhkar-view')),
+    sections: shown(document.getElementById('sections-view')),
     today: shown(document.getElementById('today-panel')),
     cards: document.querySelectorAll('#panel .card').length,
     selected: tabs.filter((t) => t.getAttribute('aria-selected') === 'true').map((t) => t.getAttribute('data-view')),
@@ -68,6 +70,11 @@ const STATE = `(() => {
     hash: location.hash
   };
 })()`;
+
+/* كل تبويب وشنو بيظهر: تبويبا الأذكار بيعرضوا القائمة، و«الأقسام» بيفتح
+   فهرس الأقسام. أي تبويب تالت بيفتح عرضه هو، مش الأذكار. */
+const EXPECT = { morning: 'adhkar', evening: 'adhkar', sections: 'sections' };
+const expectOf = (view) => EXPECT[view] || 'adhkar';
 
 async function main() {
   const bin = chromeBinary();
@@ -203,8 +210,15 @@ async function main() {
         /* لازم الحركة تحصل فعلًا، وإلا الفحص بيمرّ من غير ما يجرّب حاجة. */
         if (after.selected[0] === from.selected[0]) bad(label + ': the arrow key did not move the selected tab');
         if (after.today) bad(label + ': the "today" panel became visible');
-        if (!after.adhkar) bad(label + ': the adhkar view was hidden');
-        if (after.cards < 5) bad(label + ': the adhkar list is empty (' + after.cards + ' cards)');
+        const want = expectOf(after.selected[0]);
+        if (want === 'sections') {
+          if (!after.sections) bad(label + ': tab-' + after.selected[0] + ' should open the sections index, but it is hidden');
+          if (after.adhkar) bad(label + ': tab-' + after.selected[0] + ' should hide the adhkar list');
+        } else {
+          if (!after.adhkar) bad(label + ': the adhkar view was hidden');
+          if (after.cards < 5) bad(label + ': the adhkar list is empty (' + after.cards + ' cards)');
+          if (after.sections) bad(label + ': the sections index stayed visible on ' + after.selected[0]);
+        }
         if (!after.activeIsTab) bad(label + ': focus moved to "' + after.activeId + '", which is not a tab');
         if (after.selected.length !== 1) bad(label + ': ' + after.selected.length + ' tabs are marked selected');
         if (after.hash === '#today') bad(label + ': the URL hash became #today');
@@ -213,7 +227,7 @@ async function main() {
         }
       }
     }
-    if (problems.length === before) ok('arrow keys stay inside the tabs: adhkar visible, focus on a real tab, no #today');
+    if (problems.length === before) ok('arrow keys stay inside the tabs: each tab shows its own view, focus on a real tab, no #today');
 
     /* 4. النقر بالماوس على كل تبويب */
     for (const tab of state.tabs) {
@@ -221,11 +235,18 @@ async function main() {
       await sleep(200);
       const after = await evaluate(STATE);
       if (after.today) bad('clicking tab-' + tab.view + ': the "today" panel became visible');
-      if (!after.adhkar) bad('clicking tab-' + tab.view + ': the adhkar view was hidden');
-      if (after.cards < 5) bad('clicking tab-' + tab.view + ': the adhkar list is empty (' + after.cards + ' cards)');
+      const want = expectOf(tab.view);
+      if (want === 'sections') {
+        if (!after.sections) bad('clicking tab-' + tab.view + ': the sections index should be visible');
+        if (after.adhkar) bad('clicking tab-' + tab.view + ': the adhkar list should be hidden');
+      } else {
+        if (!after.adhkar) bad('clicking tab-' + tab.view + ': the adhkar view was hidden');
+        if (after.cards < 5) bad('clicking tab-' + tab.view + ': the adhkar list is empty (' + after.cards + ' cards)');
+        if (after.sections) bad('clicking tab-' + tab.view + ': the sections index stayed visible');
+      }
       if (after.selected[0] !== tab.view) bad('clicking tab-' + tab.view + ': selected tab is ' + after.selected[0]);
     }
-    if (problems.length === before) ok('clicking each tab keeps the adhkar view and its cards');
+    if (problems.length === before) ok('clicking each tab opens its own view (adhkar list or sections index)');
 
     /* 5. مدخلات قديمة: قيمة محفوظة في المتصفح أو #today في الرابط */
     const STALE = `(() => {
