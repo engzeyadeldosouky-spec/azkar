@@ -36,7 +36,8 @@ var FILES = [
   'seerah-geo',
   'seerah-he',
   'tilawa',
-  'hadith-lib'
+  'hadith-lib',
+  'drawer'
 ];
 
 /* CSS: المصدر ← الناتج. تصغير فقط، بلا targets، فما فيش تحويل صيغ. */

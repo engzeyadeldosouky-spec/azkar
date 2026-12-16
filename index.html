@@ -55,7 +55,6 @@
 <div class="page">
 
   <header class="masthead">
-    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
     <div class="preview" id="preview-bar">
       <span class="preview__chip" id="preview-chip">شكل ١</span>
       <button class="preview__reload" type="button" id="preview-reload"
@@ -63,24 +62,18 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5v5h-5"/></svg>
       </button>
     </div>
-    <h1 class="masthead__title" data-i18n="بنيان">بنيان</h1>
     <p class="masthead__note" data-i18n="اضغط على الذكر ليُحتسب تكرارًا. يُحفظ تقدّمك في هذا المتصفح.">اضغط على الذكر ليُحتسب تكرارًا. يُحفظ تقدّمك في هذا المتصفح.</p>
 
-    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
-      <button class="switch__btn" type="button" role="tab" id="tab-morning"
-              data-view="morning" aria-selected="true" aria-controls="panel" data-i18n="أذكار الصباح">أذكار الصباح</button>
-      <button class="switch__btn" type="button" role="tab" id="tab-evening"
-              data-view="evening" aria-selected="false" aria-controls="panel" data-i18n="أذكار المساء">أذكار المساء</button>
-      <button class="switch__btn" type="button" role="tab" id="tab-sections"
-              data-view="sections" aria-selected="false" aria-controls="sections-view" data-i18n="الأقسام">الأقسام</button>
-      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
-      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
-      <a class="switch__btn switch__link" href="salah.html" data-i18n="مواقيت الصلاة">مواقيت الصلاة</a>
-      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
-      <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
-      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
-      <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
-    </nav>
+    <div class="topbar">
+      <button class="topbar__menu" type="button" id="menu-btn"
+              aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"
+              aria-label="فتح القائمة">☰</button>
+      <p class="topbar__now">أنت في: <b id="now-section">أذكار الصباح</b></p>
+      <span class="topbar__brand">
+        <span class="ornament" aria-hidden="true"><i></i><b></b><i></i></span>
+        <h1 class="masthead__title" data-i18n="بنيان">بنيان</h1>
+      </span>
+    </div>
   </header>
 
   <section class="today" id="today-panel" role="region" aria-labelledby="today-title" hidden>
@@ -197,6 +190,7 @@
 <script defer src="i18n-data.js"></script>
 <script defer src="i18n.min.js"></script>
 <script defer src="nav.min.js"></script>
+<script defer src="drawer.min.js"></script>
 <script defer src="quran-cache.js"></script>
 <script defer src="app.min.js"></script>
 <script defer src="player-bar.min.js"></script>
