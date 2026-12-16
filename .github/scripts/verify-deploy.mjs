@@ -238,7 +238,9 @@ if (DEPLOY) {
   try {
     const { res, body } = await get(bust(DEPLOY + '/'));
     if (res.status !== 200) bad(`deployment / returned ${res.status}`);
-    else if (!body.includes('data-view="morning"')) bad('deployment / does not contain the morning adhkar view');
+    /* الصفحة الرئيسية بقى فيها زرّ القائمة والدرج بدل صفّ التبويبات، فالبصمة
+       بقت الزرّ + حاوية الأذكار بدل data-view="morning". */
+    else if (!body.includes('id="menu-btn"') || !body.includes('id="adhkar-view"')) bad('deployment / does not carry the current index.html (menu button + adhkar view)');
     else ok('deployment / carries the current index.html');
   } catch (err) {
     bad('deployment / failed: ' + err.message);
