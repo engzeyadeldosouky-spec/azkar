@@ -117,6 +117,7 @@ body {
 /* ---------- الترويسة ---------- */
 
 .masthead {
+  position: relative;
   max-width: var(--measure);
   margin-inline: auto;
   text-align: center;
@@ -2777,3 +2778,389 @@ body.has-tl .np { bottom: 9.5rem; }
 /* أزرار الإشعارات وسطر الحدود في بطاقة التذكير */
 .reminders__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
 .reminders__limits { margin: 0.5rem 0 0; font-size: 0.68rem; color: var(--ink-faint); line-height: 1.8; }
+
+/* ==========================================================================
+   معاينة مؤقّتة: عمود العدّ بجانب الذكر — عشرون شكلاً (ديسمبر ٢٠٢٦)
+   --------------------------------------------------------------------------
+   الشكل المختار بيتحدّد في app.js ويوضع على الكارت كـ data-cstyle="1..20"،
+   فالشكل واحد لكل الصفحة وثابت معاها. العمود زخرفة فقط (pointer-events:none
+   وaria-hidden): اللمس بيروح لطبقة الكارت زي ما كان، والرقم معلن في الفوتر.
+   لما يتختار شكل نهائي، القسم ده كله يتشال ويتساب شكل واحد.
+   ========================================================================== */
+
+.preview {
+  position: absolute;
+  inset-inline-end: 0;
+  top: -0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  z-index: 2;
+}
+.preview__chip {
+  font-family: var(--ui);
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--gold);
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  padding: 0.34rem 0.5rem;
+  background: var(--gold-wash);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.preview__reload {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.preview__reload:hover {
+  color: var(--gold);
+  border-color: var(--line-gold);
+  background: var(--gold-wash);
+}
+.preview__reload:active { transform: translateY(1px); }
+.preview__reload:focus-visible {
+  outline: 2px solid var(--line-gold);
+  outline-offset: 2px;
+}
+.preview__reload svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- صفّ الكارت: النصّ + عمود العدّ ---------- */
+
+.card__row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+.card__row .card__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.card__side {
+  position: relative;
+  flex: 0 0 3.4rem;
+  /* أقلّ ارتفاع: العمود ما يبقاش أصغر من مربّع، وإلا الرقم والأطراف يتزاحموا
+     في الأذكار القصيرة (سطر واحد) */
+  min-height: 3.5rem;
+  pointer-events: none;
+}
+.side__col {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  overflow: hidden;
+}
+.side__n {
+  position: relative;
+  z-index: 3;
+  font-family: var(--dhikr);
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 6px rgba(24, 35, 45, 0.5);
+}
+.side__tot { display: none; }
+.side__fill {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  height: calc(var(--p, 0) * 100%);
+}
+
+/* ١ — محدَّد */
+[data-cstyle="1"] .side__col { border-color: var(--line-gold); }
+
+/* ٢ — متوهّج */
+[data-cstyle="2"] .side__col {
+  border-color: rgba(216, 189, 139, 0.85);
+  box-shadow: 0 0 14px rgba(197, 164, 109, 0.28), 0 0 26px rgba(197, 164, 109, 0.15),
+              inset 0 0 14px rgba(197, 164, 109, 0.16);
+}
+
+/* ٣ — تعبئة من الأسفل */
+[data-cstyle="3"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="3"] .side__fill {
+  background: linear-gradient(to top, rgba(207, 174, 118, 0.7) 0%, rgba(207, 174, 118, 0.7) 86%, rgba(207, 174, 118, 0) 100%);
+}
+[data-cstyle="3"] .side__fill::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.85;
+}
+
+/* ٤ — تعبئة من الأعلى */
+[data-cstyle="4"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="4"] .side__fill {
+  top: 0;
+  bottom: auto;
+  background: linear-gradient(to bottom, rgba(207, 174, 118, 0.7) 0%, rgba(207, 174, 118, 0.7) 86%, rgba(207, 174, 118, 0) 100%);
+}
+[data-cstyle="4"] .side__fill::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.85;
+}
+
+/* ٥ — تعبئة من الوسط */
+[data-cstyle="5"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="5"] .side__fill {
+  top: calc(50% - var(--p, 0) * 50%);
+  bottom: auto;
+  background: linear-gradient(to bottom, rgba(207, 174, 118, 0) 0%, rgba(207, 174, 118, 0.7) 14%, rgba(207, 174, 118, 0.7) 86%, rgba(207, 174, 118, 0) 100%);
+}
+[data-cstyle="5"] .side__fill::before,
+[data-cstyle="5"] .side__fill::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.85;
+}
+[data-cstyle="5"] .side__fill::before { top: 14%; }
+[data-cstyle="5"] .side__fill::after { bottom: 14%; }
+
+/* ٦ — مقسّم: خلايا بعدد التكرار (بحدّ أقصى ١٠) */
+[data-cstyle="6"] .side__col {
+  border-color: var(--line-gold);
+  background-image: repeating-linear-gradient(to top,
+    rgba(197, 164, 109, 0.16) 0 calc(100% / var(--cells, 3) - 2px),
+    transparent calc(100% / var(--cells, 3) - 2px) calc(100% / var(--cells, 3)));
+}
+[data-cstyle="6"] .side__fill {
+  inset: 0;
+  height: auto;
+  clip-path: inset(calc(100% - var(--p, 0) * 100%) 0 0 0);
+  background: repeating-linear-gradient(to top,
+    rgba(197, 164, 109, 0.55) 0 calc(100% / var(--cells, 3) - 2px),
+    transparent calc(100% / var(--cells, 3) - 2px) calc(100% / var(--cells, 3)));
+}
+
+/* ٧ — مسطرة */
+[data-cstyle="7"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="7"] .side__col::before {
+  content: "";
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 5px;
+  width: 5px;
+  background: repeating-linear-gradient(to bottom,
+    rgba(197, 164, 109, 0.55) 0 1px, transparent 1px 12px);
+}
+
+/* ٨ — مسبحة */
+[data-cstyle="8"] .side__col { border-color: rgba(197, 164, 109, 0.22); }
+[data-cstyle="8"] .side__col::before,
+[data-cstyle="8"] .side__col::after {
+  content: "";
+  position: absolute;
+  inset-block: 6px;
+  width: 4px;
+  z-index: 2;
+  background-image: radial-gradient(circle at 50% 50%, var(--gold) 1.2px, transparent 1.5px);
+  background-size: 4px 11px;
+  background-repeat: repeat-y;
+}
+[data-cstyle="8"] .side__col::before { inset-inline-start: 5px; }
+[data-cstyle="8"] .side__col::after { inset-inline-end: 5px; }
+[data-cstyle="8"] .side__fill { background: rgba(197, 164, 109, 0.18); }
+
+/* ٩ — تغيّر اللون */
+[data-cstyle="9"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="9"] .side__fill {
+  background: linear-gradient(to top, var(--slate) 0%, #6d7a68 55%, var(--gold) 100%);
+}
+
+/* ١٠ — طرفان: الباقي فوق والمجموع تحت */
+[data-cstyle="10"] .side__col {
+  border-color: rgba(197, 164, 109, 0.22);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 6px;
+}
+[data-cstyle="10"] .side__col::before {
+  content: "";
+  position: absolute;
+  inset-block: 34%;
+  inset-inline-start: 50%;
+  width: 1px;
+  background: repeating-linear-gradient(to bottom,
+    rgba(197, 164, 109, 0.45) 0 3px, transparent 3px 7px);
+}
+[data-cstyle="10"] .side__n { font-size: 1.35rem; }
+[data-cstyle="10"] .side__tot {
+  display: block;
+  position: relative;
+  z-index: 3;
+  font-family: var(--dhikr);
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  text-shadow: none;
+}
+
+/* ١١ — مشطوف */
+[data-cstyle="11"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="11"] .side__fill {
+  background: repeating-linear-gradient(45deg,
+    rgba(197, 164, 109, 0.45) 0 3px, rgba(197, 164, 109, 0.1) 3px 7px);
+}
+
+/* ١٢ — مسار متقطّع */
+[data-cstyle="12"] .side__col { border: 1px dashed rgba(197, 164, 109, 0.45); }
+[data-cstyle="12"] .side__fill {
+  inset-inline: auto;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--gold);
+}
+
+/* ١٣ — سكة مزدوجة */
+[data-cstyle="13"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="13"] .side__col::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(197, 164, 109, 0.4);
+  border-radius: 0.45rem;
+}
+
+/* ١٤ — رقم في كبسولة */
+[data-cstyle="14"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="14"] .side__fill { background: rgba(197, 164, 109, 0.3); }
+[data-cstyle="14"] .side__n {
+  font-size: 1.15rem;
+  padding: 0.12rem 0.42rem;
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  background: rgba(24, 35, 45, 0.86);
+}
+
+/* ١٥ — إطار متدرّج */
+[data-cstyle="15"] .side__col {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(transparent, transparent) padding-box,
+    linear-gradient(to top, rgba(197, 164, 109, 0.9) 0%, rgba(197, 164, 109, 0.3) 55%, rgba(197, 164, 109, 0.07) 100%) border-box;
+}
+
+/* ١٦ — إطار منقّط */
+[data-cstyle="16"] .side__col { border: 2px dotted rgba(197, 164, 109, 0.5); }
+
+/* ١٧ — أعمدة داخلية */
+[data-cstyle="17"] .side__col { border-color: var(--line-gold); }
+[data-cstyle="17"] .side__col::before {
+  content: "";
+  position: absolute;
+  inset-inline: 9px;
+  bottom: 7px;
+  height: 32%;
+  background: linear-gradient(to top, rgba(197, 164, 109, 0.55), rgba(197, 164, 109, 0.12));
+  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 4px, transparent 4px 8px);
+  mask-image: repeating-linear-gradient(to right, #000 0 4px, transparent 4px 8px);
+}
+
+/* ١٨ — قوسان */
+[data-cstyle="18"] .side__col { border: 0; }
+[data-cstyle="18"] .side__col::before,
+[data-cstyle="18"] .side__col::after {
+  content: "";
+  position: absolute;
+  inset-inline: 12px;
+  height: 7px;
+  border-inline: 1px solid rgba(197, 164, 109, 0.6);
+}
+[data-cstyle="18"] .side__col::before {
+  top: 0;
+  border-top: 1px solid rgba(197, 164, 109, 0.6);
+  border-radius: 0.35rem 0.35rem 0 0;
+}
+[data-cstyle="18"] .side__col::after {
+  bottom: 0;
+  border-bottom: 1px solid rgba(197, 164, 109, 0.6);
+  border-radius: 0 0 0.35rem 0.35rem;
+}
+
+/* ١٩ — عمود مصمت */
+[data-cstyle="19"] .side__col {
+  border-color: rgba(197, 164, 109, 0.35);
+  background: rgba(197, 164, 109, 0.24);
+}
+[data-cstyle="19"] .side__n { color: var(--navy); text-shadow: none; }
+
+/* ٢٠ — كسر: الباقي فوق المجموع */
+[data-cstyle="20"] .side__col {
+  border-color: var(--line-gold);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+}
+[data-cstyle="20"] .side__n { font-size: 1.35rem; }
+[data-cstyle="20"] .side__n::after {
+  content: "";
+  display: block;
+  width: 1.1rem;
+  height: 1px;
+  margin: 0.24rem auto 0;
+  background: var(--line-gold);
+}
+[data-cstyle="20"] .side__tot {
+  display: block;
+  position: relative;
+  z-index: 3;
+  font-family: var(--dhikr);
+  font-size: 1rem;
+  color: var(--ink-faint);
+  text-shadow: none;
+}
+
+@media (max-width: 360px) {
+  .card__side { flex-basis: 2.9rem; }
+  .side__n { font-size: 1.45rem; }
+  [data-cstyle="10"] .side__n,
+  [data-cstyle="20"] .side__n { font-size: 1.15rem; }
+}
+
+/* وصول الكارت اللي بعده بعد إتمام الذكر: لمعة هادئة تبيّن مكان الهبوط */
+.card--arrive {
+  border-color: var(--line-gold);
+  box-shadow: 0 0 0 1px rgba(197, 164, 109, 0.32), 0 18px 34px -30px rgba(24, 35, 45, 0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card--arrive { transition: none; }
+}

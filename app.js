@@ -38,6 +38,18 @@
   var live = document.getElementById('live');
   var cards = [];
 
+  /* ---------- معاينة مؤقّتة: شكل عمود العدّ ----------
+     عشرون شكلاً، ويُختار واحد عشوائيًا مرّة واحدة عند تحميل الصفحة، فيثبت
+     للصفحة كلها (مافيش تغيير في منتصف الجلسة). ما بنحفظوش في المتصفح لأنها
+     معاينة، والاختيار النهائي هيحلّ محلّها. */
+  var PREVIEW_STYLE = 1 + Math.floor(Math.random() * 20);
+  var previewChip = document.getElementById('preview-chip');
+  var previewReload = document.getElementById('preview-reload');
+  if (previewChip) { previewChip.textContent = 'شكل ' + fmt(PREVIEW_STYLE); }
+  if (previewReload) {
+    previewReload.addEventListener('click', function () { window.location.reload(); });
+  }
+
   /* الأقسام الممكنة هي التبويبات اللي في الصفحة نفسها، مفيش قايمة تانية.
      «النهاردة» مش تبويب، فمينفعش يبقى حالة توصلها — لا بالكيبورد ولا بالهاش
      ولا من قيمة قديمة محفوظة في المتصفح. */
@@ -194,6 +206,7 @@
     var card = document.createElement('article');
     card.className = 'card';
     card.setAttribute('data-n', String(entry.n));
+    card.setAttribute('data-cstyle', String(PREVIEW_STYLE));
 
     var hit = document.createElement('button');
     hit.type = 'button';
@@ -207,6 +220,30 @@
     text.dir = 'rtl';
     text.lang = 'ar';
     fillText(text, entry.text);
+
+    /* عمود العدّ: زخرفة فقط، بلا طبقة لمس خاصة. اللمس يمرّ لطبقة الكارت
+       (.card__hit) زي ما كان، والرقم معلن أصلًا في الفوتر وفي aria-label. */
+    var side = document.createElement('div');
+    side.className = 'card__side';
+    side.setAttribute('aria-hidden', 'true');
+    var col = document.createElement('span');
+    col.className = 'side__col';
+    var sideFill = document.createElement('span');
+    sideFill.className = 'side__fill';
+    var sideNum = document.createElement('b');
+    sideNum.className = 'side__n';
+    var sideTot = document.createElement('b');
+    sideTot.className = 'side__tot';
+    sideTot.textContent = fmt(entry.count);
+    col.appendChild(sideFill);
+    col.appendChild(sideNum);
+    col.appendChild(sideTot);
+    side.appendChild(col);
+
+    var row = document.createElement('div');
+    row.className = 'card__row';
+    row.appendChild(text);
+    row.appendChild(side);
 
     var foot = document.createElement('div');
     foot.className = 'card__foot';
@@ -244,7 +281,7 @@
     foot.appendChild(done);
     foot.appendChild(reset);
 
-    body.appendChild(text);
+    body.appendChild(row);
     var dhikrTr = I18N.adhkarTr(state.section, entry.n);
     if (dhikrTr) {
       var trEl = document.createElement('p');
@@ -263,7 +300,8 @@
 
     hit.addEventListener('click', function () { bump(entry, card); });
 
-    card._refs = { hit: hit, num: num, remain: remain, done: done, reset: reset, entry: entry, index: index };
+    card._refs = { hit: hit, num: num, remain: remain, done: done, reset: reset,
+                   sideNum: sideNum, entry: entry, index: index };
     return card;
   }
 
@@ -276,6 +314,10 @@
 
     card.classList.toggle('is-done', finished);
     r.num.textContent = fmt(left);
+    /* العمود بيعرض نفس الرقم، والتعبئة نسبة ما تمّ (٠ إلى ١) */
+    if (r.sideNum) { r.sideNum.textContent = fmt(left); }
+    card.style.setProperty('--p', entry.count ? String(d / entry.count) : '0');
+    card.style.setProperty('--cells', String(Math.min(entry.count, 10)));
     r.remain.hidden = finished;
     r.done.hidden = !finished;
     r.reset.hidden = d === 0;
@@ -325,6 +367,58 @@
     card.classList.remove('pulse');
     void card.offsetWidth;
     card.classList.add('pulse');
+    /* إتمام الذكر بلمسة الزائر: ننقله بلطف للذكر اللي بعده */
+    if (left === 0) { advanceFrom(card); }
+  }
+
+  /* ---------- الانتقال للذكر التالي بعد الإتمام ----------
+     بينتقل بس لما الإتمام يحصل بلمسة على الكارت نفسه (bump)، وبعد مهلة قصيرة
+     عشان الزائر يشوف «تم». وما بينتقلش لو الكارت خرج من الشاشة، ولا لو كان
+     آخر ذكر في القسم، ولا مع التصفير (التصفير مش بيمرّ من هنا أصلًا). */
+
+  var arriveTimer = null;
+  var advanceTimer = null;
+
+  /* ارتفاع أي شريط لاصق أو ثابت في أعلى الصفحة، عشان الكارت ما ينزلش تحته */
+  function stickyTop() {
+    var h = 0;
+    var nodes = document.querySelectorAll('header, .masthead, .switch, .pbar, .player-bar');
+    for (var i = 0; i < nodes.length; i++) {
+      var cs = window.getComputedStyle(nodes[i]);
+      if (cs.position !== 'sticky' && cs.position !== 'fixed') { continue; }
+      var r = nodes[i].getBoundingClientRect();
+      if (r.height > 0 && r.top < window.innerHeight * 0.5 && r.bottom > 0) {
+        h = Math.max(h, r.bottom);
+      }
+    }
+    return Math.round(h);
+  }
+
+  function stillThere(card) {
+    var r = card.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    return r.bottom > 0 && r.top < vh;
+  }
+
+  function advanceFrom(card) {
+    var refs = card._refs;
+    if (!refs) { return; }
+    var next = cards[refs.index + 1];
+    if (!next) { return; }
+    if (document.hidden) { return; }
+    clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(function () {
+      if (!stillThere(card) || document.hidden) { return; }
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var top = next.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop)
+                - stickyTop() - 10;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+      next.classList.remove('card--arrive');
+      void next.offsetWidth;
+      next.classList.add('card--arrive');
+      clearTimeout(arriveTimer);
+      arriveTimer = setTimeout(function () { next.classList.remove('card--arrive'); }, 1700);
+    }, 220);
   }
 
   function setCount(n, value) {
