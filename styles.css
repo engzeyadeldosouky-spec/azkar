@@ -399,6 +399,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 44px;
   padding: 0.22rem 0.68rem;
   border: 1px solid var(--line-soft);
   border-radius: 999px;
@@ -567,6 +568,10 @@ body {
 
 .ghost {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   border: 1px solid var(--line-soft);
   border-radius: 999px;
   padding: 0.55rem 1.1rem;
@@ -2115,7 +2120,8 @@ html[dir="ltr"] .sm__summary { text-align: left; }
 .he__scholar b { color: var(--ink); font-weight: 600; }
 .he__link { display: inline-block; margin-top: 0.85rem; font-size: 0.8rem; color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
 .he__credit { margin: 0.55rem 0 0; font-size: 0.7rem; color: var(--ink-faint); }
-.footer__link { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
+.footer__link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
+.footer__source a { display: inline-flex; align-items: center; min-height: 44px; }
 .footer__ver { margin-inline-start: 0.4rem; color: var(--ink-faint); }
 
 /* ---------- لوحة أحاديث السيرة ---------- */
@@ -2700,6 +2706,7 @@ body.has-tl .np { bottom: 9.5rem; }
 .reminders__label { flex: 1; font-size: 0.86rem; color: var(--ivory); }
 .reminders__time {
   font: inherit;
+  min-height: 44px;
   font-size: 0.86rem;
   color: var(--ivory);
   background: rgba(24, 35, 45, 0.7);
@@ -2708,7 +2715,7 @@ body.has-tl .np { bottom: 9.5rem; }
   padding: 0.35rem 0.5rem;
   color-scheme: dark;
 }
-.reminders__switch { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--ink-faint); }
+.reminders__switch { display: flex; align-items: center; gap: 0.35rem; min-height: 44px; font-size: 0.78rem; color: var(--ink-faint); }
 .reminders__switch input { accent-color: #C5A46D; width: 1.05rem; height: 1.05rem; }
 .reminders__state { margin: 0.7rem 0 0; font-size: 0.74rem; color: var(--gold, #C5A46D); }
 
