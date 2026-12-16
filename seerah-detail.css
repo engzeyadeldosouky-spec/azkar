@@ -135,3 +135,27 @@
 .sm__index-btn:focus-visible { border-color: var(--line); background: rgba(52, 73, 94, 0.45); }
 .sm__index-btn:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
 .sm__index-count { font-size: 0.72rem; color: var(--ink-faint); white-space: nowrap; }
+
+/* ---------- علامة الحفظ ----------
+   زرّ «حفظ» في شريط التنقّل بيحفظ الحدث اللي واقف عنده، ومدخل فوق الصفحة
+   بيرجّعه لنفس الموضع بعد ما يقفل. الاتنين على localStorage زي بقية الموقع. */
+.sm__resume {
+  appearance: none;
+  width: 100%;
+  margin-top: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.sm__resume:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+.sm__save { flex: 0 0 auto; }
+.sm__save.is-on {
+  color: var(--gold);
+  border-color: var(--line-gold);
+  background: var(--gold-wash);
+}
+/* أربعة أزرار في شريط التنقّل: على أضيق الشاشات بيلفّ سطرًا */
+@media (max-width: 26rem) {
+  .sm__hud { flex-wrap: wrap; row-gap: 0.3rem; }
+}

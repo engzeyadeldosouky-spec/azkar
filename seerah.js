@@ -57,6 +57,10 @@
   var sweepEl = document.getElementById('sm-sweep');
   var indexEl = document.getElementById('sm-index');
   var indexBody = document.getElementById('sm-index-body');
+  var saveBtn = document.getElementById('sm-save');
+  var resumeEl = document.getElementById('sm-resume');
+  var resumeTitle = document.getElementById('sm-resume-title');
+  var resumeMeta = document.getElementById('sm-resume-meta');
 
   var state = {
     phase: 'all', q: '', events: [], nodes: [], ticks: [],
@@ -428,6 +432,7 @@
       state.railYear.textContent = yearLabel(state.events[i].yearH);
       state.railYear.style.top = (state.ticks[i].offsetTop + state.ticks[i].offsetHeight / 2) + 'px';
     }
+    paintMark();
     showEvent(i);
   }
 
@@ -526,6 +531,95 @@
     for (var j = 0; j < pending.length; j++) { revealIO.observe(pending[j]); }
   }
 
+  /* ---------- علامة الحفظ ----------
+     موضع واحد محفوظ على جهاز الزائر، في نفس أسلوب بقية الموقع (localStorage).
+     بيتحفظ بالمعرّف، فلو تغيّر ترتيب الأحداث أو اتغيّرت البيانات يفضل مربوطًا
+     بالحدث نفسه مش برقمه. */
+  var MARK_KEY = 'seerah.mark.v1';
+  var mark = readMark();
+
+  function readMark() {
+    try {
+      var raw = window.localStorage.getItem(MARK_KEY);
+      if (!raw) { return null; }
+      var o = JSON.parse(raw);
+      return (o && typeof o.id === 'string' && o.id) ? o : null;
+    } catch (e) { return null; }
+  }
+
+  function eventById(id) {
+    for (var i = 0; i < EVENTS.length; i++) { if (EVENTS[i].id === id) { return EVENTS[i]; } }
+    return null;
+  }
+
+  function writeMark(ev) {
+    mark = { id: ev.id, title: ev.title, yearH: ev.yearH, at: Date.now() };
+    try { window.localStorage.setItem(MARK_KEY, JSON.stringify(mark)); } catch (e) { /* التخزين محجوب */ }
+    paintMark();
+  }
+
+  function clearMark() {
+    mark = null;
+    try { window.localStorage.removeItem(MARK_KEY); } catch (e) { /* تجاهل */ }
+    paintMark();
+  }
+
+  /* الزرّ بيقول حالته: «حفظ» أو «محفوظ». والضغط على حدث محفوظ بيرفع العلامة. */
+  function paintMark() {
+    var known = mark && eventById(mark.id);
+    if (mark && !known) { mark = null; try { window.localStorage.removeItem(MARK_KEY); } catch (e) { } }
+    var on = !!mark && !!state.events[state.index] && state.events[state.index].id === mark.id;
+    if (saveBtn) {
+      saveBtn.textContent = on ? T('محفوظ ✓') : T('حفظ');
+      saveBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      saveBtn.classList.toggle('is-on', on);
+    }
+    if (resumeEl) {
+      if (!mark) {
+        resumeEl.hidden = true;
+      } else {
+        var ev = known || eventById(mark.id);
+        resumeEl.hidden = false;
+        if (resumeTitle) { resumeTitle.textContent = (ev && ev.title) || mark.title || ''; }
+        if (resumeMeta) {
+          resumeMeta.textContent = ev ? (yearLabel(ev.yearH) + ' · ' + T(phaseOf(ev) === 'meccan' ? 'مكية' : 'مدنية')) : '';
+        }
+      }
+    }
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener('click', function () {
+      var ev = state.events[state.index];
+      if (!ev) { return; }
+      if (mark && mark.id === ev.id) { clearMark(); } else { writeMark(ev); }
+    });
+  }
+
+  if (resumeEl) {
+    resumeEl.addEventListener('click', function () {
+      if (!mark) { return; }
+      var ev = eventById(mark.id);
+      if (!ev) { clearMark(); return; }
+      var at = -1;
+      for (var i = 0; i < state.events.length; i++) { if (state.events[i].id === mark.id) { at = i; break; } }
+      if (at < 0) {
+        /* محفوظ لكنه مش في القائمة المعروضة (مرحلة أو بحث): نرجّع الفلتر */
+        state.phase = 'all';
+        state.q = '';
+        if (qEl) { qEl.value = ''; }
+        for (var b = 0; b < segBtns.length; b++) {
+          var on = segBtns[b].getAttribute('data-phase') === 'all';
+          segBtns[b].classList.toggle('is-on', on);
+          segBtns[b].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        render('index');
+        for (var j = 0; j < state.events.length; j++) { if (state.events[j].id === mark.id) { at = j; break; } }
+      }
+      if (at >= 0) { go(at); }
+    });
+  }
+
   /* فهرس الأحداث: زرّ لكل سنة، بعدّد أحداثها، بيتولّد من نفس القائمة المعروضة
      فالمرحلة والبحث بيتأثّروا فيه. الفهرس مقفول افتراضيًا، والضغط بيقفل
      اللوحة ويروح لأول حدث في السنة. */
@@ -588,6 +682,7 @@
     if (!events.length) { listEl.appendChild(emptyNode()); }
     stageEl.hidden = !events.length;
     buildIndex();
+    paintMark();
     buildRail(state.nodes.length);
     measure();
 
