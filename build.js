@@ -8,15 +8,16 @@
    التفاصيل: terser بضغط وتشويش أسماء، وبلا تعليقات. لا تُحرّر ملفات .min.js
    يدويًّا أبدًا؛ عدّل المصدر ثم شغّل البناء.
 
-   ملاحظة مقصودة: styles.min.css ليس هنا. هو ناتج أداة أخرى (لا terser)، ولا
-   يوجد بديل يعيد إنتاجه بايتًا ببايت، فإضافته إلى هذا السكربت كانت ستعني
-   إتلافه أو ادّعاء مطابقة غير حقيقية. حرّره أو أنشئه بأداته الأصلية. */
+   ملاحظة: styles.min.css بيتبني هنا كمان من styles.css بـ lightningcss (تصغير
+   فقط، بلا تحويل صيغ). المصدر الوحيد هو styles.css؛ ما تعدّلش styles.min.css
+   بإيدك، وشغّل node build.js --check قبل الرفع. */
 
 'use strict';
 
 var fs = require('fs');
 var path = require('path');
 var terser = require('terser');
+var lightningcss = require('lightningcss');
 
 var ROOT = __dirname;
 
@@ -38,6 +39,11 @@ var FILES = [
   'hadith-lib'
 ];
 
+/* CSS: المصدر ← الناتج. تصغير فقط، بلا targets، فما فيش تحويل صيغ. */
+var CSS_FILES = [
+  { src: 'styles.css', out: 'styles.min.css' }
+];
+
 /* نفس خيارات سطر الأوامر: -c -m --comments false */
 var OPTIONS = {
   compress: true,
@@ -46,6 +52,10 @@ var OPTIONS = {
 };
 
 var checkOnly = process.argv.indexOf('--check') !== -1;
+
+/* نتائج المرحلتين: JS ثم CSS. */
+var failed = [];
+var built = [];
 
 function sourcePath(name) { return path.join(ROOT, name + '.js'); }
 function targetPath(name) { return path.join(ROOT, name + '.min.js'); }
@@ -59,14 +69,56 @@ async function build(name) {
   return result.code;
 }
 
+function buildCss(entry) {
+  var result = lightningcss.transform({
+    filename: entry.src,
+    code: fs.readFileSync(path.join(ROOT, entry.src)),
+    minify: true
+  });
+  return result.code.toString('utf8');
+}
+
+/* CSS بعد JS، بنفس منطق البناء والفحص. */
+function stepCss(entry) {
+  return new Promise(function (resolve) {
+    var target = path.join(ROOT, entry.out);
+    var output;
+    try {
+      output = buildCss(entry);
+    } catch (err) {
+      failed.push(entry.src + ': ' + (err && err.message ? err.message : String(err)));
+      return resolve();
+    }
+    if (checkOnly) {
+      var current = null;
+      try { current = fs.readFileSync(target, 'utf8'); } catch (e) { current = null; }
+      if (current === null) {
+        failed.push(entry.out + ': الملف غير موجود');
+      } else if (current !== output) {
+        failed.push(entry.out + ': لا يطابق ' + entry.src);
+      } else {
+        built.push(entry.out);
+      }
+    } else {
+      fs.writeFileSync(target, output);
+      built.push(entry.out);
+    }
+    resolve();
+  });
+}
+
+function runCss() {
+  return CSS_FILES.reduce(function (chain, entry) {
+    return chain.then(function () { return stepCss(entry); });
+  }, Promise.resolve());
+}
+
 function main() {
-  var failed = [];
-  var built = [];
   var names = FILES.slice();
   var index = 0;
 
   function next() {
-    if (index >= names.length) { return finish(); }
+    if (index >= names.length) { return runCss().then(finish); }
     var name = names[index++];
     var target = targetPath(name);
     return build(name).then(function (code) {

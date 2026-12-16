@@ -1,5 +1,5 @@
 {
-  "name": "bunyan",
+  "name": "binyan",
   "version": "1.0.0",
   "private": true,
   "description": "بنيان — مكتبة إسلامية تعمل في المتصفح: أذكار ومصحف وحديث وفقه وسيرة ودروس وقبلة ومواقيت",
@@ -9,6 +9,7 @@
     "serve": "npx --yes serve -l 8080 ."
   },
   "devDependencies": {
+    "lightningcss": "^1.33.0",
     "terser": "5.51.4"
   }
 }
