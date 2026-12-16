@@ -1918,15 +1918,15 @@ body.page-seerah { background: transparent; }
 }
 .sm__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin: 0; }
 .sm__phase {
-  padding: 0.1rem 0.45rem;
+  padding: 0.12rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   color: var(--gold);
   background: var(--gold-wash);
 }
-.sm__meta-year { font-size: 0.72rem; color: var(--ink-soft); }
-.sm__meta-ce { font-size: 0.68rem; color: var(--ink-faint); }
+.sm__meta-year { font-size: 0.8rem; color: var(--ink-soft); }
+.sm__meta-ce { font-size: 0.78rem; color: var(--ink-faint); }
 .sm__title {
   margin: 0.45rem 0 0;
   font-family: var(--dhikr);
@@ -1939,8 +1939,8 @@ body.page-seerah { background: transparent; }
 .sm__summary {
   margin: 0.4rem 0 0;
   font-family: var(--ui);
-  font-size: 0.85rem;
-  line-height: 1.9;
+  font-size: 0.95rem;
+  line-height: 1.85;
   color: var(--ink-soft);
   text-align: start;
   text-wrap: pretty;

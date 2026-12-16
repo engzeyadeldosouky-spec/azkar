@@ -8,7 +8,7 @@
 .sm__detail-h {
   margin: 0;
   font-family: var(--ui);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   color: var(--gold);
 }
 .sm__quote {
@@ -30,7 +30,7 @@
 .sm__qsrc {
   margin-top: 0.45rem;
   font-family: var(--ui);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   line-height: 1.7;
   color: var(--ink-soft);
 }
@@ -77,3 +77,61 @@
   .sm__year.is-in b, .sm__year.is-in em,
   .sm__pin-ring.is-pulse, .sm__sweep.is-sweep { animation: none; }
 }
+
+/* ---------- فهرس الأحداث ----------
+   مطويّ افتراضيًا، وبيتولّد من نفس القائمة المعروضة (المرحلة والبحث).
+   كل زرّ ٤٤px على الأقل، وشبكة بتتوسّع لوحدها على الشاشات الأعرض. */
+.sm__index {
+  max-width: var(--measure);
+  margin: 0 auto 0.9rem;
+  padding-inline: clamp(0.9rem, 3.4vw, 2.4rem);
+}
+.sm__index-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--gold-wash);
+  font-family: var(--ui);
+  font-size: 0.9rem;
+  color: var(--gold);
+  cursor: pointer;
+  list-style: none;
+}
+.sm__index-sum::-webkit-details-marker { display: none; }
+.sm__index-sum::after { content: "▾"; font-size: 0.8rem; transition: transform 0.2s ease; }
+.sm__index[open] .sm__index-sum::after { transform: rotate(180deg); }
+.sm__index-sum:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+.sm__index-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  max-height: 46vh;
+  overflow: auto;
+  padding-inline-end: 0.15rem;
+}
+.sm__index-btn {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+  background: rgba(52, 73, 94, 0.3);
+  font-family: var(--ui);
+  font-size: 0.85rem;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+.sm__index-btn:hover,
+.sm__index-btn:focus-visible { border-color: var(--line); background: rgba(52, 73, 94, 0.45); }
+.sm__index-btn:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+.sm__index-count { font-size: 0.72rem; color: var(--ink-faint); white-space: nowrap; }

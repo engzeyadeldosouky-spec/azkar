@@ -55,6 +55,8 @@
   var yearB = yearEl.querySelector('b');
   var yearEm = yearEl.querySelector('em');
   var sweepEl = document.getElementById('sm-sweep');
+  var indexEl = document.getElementById('sm-index');
+  var indexBody = document.getElementById('sm-index-body');
 
   var state = {
     phase: 'all', q: '', events: [], nodes: [], ticks: [],
@@ -524,6 +526,51 @@
     for (var j = 0; j < pending.length; j++) { revealIO.observe(pending[j]); }
   }
 
+  /* فهرس الأحداث: زرّ لكل سنة، بعدّد أحداثها، بيتولّد من نفس القائمة المعروضة
+     فالمرحلة والبحث بيتأثّروا فيه. الفهرس مقفول افتراضيًا، والضغط بيقفل
+     اللوحة ويروح لأول حدث في السنة. */
+  function buildIndex() {
+    if (!indexEl || !indexBody) { return; }
+    indexBody.textContent = '';
+    var events = state.events || [];
+    if (!events.length) { indexEl.hidden = true; return; }
+    indexEl.hidden = false;
+    var i = 0;
+    while (i < events.length) {
+      var y = events[i].yearH, j = i + 1;
+      while (j < events.length && events[j].yearH === y) { j++; }
+      var n = j - i;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sm__index-btn';
+      btn.setAttribute('data-at', String(i));
+      var lab = document.createElement('span');
+      lab.className = 'sm__index-year';
+      lab.textContent = yearLabel(y);
+      var cnt = document.createElement('span');
+      cnt.className = 'sm__index-count';
+      cnt.textContent = n === 1 ? T('حدث واحد') : T('{n} أحداث', { n: fmtPlain(n) });
+      btn.appendChild(lab);
+      btn.appendChild(cnt);
+      /* الاسم المسموع للقارئ: السنة والعدّد مفصولين، مش ملزوقين. */
+      btn.setAttribute('aria-label', lab.textContent + ' — ' + cnt.textContent);
+      indexBody.appendChild(btn);
+      i = j;
+    }
+  }
+
+  if (indexBody) {
+    indexBody.addEventListener('click', function (e) {
+      var b = e.target;
+      while (b && b !== indexBody && b.tagName !== 'BUTTON') { b = b.parentNode; }
+      if (!b || b === indexBody) { return; }
+      var at = parseInt(b.getAttribute('data-at'), 10);
+      if (isNaN(at)) { return; }
+      if (indexEl) { indexEl.open = false; }
+      go(at);
+    });
+  }
+
   function render(mode) {
     var prevIndex = state.index;
     var events = shownEvents();
@@ -540,6 +587,7 @@
     state.events = events;
     if (!events.length) { listEl.appendChild(emptyNode()); }
     stageEl.hidden = !events.length;
+    buildIndex();
     buildRail(state.nodes.length);
     measure();
 
