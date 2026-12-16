@@ -14,21 +14,24 @@
       مع جافاسكربت قديم بعد أي نشر، وده أسوأ عطل ممكن يحصل هنا. اللي
       بييجي من الشبكة بييجي كله من نفس النشر.
 
-   ٣) اللي على نطاقات تانية — تلاوة mp3quran، وعامل الدروس، وويكيبيديا،
+   ٣) نصّ المصحف (١.٣٥ م.ب) مش في التثبيت: بيتحفظ أول مرة يفتح الزائر
+      صفحة المصحف، وفي كاش النواة عشان ما يتمسحش مع التنظيف.
+
+   ٤) اللي على نطاقات تانية — تلاوة mp3quran، وعامل الدروس، وويكيبيديا،
       وتحليلات كلاودفلير — مش بنلمسه خالص. الموقع أصلًا بيحفظ التلاوة
       والدروس في كاش بنفسه (tilawa.js وlessons.js)، وكاشين بيتخانقوا
       أسوأ من مفيش كاش.
 
-   ٤) صفحة مش محفوظة والنت مقطوع: offline.html صريحة. مش الصفحة الرئيسية
+   ٥) صفحة مش محفوظة والنت مقطوع: offline.html صريحة. مش الصفحة الرئيسية
       بدل الصفحة المطلوبة، ولا صفحة 404 كدّابة.
 
-   ٥) التحديث: بنستلم التحكّم على طول (skipWaiting ثم claim)، لأن التطبيق
+   ٦) التحديث: بنستلم التحكّم على طول (skipWaiting ثم claim)، لأن التطبيق
       المثبَّت على الهاتف يفضل مفتوح في الخلفية أيام، ولو استنّينا لما
       يتقفل كل الصفحات ممكن التحديث ما يوصلش أبدًا.
    */
 'use strict';
 
-var VERSION = '3';
+var VERSION = '4';
 /* نواة الموقع بتتغيّر مع النسخة؛ أما اللي الزائر حفظه بنفسه فمش مربوط
    بالنسخة: ترقية العامل ما ينفعش تمسح كتبه المحفوظة. */
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -68,17 +71,15 @@ var CORE_ALL = [
   'quran.html',
   'quran.min.js',
   'tilawa.min.js',
-  'quran-data.js',
   'site.webmanifest'
 ];
 
-/* نصّ المصحف ١.٣ م.ب. لو الزائر شغّل «توفير البيانات» في متصفحه بنحترمه:
-   النصّ بيتحفظ لما يفتح المصحف بنفسه، مش في التثبيت. */
-var HEAVY = 'quran-data.js';
-var saveData = !!(navigator.connection && navigator.connection.saveData);
-var CORE = CORE_ALL.filter(function (url) {
-  return !(saveData && url === HEAVY);
-});
+/* نصّ المصحف ١.٣٥ م.ب: مش في التثبيت. كل زائر كان بينزّله قبل ما يفتح
+   المصحف أصلًا، وده أكبر بند في أوّل زيارة (٢.٢ م.ب). بيتحفظ لمّا يفتح
+   صفحة المصحف بنفسه (fetch الملف بيمرّ من هنا)، وبيتحفظ في كاش النواة
+   مش كاش «شافه الزائر» عشان ما يتمسحش مع التنظيف الدوري. */
+var QURAN_DATA = 'quran-data.js';
+var CORE = CORE_ALL;
 
 /* مش شرط: الأيقونات والخطوط. لو واحدة فشلت التثبيت بيكمّل، والصفحة بتشتغل
    بخط النظام بدل خط الموقع — أحسن من إن العامل كله ما يتثبّتش. */
@@ -272,7 +273,8 @@ async function fileResponse(req, url) {
   if (first && first.res) {
     var res = first.res;
     if (res.ok && storable(res)) {
-      await keep(SEEN_CACHE, req, res.clone());
+      if (isQuranData(url)) { await keepQuranData(req, res.clone()); }
+      else { await keep(SEEN_CACHE, req, res.clone()); }
     }
     return res;
   }
@@ -284,7 +286,8 @@ async function fileResponse(req, url) {
   try {
     var late = await net;
     if (late && late.ok && storable(late)) {
-      await keep(SEEN_CACHE, req, late.clone());
+      if (isQuranData(url)) { await keepQuranData(req, late.clone()); }
+      else { await keep(SEEN_CACHE, req, late.clone()); }
     }
     return late;
   } catch (e) { return Response.error(); }
@@ -340,6 +343,19 @@ function storable(res) {
   var len = Number(res.headers.get('content-length') || 0);
   if (len > FILE_MAX) { return false; }
   return true;
+}
+
+function isQuranData(url) {
+  return url && url.pathname.slice(-QURAN_DATA.length - 1) === '/' + QURAN_DATA;
+}
+
+/* نصّ المصحف بيتحفظ في كاش النواة، من غير trim: هو مش من ملفات «شافه
+   الزائر» اللي بتتمسح لما تزيد عن الحد. */
+async function keepQuranData(req, res) {
+  try {
+    var cache = await caches.open(CORE_CACHE);
+    await cache.put(req, await clean(res));
+  } catch (e) { /* الحفظ مش حرج */ }
 }
 
 async function keep(name, req, res) {
