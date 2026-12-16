@@ -18,7 +18,8 @@
 */
 
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -26,6 +27,14 @@ const SITE = (process.env.SITE_URL || 'https://binyan.pages.dev').replace(/\/+$/
 const PAGE_URL = SITE + '/?tabcheck=' + Date.now();
 const BROWSER_WIDTH = 390;
 const BROWSER_HEIGHT = 844;
+
+/* بصمة app.min.js في المستودع: الفحص بيمشي على الموقع الحيّ بعد النشر
+   مباشرةً، وساعات الـCDN لسه بيخدم النسخة القديمة. بنستنّى لحد ما الموقع
+   يخدم نفس الملف اللي في الريبو، وإلا الفحص بيحكم على كود مش هو اللي اتنشر. */
+function repoAppHash() {
+  try { return createHash('sha256').update(readFileSync(new URL('../../app.min.js', import.meta.url))).digest('hex'); }
+  catch (e) { return null; }
+}
 
 const problems = [];
 const ok = (m) => console.log('ok    ' + m);
@@ -158,6 +167,22 @@ async function main() {
     await send('Page.enable');
     await send('Runtime.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: BROWSER_WIDTH, height: BROWSER_HEIGHT, deviceScaleFactor: 1, mobile: true });
+    /* انتظار النشر: لحد ما app.min.js اللي على الموقع يطابق اللي في الريبو */
+    const wantApp = repoAppHash();
+    if (wantApp) {
+      let live = '';
+      for (let i = 0; i < 45 && live !== wantApp; i++) {
+        try {
+          const res = await fetch(SITE + '/app.min.js?settle=' + Date.now(), { cache: 'no-store' });
+          const body = Buffer.from(await res.arrayBuffer());
+          live = createHash('sha256').update(body).digest('hex');
+        } catch { /* لسه */ }
+        if (live !== wantApp) await sleep(2000);
+      }
+      if (live !== wantApp) bad('the live site is still serving a different app.min.js after 90s; the check would judge code that is not this deploy');
+      else ok('the live site is serving this commit\'s app.min.js');
+    }
+
     await send('Page.navigate', { url: PAGE_URL });
     await send('Page.bringToFront');
 
