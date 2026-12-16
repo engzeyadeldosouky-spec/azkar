@@ -2867,7 +2867,10 @@ body.has-tl .np { bottom: 9.5rem; }
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  /* الرقم فوق مش في وسط العمود: في الأذكار الطويلة كان العمود بيطول مع الكارت
+     والرقم يهبط لنصّ الصفحة. فوق دايًما، في الطويل والقصير. */
+  place-items: start center;
+  padding-block-start: 0.45rem;
   border: 1px solid transparent;
   border-radius: 0.7rem;
   overflow: hidden;
@@ -3273,6 +3276,19 @@ body.has-tl .np { bottom: 9.5rem; }
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--gold);
+}
+
+/* سطر التسمية اللي في المصدر (subtitle) — عنوان الذكر في «أذكار متفرقة»
+   و«فضل السور» و«فضل الدعاء» و«فضل القرآن» */
+.card__heading {
+  margin: 0 0 0.55rem;
+  font-family: var(--ui);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.85;
+  color: var(--gold);
+  letter-spacing: 0.01em;
+  text-align: start;
 }
 
 /* عنوان بند المصدر جوّا كارت الذكر */

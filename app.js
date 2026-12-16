@@ -288,13 +288,29 @@
       body.appendChild(label);
     }
 
+    /* سطر التسمية اللي في المصدر (subtitle): في «أذكار متفرقة» و«فضل السور»
+       المصدر بيعرض أوّل سطر عنوانًا للذكر، فبنعرضه عنوانًا مش نصًّا. النصّ
+       الأصلي في data.js ما اتغيّرش؛ بنفصل السطر وقت العرض بس. */
+    var bodyText = entry.text;
+    if (entry.sub) {
+      var heading = document.createElement('p');
+      heading.className = 'card__heading';
+      heading.dir = 'rtl';
+      heading.lang = 'ar';
+      heading.textContent = entry.sub;
+      body.appendChild(heading);
+      if (bodyText.indexOf(entry.sub) === 0) {
+        bodyText = bodyText.slice(entry.sub.length).replace(/^\n+/, '');
+      }
+    }
+
     var text = document.createElement('p');
     text.className = 'card__text';
     text.dir = 'rtl';
     text.lang = 'ar';
     /* النصّ اللي في المصدر على أكتر من سطر يفضل على أسطره، ما يتلحمش في فقرة واحدة */
-    if (entry.text.indexOf('\n') !== -1) { text.className += ' card__text--lines'; }
-    fillText(text, entry.text);
+    if (bodyText.indexOf('\n') !== -1) { text.className += ' card__text--lines'; }
+    fillText(text, bodyText);
 
     /* عمود العدّ: زخرفة فقط، بلا طبقة لمس خاصة. اللمس يمرّ لطبقة الكارت
        (.card__hit) زي ما كان، والرقم معلن أصلًا في الفوتر وفي aria-label. */
