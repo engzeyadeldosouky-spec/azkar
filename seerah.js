@@ -84,7 +84,12 @@
       .trim();
   }
 
-  function phaseOf(ev) { return ev.yearH < 0 ? 'meccan' : 'medinan'; }
+  function phaseOf(ev) { return ev.phase || (ev.yearH < 0 ? 'meccan' : 'medinan'); }
+  /* مدخل من غير سنة (كارت النسب): بنكتب مكان السنة «النسب» بدل رقم كدّاب. */
+  function yearText(ev) {
+    if (ev.yearH === null || ev.yearH === undefined) { return T('النسب'); }
+    return yearLabel(ev.yearH);
+  }
   function yearLabel(y) {
     if (y < 0) { return T('قبل الهجرة {y}', { y: fmtPlain(-y) }); }
     return T('السنة {y} هـ', { y: fmtPlain(y) });
@@ -162,8 +167,8 @@
     var first = state.index === -1 || !state.shownOnce;
     var p = placeOf(ev);
 
-    yearB.textContent = yearLabel(ev.yearH);
-    yearEm.textContent = ceLabel(ev.yearCE);
+    yearB.textContent = yearText(ev);
+    yearEm.textContent = (ev.yearCE === null || ev.yearCE === undefined) ? '' : ceLabel(ev.yearCE);
 
     if (p) {
       frameEl.classList.remove('is-symbol');
@@ -223,13 +228,16 @@
     ph.textContent = T(phaseOf(ev) === 'meccan' ? 'مكية' : 'مدنية');
     var my = document.createElement('span');
     my.className = 'sm__meta-year';
-    my.textContent = yearLabel(ev.yearH);
-    var mc = document.createElement('span');
-    mc.className = 'sm__meta-ce';
-    mc.textContent = ceLabel(ev.yearCE);
+    my.textContent = yearText(ev);
     meta.appendChild(ph);
     meta.appendChild(my);
-    meta.appendChild(mc);
+    /* مدخل من غير سنة ميلادية (كارت النسب) ما بيعرضش «≈ null م» */
+    if (ev.yearCE !== null && ev.yearCE !== undefined) {
+      var mc = document.createElement('span');
+      mc.className = 'sm__meta-ce';
+      mc.textContent = ceLabel(ev.yearCE);
+      meta.appendChild(mc);
+    }
     card.appendChild(meta);
 
     var h = document.createElement('h2');
@@ -429,7 +437,7 @@
     prevBtn.disabled = i === 0;
     nextBtn.disabled = i === n - 1;
     if (state.railYear && state.ticks[i] && state.events[i]) {
-      state.railYear.textContent = yearLabel(state.events[i].yearH);
+      state.railYear.textContent = yearText(state.events[i]);
       state.railYear.style.top = (state.ticks[i].offsetTop + state.ticks[i].offsetHeight / 2) + 'px';
     }
     paintMark();
@@ -582,7 +590,7 @@
         resumeEl.hidden = false;
         if (resumeTitle) { resumeTitle.textContent = (ev && ev.title) || mark.title || ''; }
         if (resumeMeta) {
-          resumeMeta.textContent = ev ? (yearLabel(ev.yearH) + ' · ' + T(phaseOf(ev) === 'meccan' ? 'مكية' : 'مدنية')) : '';
+          resumeMeta.textContent = ev ? (yearText(ev) + ' · ' + T(phaseOf(ev) === 'meccan' ? 'مكية' : 'مدنية')) : '';
         }
       }
     }
@@ -640,7 +648,7 @@
       btn.setAttribute('data-at', String(i));
       var lab = document.createElement('span');
       lab.className = 'sm__index-year';
-      lab.textContent = yearLabel(y);
+      lab.textContent = yearText(events[i]);
       var cnt = document.createElement('span');
       cnt.className = 'sm__index-count';
       cnt.textContent = n === 1 ? T('حدث واحد') : T('{n} أحداث', { n: fmtPlain(n) });
