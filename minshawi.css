@@ -1,0 +1,271 @@
+/* المنشاوي — تبويب تلاوات الشيخ محمد صديق المنشاوي على بنيان.
+   الفهرس من موقع الشيخ، والصوت بيتشبّك منه بالبثّ (ما فيش صوت مستضاف).
+   الشكل من هوية بنيان: كحلي وسليت وذهبي وعاجي، والخطّ نفسه. */
+
+/* شعار التبويب: نفس ملف الصورة اللي بعته، بحجمه الأصلي (ما فيش تكبير)،
+   وخلفيته اتشالت من الصورة نفسها (PNG شفّاف) فبيقع على أرضية الموقع زي ما هو. */
+.mnsh-wordmark {
+  display: block;
+  width: min(20.5rem, 84vw);
+  max-width: 327px;
+  height: auto;
+  margin: 0.1rem auto 0.55rem;
+}
+
+.panel--mnsh { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+
+.mnsh-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-strong), var(--surface));
+}
+.mnsh-hero__img {
+  flex: 0 0 auto;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 0.8rem;
+  object-fit: cover;
+  border: 1px solid var(--line-gold);
+  background: var(--surface);
+}
+.mnsh-hero__body { min-width: 0; }
+.mnsh-hero__name {
+  margin: 0 0 0.2rem;
+  font-family: var(--dhikr);
+  font-size: 1.15rem;
+  color: var(--ivory);
+}
+.mnsh-hero__meta {
+  margin: 0;
+  font-family: var(--ui);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.mnsh-hero__src {
+  margin: 0.3rem 0 0;
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+.mnsh-hero__src a { color: var(--gold); }
+
+.mnsh-sections {
+  display: flex;
+  gap: 0.45rem;
+  margin: 1rem 0 0.5rem;
+  padding-bottom: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mnsh-sections::-webkit-scrollbar { display: none; }
+.mnsh-chip {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--ui);
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.mnsh-chip b {
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.mnsh-chip[aria-selected="true"] {
+  color: var(--ivory);
+  border-color: var(--line-gold);
+  background: var(--gold-wash);
+}
+.mnsh-chip[aria-selected="true"] b { color: var(--gold); }
+
+.mnsh-sec-desc {
+  margin: 0 0 0.8rem;
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+
+.mnsh-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+.mnsh-search { flex: 1 1 auto; }
+.mnsh-search input {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ivory);
+  font-family: var(--ui);
+  font-size: 0.85rem;
+}
+.mnsh-search input::placeholder { color: var(--ink-faint); }
+.mnsh-search input:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+.mnsh-count {
+  flex: 0 0 auto;
+  font-family: var(--ui);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.mnsh-list { display: grid; gap: 0.4rem; }
+
+.mnsh-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: inherit;
+  text-align: start;
+  font-family: var(--ui);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.mnsh-row:hover { border-color: var(--line); }
+.mnsh-row.is-on { border-color: var(--line-gold); background: var(--gold-wash); }
+.mnsh-row__num {
+  flex: 0 0 1.7rem;
+  font-family: var(--dhikr);
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.mnsh-row__body { flex: 1 1 auto; min-width: 0; }
+.mnsh-row__name {
+  display: block;
+  font-family: var(--dhikr);
+  font-size: 1rem;
+  color: var(--ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mnsh-row__meta {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mnsh-row__dur {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.mnsh-row__dl {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 0.5rem;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.mnsh-row__dl:hover { color: var(--gold); background: rgba(255, 255, 255, 0.06); }
+
+.mnsh-empty {
+  margin: 1rem 0;
+  font-family: var(--ui);
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+/* المشغّل: شريط ثابت تحت، خفيف، بلا صور ولا مؤثّرات */
+.mnsh-player {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0.6rem;
+  bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line-gold);
+  border-radius: 0.9rem;
+  background: rgba(24, 35, 45, 0.96);
+  box-shadow: 0 16px 34px rgba(8, 13, 18, 0.55);
+  backdrop-filter: blur(8px);
+}
+.mnsh-player[hidden] { display: none; }
+.mnsh-player__info { min-width: 0; }
+.mnsh-player__title {
+  display: block;
+  font-family: var(--dhikr);
+  font-size: 0.95rem;
+  color: var(--ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mnsh-player__sub {
+  display: block;
+  font-family: var(--ui);
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+}
+.mnsh-player__btn {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-gold);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.mnsh-player__bar {
+  grid-column: 1 / -1;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.mnsh-player__bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--gold);
+  transition: width 200ms linear;
+}
+
+@media (min-width: 48rem) {
+  .mnsh-hero__img { width: 5.6rem; height: 5.6rem; }
+  .mnsh-row { padding: 0.6rem 0.9rem; }
+}
