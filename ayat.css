@@ -1,0 +1,142 @@
+/* مكان الآيات — قراءة النصّ بالرسم العثماني، بعلامة آية وردة مصحفية. */
+
+.ay-reader { max-width: 46rem; }
+
+.ay-reader .reader__head { margin-bottom: .35rem; }
+
+.ay-verses { gap: .1rem; }
+
+.ay-verses .verse {
+  border: 1px solid transparent;
+  border-radius: .6rem;
+  padding: .15rem .45rem;
+}
+
+.ay-verses .verse__text {
+  font-size: clamp(1.35rem, 1.02rem + 1.35vw, 1.85rem);
+  line-height: 2.5;
+  word-spacing: 0;
+  letter-spacing: 0;
+  text-align: start;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.ay-verses .verse:target {
+  border-color: var(--line-gold);
+  background: var(--gold-wash);
+}
+
+/* علامة الآية: وردة عشر بتلات بإطار ذهبي، والرقم في قلبها. */
+.ayah {
+  display: inline-block;
+  position: relative;
+  width: 1.6em;
+  height: 1.6em;
+  margin-inline: 0.22em;
+  vertical-align: -0.3em;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23c8a45c' stroke-width='3.2'><path d='M 50.0 10.0 A 13.0 13.0 0 0 1 73.5 17.6 A 13.0 13.0 0 0 1 88.0 37.6 A 13.0 13.0 0 0 1 88.0 62.4 A 13.0 13.0 0 0 1 73.5 82.4 A 13.0 13.0 0 0 1 50.0 90.0 A 13.0 13.0 0 0 1 26.5 82.4 A 13.0 13.0 0 0 1 12.0 62.4 A 13.0 13.0 0 0 1 12.0 37.6 A 13.0 13.0 0 0 1 26.5 17.6 A 13.0 13.0 0 0 1 50.0 10.0 Z'/><circle cx='50' cy='50' r='25' stroke-width='2.2'/></g></svg>") center / contain no-repeat;
+}
+
+.ayah__n {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ui);
+  font-size: 0.5em;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ay-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-strong), var(--surface));
+  margin: clamp(1rem, 2.6vw, 1.5rem) 0 0;
+  padding: .6rem .9rem;
+}
+
+.ay-bar__label {
+  font-family: var(--ui);
+  color: var(--ink-soft);
+  font-size: .76rem;
+  margin: 0;
+}
+
+.ay-bar__jump {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-family: var(--ui);
+  font-size: .76rem;
+  color: var(--ink-faint);
+}
+
+.ay-bar__input {
+  width: 4.6rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--navy);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: .8rem;
+  padding: .35rem .5rem;
+  text-align: center;
+}
+
+.ay-bar__input:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+
+.ay-err {
+  border: 1px solid #d0717155;
+  border-radius: var(--radius);
+  background: #d0717114;
+  color: #f2bcbc;
+  font-family: var(--ui);
+  font-size: .85rem;
+  line-height: 1.9;
+  margin: 1rem 0 0;
+  padding: .8rem 1rem;
+}
+
+.ay-index {
+  max-width: 60rem;
+  margin: clamp(2rem, 5vw, 3rem) auto 0;
+}
+
+.ay-index__title {
+  font-family: var(--dhikr);
+  color: var(--ink);
+  font-size: clamp(1.25rem, 1.05rem + .8vw, 1.5rem);
+  font-weight: 700;
+  margin: 0;
+}
+
+.ay-index__note {
+  color: var(--ink-faint);
+  font-family: var(--ui);
+  font-size: .78rem;
+  line-height: 1.9;
+  margin: .35rem 0 0;
+}
+
+.ay-index .surahs { margin-top: 1rem; }
+
+.surah--soon {
+  opacity: .45;
+  cursor: default;
+}
+
+.surah--soon .surah__n { border-color: var(--line-soft); color: var(--ink-faint); }
+
+.surah--soon:hover { border-color: var(--line-soft); }
+
+.ay-index .surahs { list-style: none; padding: 0; }

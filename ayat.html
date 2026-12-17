@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noai, noimageai">
+<meta name="color-scheme" content="dark">
+<title data-i18n="مكان الآيات — بنيان">مكان الآيات — بنيان</title>
+<meta name="description" data-i18n-attr="content" data-i18n="مكان الآيات: سورة البقرة برسم مصحف المدينة النبوية، آية آية، كل آية بعلامتها ورقمها، مع فهرس السور." content="مكان الآيات: سورة البقرة برسم مصحف المدينة النبوية، آية آية، كل آية بعلامتها ورقمها، مع فهرس السور.">
+<meta name="theme-color" content="#18232D">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="بنيان">
+<link rel="manifest" href="site.webmanifest">
+<link rel="canonical" href="https://binyan.pages.dev/ayat">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="بنيان">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="مكان الآيات — بنيان">
+<meta property="og:description" content="سورة البقرة برسم مصحف المدينة النبوية، آية آية بعلامة مرقّمة، مع فهرس السور.">
+<meta property="og:url" content="https://binyan.pages.dev/ayat">
+<meta property="og:image" content="https://binyan.pages.dev/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="بنيان — مكتبة كتب إسلامية وأذكار">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مكان الآيات — بنيان">
+<meta name="twitter:description" content="سورة البقرة برسم مصحف المدينة النبوية، آية آية بعلامة مرقّمة، مع فهرس السور.">
+<meta name="twitter:image" content="https://binyan.pages.dev/og-image.png">
+<meta name="twitter:image:alt" content="بنيان — مكتبة كتب إسلامية وأذكار">
+<link rel="preload" href="fonts/kfgqpc-hafs-uthmanic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.min.css">
+<link rel="stylesheet" href="ayat.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title">مكان الآيات</h1>
+    <p class="masthead__note">سورة البقرة برسم مصحف المدينة النبوية، آية آية، وكل آية بعلامتها ورقمها.</p>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <span class="switch__btn switch__soon-btn" role="link" aria-disabled="true"><span data-i18n="ورد">ورد</span><span class="switch__soon">قريبًا</span></span>
+      <a class="switch__btn switch__link" href="minshawi.html" data-i18n="المنشاوي">المنشاوي</a>
+      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
+      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
+      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="salah.html" data-i18n="مواقيت الصلاة">مواقيت الصلاة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+      <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
+    </nav>
+  </header>
+
+  <section class="reader ay-reader" id="reader" aria-labelledby="reader-title">
+    <header class="reader__head">
+      <div>
+        <h2 class="reader__title" id="reader-title">سُورَةُ البَقَرَةِ</h2>
+        <p class="reader__meta" id="ay-count">…</p>
+      </div>
+      <div class="reader__tools">
+        <a class="ghost ghost--gold" href="quran.html">المصحف كاملًا</a>
+        <a class="ghost" href="minshawi.html">تلاوة المنشاوي</a>
+      </div>
+    </header>
+
+    <div class="ay-bar">
+      <p class="ay-bar__label">اقرأ من أعلى السورة، أو اكتب رقم آية للانتقال إليها.</p>
+      <form class="ay-bar__jump" id="ay-jump" action="#">
+        <label for="ay-jump-n">آية</label>
+        <input class="ay-bar__input" id="ay-jump-n" type="text" inputmode="numeric" autocomplete="off" aria-label="رقم الآية">
+      </form>
+    </div>
+
+    <p class="ay-err" id="ay-err" hidden></p>
+
+    <ol class="verses ay-verses" id="verses"></ol>
+  </section>
+
+  <section class="ay-index" aria-labelledby="ay-index-title">
+    <h2 class="ay-index__title" id="ay-index-title">فهرس السور</h2>
+    <p class="ay-index__note">المتاح للقراءة الآن سورة البقرة، والباقي بيبان باهت لحد ما يتحطّ بنفس الطريقة: نصّ من مصدره، ومراجعة ترقيم آية آية.</p>
+    <ol class="surahs" id="surahs"></ol>
+  </section>
+
+  <footer class="footer">
+    <p class="footer__source"><a class="footer__link" href="tawasul.html">تواصل</a></p>
+    <p class="footer__source">نصّ سورة البقرة برسم مصحف المدينة النبوية، معروض كما ورد بلا حذف ولا اختصار، ومُراجَع آية آية (٢٨٦ آية).</p>
+    <p class="footer__source">العدّاد يسجّل فتح الصفحات وتشغيل الدروس بمعرّف عشوائي محفوظ في المتصفح، من غير استخدام ملفات تعريف الارتباط. وبيتبعت كمان لـPostHog تحليلات للزيارة، ولـSentry أخطاء الصفحة، بنفس الطريقة: بلا ملفات تعريف الارتباط وبلا تسجيل للجلسات.</p>
+  </footer>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script defer src="i18n-data.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="nav.min.js"></script>
+<script defer src="ayat-surahs.js"></script>
+<script defer src="quran-ayat-data.js"></script>
+<script defer src="ayat.js"></script>
+<script defer src="track.js"></script><script defer src="insights.js"></script><script defer src="sw-register.js"></script>
+</body>
+</html>
