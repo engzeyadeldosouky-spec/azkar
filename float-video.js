@@ -13,8 +13,8 @@
   ];
   var BASE = 'media/scenes/';
   /* عنصر واحد في الدوران فيديو (ورقة بينزل عليها ماء)، والباقي صور. */
-  var VIDS = { 'leaf-01': 1 };
-  var ALL = POOL.concat(['leaf-01']);
+  var VIDS = { 'leaf-01': 1, 'khaer-01': 1 };
+  var ALL = POOL.concat(['leaf-01', 'khaer-01']);
   var KEY = 'binyan.fv';
   var SESSION = 'binyan.fv.session';
   var ROTATE = 180000;      /* كل ٣ دقايق */
