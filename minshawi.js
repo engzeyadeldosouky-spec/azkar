@@ -85,7 +85,19 @@
     });
     html += '<a class="mnsh-link mnsh-link--out" href="https://www.alminshawi.com/%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9" target="_blank" rel="noopener noreferrer">اقرأ السيرة</a>';
     el.links.innerHTML = html;
-    el.stats.innerHTML = ar(ITEMS.length) + ' تسجيلًا في ' + ar(SECTIONS.length) + ' أقسام<br>الفهرس من موقع الشيخ';
+    /* صف أرقام تحت البحث. الرقم الوحيد اللي بنعرضه دلوقتي هو عدد التسجيلات،
+       ومحسوب من البيانات نفسها (ITEMS) مش مكتوب بالإيد. الزيارات والمتصفحون
+       محتاجين عدّاد عام من العامل، ولسه مش مفعّل، فمش بنحطّ مكانهم رقم وهمي. */
+    el.stats.innerHTML =
+      '<span class="mnsh-stat">' +
+        '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+          '<circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+          '<circle cx="12" cy="12" r="2.6" fill="currentColor"/>' +
+        '</svg>' +
+        '<b>' + ar(ITEMS.length) + '</b> تسجيلًا' +
+      '</span>' +
+      '<span class="mnsh-stat mnsh-stat--soft">في ' + ar(SECTIONS.length) + ' أقسام</span>' +
+      '<span class="mnsh-stat mnsh-stat--soft">الفهرس من موقع الشيخ</span>';
   }
 
   /* ---------- القائمة الرئيسية ---------- */
