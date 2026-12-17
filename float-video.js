@@ -20,6 +20,8 @@
   var SIZES = ['sm', 'md', 'lg'];
 
   var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var fresh = false;
+  try { fresh = !window.localStorage.getItem(KEY); } catch (e) { }
   var state = read(KEY, { size: 'md', hidden: false, x: null, y: null, clip: null });
   if (SIZES.indexOf(state.size) < 0) { state.size = 'md'; }
 
@@ -29,6 +31,8 @@
      فوقه بيغطّي آية. فالمشغّل هناك بيبدأ مقفول والمقبض بس هو اللي ظاهر. */
   var narrow = window.matchMedia ? window.matchMedia('(max-width: 560px)').matches : false;
   var readingPage = /ayat(\.html)?$/.test(location.pathname);
+  /* أول زيارة على الموبايل: أصغر حجم، عشان ما يغطّيش نصّ الصفحة. */
+  if (fresh && narrow) { state.size = 'sm'; }
   var startHidden = state.hidden || (readingPage && narrow && !state.seenReading);
 
   var root, stage, video, poster, handle, bar, growBtn, shrinkBtn, hideBtn;
