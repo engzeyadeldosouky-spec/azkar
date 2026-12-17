@@ -103,6 +103,18 @@
 }
 .ward__text--sm { font-size: 1.15rem; line-height: 2; color: var(--ink-soft); }
 
+/* النصّ بيتعرض بين علامتَي تنصيص، من غير ما يدخلوا في تقسيم الكلمات
+   (خطوة «أخفي الكلمات» بتقسّم النصّ بالمسافات، فالعلامات هنا زخرفة CSS). */
+.ward__text::before { content: "«"; }
+.ward__text::after { content: "»"; }
+
+.ward__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.9rem;
+}
+.ward__more .ward__btn { font-size: 0.9rem; }
+
 /* الوضع الثاني: الكلمات أزرار */
 .ward__words {
   margin: 0;

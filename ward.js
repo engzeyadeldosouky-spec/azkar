@@ -14,6 +14,7 @@
   var STORE_KEY = 'binyan.ward.v1';
   var CAP_REVIEWS = 2;
   var MAX_GAP = 120;
+  var MAX_EXTRA = 3;
 
   /* المحتوى: مكتبة الأحاديث في ward-data.js — النصّ والشرح والدرجة من
      موسوعة الحديث Hadeethenc، والكتاب ورقم الحديث من ترقيم sunnah.com.
@@ -110,6 +111,22 @@
     return null;
   }
 
+  /* حديث إضافي بطلب الزائر: نمشي من رقم النهاردة لقدّام، ونتخطّى اللي اتقرأ
+     واللي في الطابور. الحدّ ٣ في اليوم. */
+  function extraPick(st, session) {
+    var n = ITEMS.length;
+    if (!n) { return null; }
+    var start = ((dayNumber() % n) + n) % n;
+    var inQueue = {};
+    session.queue.forEach(function (q) { inQueue[q.id] = true; });
+    for (var k = 1; k <= n; k++) {
+      var it = ITEMS[(start + k) % n];
+      if (st.items[it.id] || inQueue[it.id]) { continue; }
+      return it;
+    }
+    return null;
+  }
+
   function buildSession(st, today) {
     var due = [];
     var fresh = [];
@@ -130,6 +147,7 @@
 
     return {
       date: today,
+      extras: 0,
       queue: queue.map(function (q) { return { id: q.id, kind: q.kind, step: 0, done: false, grade: null, gap: null }; }),
       index: 0
     };
@@ -254,7 +272,7 @@
     var stage = el.stage;
     stage.innerHTML = '';
 
-    if (!session.queue.length) { stage.innerHTML = doneHtml(st); bindDone(st); return; }
+    if (!session.queue.length) { stage.innerHTML = doneHtml(st) + moreHtml(st, session); bindDone(st); bindMore(st, session); return; }
 
     var current = session.queue[session.index];
     if (!current || current.done) {
@@ -262,14 +280,14 @@
       for (var i = 0; i < session.queue.length; i++) {
         if (!session.queue[i].done) { pending = i; break; }
       }
-      if (pending === -1) { stage.innerHTML = doneHtml(st); bindDone(st); return; }
+      if (pending === -1) { stage.innerHTML = doneHtml(st) + moreHtml(st, session); bindDone(st); bindMore(st, session); return; }
       session.index = pending;
       save(st);
       current = session.queue[pending];
     }
 
     var item = byId(current.id);
-    if (!item) { stage.innerHTML = doneHtml(st); bindDone(st); return; }
+    if (!item) { stage.innerHTML = doneHtml(st) + moreHtml(st, session); bindDone(st); bindMore(st, session); return; }
 
     var html = '<div class="ward__card">';
     html += '<p class="ward__tagrow"><span class="ward__tag">' + item.kind + '</span>';
@@ -312,6 +330,7 @@
 
     html += '<p class="ward__toast" role="status">' + ui.toast + '</p>';
     html += '</div>';
+    html += moreHtml(st, session);
     stage.innerHTML = html;
     bindStage(st, session, current, item);
   }
@@ -334,6 +353,37 @@
     return html;
   }
 
+  /* «المزيد»: لحد ٣ أحاديث زيادة في اليوم. بيختفي لمّا الحدّ يخلص أو لما
+     المكتبة تخلص. */
+  function moreLeft(session) {
+    var left = MAX_EXTRA - (session.extras || 0);
+    return left > 0 && !!extraPick(load(), session) ? left : 0;
+  }
+
+  function moreHtml(st, session) {
+    var left = MAX_EXTRA - (session.extras || 0);
+    if (left <= 0) { return ''; }
+    if (!extraPick(st, session)) { return ''; }
+    return '<div class="ward__more"><button class="ward__btn ward__btn--ghost" type="button" data-act="more">' +
+      'المزيد · باقي ' + ar(left) + (left === 1 ? ' حديث' : ' أحاديث') + '</button></div>';
+  }
+
+  function bindMore(st, session) {
+    var btn = el.stage.querySelector('[data-act="more"]');
+    if (!btn) { return; }
+    btn.addEventListener('click', function () {
+      if ((session.extras || 0) >= MAX_EXTRA) { return; }
+      var extra = extraPick(st, session);
+      if (!extra) { return; }
+      session.extras = (session.extras || 0) + 1;
+      session.queue.push({ id: extra.id, kind: 'new', step: 0, done: false, grade: null, gap: null });
+      session.index = session.queue.length - 1;
+      ui.toast = '';
+      save(st);
+      render();
+    });
+  }
+
   function bindDone(st) {
     var btn = el.stage.querySelector('[data-act="again"]');
     if (btn) { btn.addEventListener('click', function () { render(); }); }
@@ -347,6 +397,7 @@
 
   function bindStage(st, session, current, item) {
     var stage = el.stage;
+    bindMore(st, session);
 
     stage.querySelectorAll('[data-act]').forEach(function (btn) {
       btn.addEventListener('click', function () {
