@@ -48,6 +48,7 @@
     pBack: document.getElementById('mnsh-p-back'),
     pFwd: document.getElementById('mnsh-p-fwd'),
     pMute: document.getElementById('mnsh-p-mute'),
+    pDl: document.getElementById('mnsh-p-dl'),
     pClose: document.getElementById('mnsh-p-close'),
     pCur: document.getElementById('mnsh-p-cur'),
     pDur: document.getElementById('mnsh-p-dur'),
@@ -487,6 +488,21 @@
     el.audio.muted = !el.audio.muted;
     el.pMute.textContent = el.audio.muted ? '🔇' : '🔊';
   });
+  /* تحميل التلاوة اللي بتشتغل دلوقتي: بنمرّر على دالة على نفس النطاق، لأن الصوت
+     على موقع الشيخ (نطاق تاني) والمتصفح ما بيحترمش download عبر النطاقات. */
+  if (el.pDl) {
+    el.pDl.addEventListener('click', function () {
+      var asset = itemById(state.playing);
+      if (!asset || !asset.k) { return; }
+      var sec = sectionById(asset.s);
+      var name = asset.t || 'تلاوة';
+      if (sec && sec.title) { name = name + ' - ' + sec.title; }
+      name = name.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
+      location.href = '/api/tilawa-download?k=' + encodeURIComponent(asset.k) +
+        '&n=' + encodeURIComponent(name + '.mp3');
+    });
+  }
+
   el.pClose.addEventListener('click', function () {
     el.audio.pause();
     el.audio.removeAttribute('src');
