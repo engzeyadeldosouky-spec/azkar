@@ -9,8 +9,7 @@
 
   var POOL = [
     'rain-01', 'rain-02', 'rain-03', 'rain-04', 'rain-05',
-    'water-01', 'water-02', 'water-03', 'water-04', 'water-05',
-    'fire-01', 'fire-02', 'fire-03', 'fire-04', 'fire-05'
+    'water-01', 'water-02', 'water-03', 'water-04', 'water-05'
   ];
   var BASE = 'media/scenes/';
   /* عنصر واحد في الدوران فيديو (ورقة بينزل عليها ماء)، والباقي صور. */
