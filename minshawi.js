@@ -77,7 +77,10 @@
     var html = '';
     SECTIONS.forEach(function (s) {
       html += '<button class="mnsh-link" type="button" data-sec="' + s.id + '" aria-current="' +
-        (s.id === state.section ? 'true' : 'false') + '">' + s.title + '<b>' + ar(s.count) + '</b></button>';
+        (s.id === state.section ? 'true' : 'false') + '">' +
+        '<span class="mnsh-link__t">' + s.title + '</span>' +
+        '<b>' + ar(s.count) + '</b>' +
+        '<span class="mnsh-link__d">' + (s.desc || '') + '</span></button>';
     });
     html += '<a class="mnsh-link mnsh-link--out" href="https://www.alminshawi.com/%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9" target="_blank" rel="noopener noreferrer">اقرأ السيرة</a>';
     el.links.innerHTML = html;
