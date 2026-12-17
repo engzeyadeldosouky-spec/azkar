@@ -1,0 +1,132 @@
+/* مشغّل الفيديو العائم: طبقة صغيرة فوق الموقع، بتفضل شغالة وانت بتتنقل.
+   ---------------------------------------------------------------------
+   مش خلفية: صندوق صغير في الركن، شفاف حوافه، بيتكبّر وبيتصغّر وبيتخبّى،
+   وبيتسحب بالإصبع. الألوان من لوحة الموقع (كحلي وذهبي). */
+
+.fv {
+  position: fixed;
+  z-index: 60;
+  inset-block-start: auto;
+  inset-block-end: calc(0.9rem + env(safe-area-inset-bottom));
+  inset-inline-start: 0.9rem;
+  width: var(--fv-w, 240px);
+  max-width: calc(100vw - 1.8rem);
+  border-radius: 0.9rem;
+  border: 1px solid rgba(200, 164, 92, 0.32);
+  background: rgba(18, 27, 36, 0.9);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+  touch-action: none;
+  transition: width 0.22s ease, opacity 0.22s ease;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.fv[data-size="sm"] { --fv-w: 170px; }
+.fv[data-size="md"] { --fv-w: 240px; }
+.fv[data-size="lg"] { --fv-w: 360px; }
+
+.fv.is-hidden { display: none; }
+
+.fv__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0f1720;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.fv__stage:active { cursor: grabbing; }
+
+.fv__v,
+.fv__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.fv__poster { opacity: 0; transition: opacity 0.4s ease; }
+.fv__poster.is-on { opacity: 1; }
+
+/* شريط الأدوات: بيختفي لوحده بعد ثانيتين ونص، وبيرجع مع أي حركة. */
+.fv__bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 0.3rem 0.35rem;
+  background: linear-gradient(180deg, rgba(12, 19, 26, 0), rgba(12, 19, 26, 0.86));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.fv.is-awake .fv__bar,
+.fv:focus-within .fv__bar { opacity: 1; }
+
+.fv__btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(236, 226, 208, 0.86);
+  font-family: var(--ui, system-ui);
+  font-size: 0.68rem;
+  line-height: 1;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.fv__btn:hover { background: rgba(200, 164, 92, 0.18); color: #f2e7d2; }
+.fv__btn:focus-visible { outline: 1px solid #c8a45c; outline-offset: 1px; }
+.fv__btn[disabled] { opacity: 0.32; cursor: default; }
+
+/* المقبض اللي بيرجّع المشغّل بعد ما يتخبّى. */
+.fv-handle {
+  position: fixed;
+  z-index: 61;
+  inset-block-end: calc(0.9rem + env(safe-area-inset-bottom));
+  inset-inline-start: 0.9rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 164, 92, 0.4);
+  background: rgba(18, 27, 36, 0.82);
+  color: #e6c987;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.fv-handle.is-on { display: inline-flex; }
+.fv-handle:hover { border-color: rgba(200, 164, 92, 0.7); }
+
+@media (max-width: 560px) {
+  .fv[data-size="sm"] { --fv-w: 150px; }
+  .fv[data-size="md"] { --fv-w: 200px; }
+  .fv[data-size="lg"] { --fv-w: 300px; }
+  .fv__btn { font-size: 0.64rem; height: 1.4rem; min-width: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fv, .fv__bar, .fv__poster { transition: none; }
+}
+
+/* فوق مشغّل التلاوة في /minshawi عشان ما يغطّيهوش. */
+body:has(.mnsh-player:not([hidden])) .fv {
+  inset-block-end: calc(5.6rem + env(safe-area-inset-bottom));
+}

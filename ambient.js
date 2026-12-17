@@ -241,44 +241,6 @@
     }
     crossfadeTo(clip, token);
     scheduleRotate(token);
-    syncSwitch();
-  }
-
-  function syncSwitch() {
-    if (!switchEl) { return; }
-    var btns = switchEl.querySelectorAll('[data-amb]');
-    for (var i = 0; i < btns.length; i++) {
-      var isOn = btns[i].getAttribute('data-amb') === cat;
-      btns[i].setAttribute('aria-pressed', isOn ? 'true' : 'false');
-      btns[i].classList.toggle('is-on', isOn);
-    }
-  }
-
-  var switchEl = null;
-
-  function buildSwitch() {
-    var el = document.createElement('div');
-    el.className = 'ambient-switch';
-    el.setAttribute('role', 'group');
-    el.setAttribute('aria-label', 'خلفية الصفحة');
-    var items = [
-      ['auto', 'تلقائي'],
-      ['rain', 'مطر'],
-      ['fire', 'نار'],
-      ['water', 'شلال']
-    ];
-    items.forEach(function (item) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'ambient-switch__btn';
-      b.setAttribute('data-amb', item[0]);
-      b.textContent = item[1];
-      b.addEventListener('click', function () { applyCat(item[0], true); });
-      el.appendChild(b);
-    });
-    document.body.appendChild(el);
-    switchEl = el;
-    syncSwitch();
   }
 
   function build() {
@@ -312,7 +274,6 @@
     if (started) { return; }
     started = true;
     build();
-    buildSwitch();
     var first = pickFirst(cat);
     current = first;
     save(LAST_KEY, first.id);
