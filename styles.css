@@ -166,6 +166,34 @@ body {
   line-height: 1.9;
 }
 
+/* ---------- شارة «قريبًا» على عنصر ورد ---------- */
+
+/* العنصر ده مش لينك ومش التبويب النشط: زرّ مقفول. الشارة صغيرة بحيث ما
+   تغيّرش ارتفاع الصفّ (٥٦px على الموبايل)، والذهبي هو لون التمييز. */
+.switch .switch__soon-btn,
+.switch .switch__soon-btn:hover {
+  /* مفيش hover ولا مؤشّر لينك: العنصر مقفول، والذهبي في الشارة بس */
+  cursor: default;
+  color: var(--ink-soft);
+  background: transparent;
+}
+.switch .switch__soon-btn:focus-visible { outline: none; }
+.switch__soon {
+  display: inline-block;
+  margin-inline-start: 0.32rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  background: var(--gold-wash);
+  color: var(--gold);
+  font-family: var(--ui);
+  font-size: 0.52rem;
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
 /* ---------- مفتاح القسمين ---------- */
 
 .switch {
