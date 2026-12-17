@@ -117,9 +117,18 @@
     el.introImg.height = huw ? 540 : 567;
     el.introImg.classList.toggle('mnsh-intro__img--wide', huw);
     var bio = document.getElementById('mnsh-bio');
-    if (bio) {
-      /* في «تلاوات مختارة» بنسيب الصورة (صورة الشيخ الحويني) ظاهرة، وبنخفي
-         كلام سيرة المنشاوي بس. */
+    var intro = document.querySelector('.mnsh-intro');
+    var media = document.querySelector('.mnsh-intro__media');
+    if (bio && intro && media) {
+      /* في «تلاوات مختارة» الصورة (الحويني) بتطلع فوق الكارت جوّه .mnsh-intro
+         نفسه، عشان كلام القسم يلفّ حواليها زي سيرة المنشاوي، مش يسيب فراغ. */
+      if (huw) {
+        if (media.parentNode !== intro) { intro.insertBefore(media, intro.firstChild); }
+      } else if (media.parentNode !== bio) {
+        var bt = bio.querySelector('.mnsh-bio__text');
+        bio.insertBefore(media, bt || null);
+      }
+      intro.classList.toggle('is-huwayni', huw);
       bio.hidden = false;
       bio.classList.toggle('is-huwayni', huw);
     }
