@@ -321,7 +321,9 @@
 
     applySize();
 
-    var start = last.clip && POOL.indexOf(last.clip) >= 0 ? last.clip
+    var forced = (/[?&]scene=([a-z]+-\d+)/.exec(location.search) || [])[1];
+    var start = forced && POOL.indexOf(forced) >= 0 ? forced
+      : last.clip && POOL.indexOf(last.clip) >= 0 ? last.clip
       : (state.clip && POOL.indexOf(state.clip) >= 0 ? state.clip : pick(null));
     show(start, true);
 
