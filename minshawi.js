@@ -56,7 +56,7 @@
   if (!el.list) { return; }
 
   var forcedSec = (/[?&]sec=([a-z0-9-]+)/.exec(location.search) || [])[1];
-  var state = { section: (forcedSec && SECTIONS.some(function (x) { return x.id === forcedSec; }) ? forcedSec : (SECTIONS[0] && SECTIONS[0].id) || ''), q: '', playing: null, stamps: [], offset: 0, verses: [], liveVerse: -1, quranLoading: false };
+  var state = { section: (forcedSec && SECTIONS.some(function (x) { return x.id === forcedSec; }) ? forcedSec : (SECTIONS[0] && SECTIONS[0].id) || ''), q: '', playing: null, stamps: [], offset: 0, verses: [], liveVerse: -1, quranLoading: false, timed: false };
 
   function sectionById(id) {
     for (var i = 0; i < SECTIONS.length; i++) { if (SECTIONS[i].id === id) { return SECTIONS[i]; } }
@@ -190,11 +190,14 @@
     state.stamps = [];
     /* مش كل تسجيل عنده توقيتات: sync ممكن يكون null، فمنقيسش offset قبل ما نتأكد. */
     if (!sync || !sync.rec || !sync.surah) {
+      state.timed = false;
       state.offset = 0;
       el.quranNote.textContent = 'التظليل غير متاح لهذا التسجيل، والنص معروض للقراءة';
       announceAyah(0);
       return;
     }
+    /* فيه توقيتات في السكة: الصندوق العائم يقدر يظهر من أول ضغطة تشغيل. */
+    state.timed = true;
     state.offset = sync.offset || 0;
     el.quranNote.textContent = '…';
     fetch('/api/mnsh/timings?rec=' + sync.rec + '&surah=' + sync.surah)
@@ -203,8 +206,10 @@
         if (!j || !j.ok || !j.data || !j.data.timestamps) { throw new Error('no'); }
         state.stamps = j.data.timestamps;
         el.quranNote.textContent = 'التظليل يعمل مع التلاوة';
+        if (!el.audio.paused) { markVerse(); }
       })
       .catch(function () {
+        state.timed = false;
         state.stamps = [];
         el.quranNote.textContent = 'التظليل غير متاح لهذا التسجيل، والنص معروض للقراءة';
         announceAyah(0);
@@ -369,7 +374,15 @@
     paintWave();
   });
 
-  el.audio.addEventListener('play', function () { el.pPlay.textContent = '❚❚'; el.pPlay.setAttribute('aria-label', 'إيقاف مؤقت'); markVerse(); });
+  el.audio.addEventListener('play', function () {
+    el.pPlay.textContent = '❚❚';
+    el.pPlay.setAttribute('aria-label', 'إيقاف مؤقت');
+    /* أول ضغطة تشغيل: الصندوق العائم يظهر فورًا بالآية الأولى، حتى قبل ما
+       توقيتات الآيات توصل من الشبكة (البقرة مثلًا بتتأخر). markVerse بيصحّح
+       الآية بعدين لو التلاوة ماشية في مكان تاني. */
+    if (state.timed && !state.stamps.length) { announceAyah(1); }
+    markVerse();
+  });
   el.audio.addEventListener('pause', function () { el.pPlay.textContent = '▶'; el.pPlay.setAttribute('aria-label', 'تشغيل'); announceAyah(0); });
   el.audio.addEventListener('loadedmetadata', function () { el.pDur.textContent = mmss(el.audio.duration); });
   el.audio.addEventListener('timeupdate', function () {
