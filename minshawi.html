@@ -6,7 +6,7 @@
 <meta name="robots" content="noai, noimageai">
 <meta name="color-scheme" content="dark">
 <title data-i18n="المنشاوي — بنيان">المنشاوي — بنيان</title>
-<meta name="description" data-i18n-attr="content" data-i18n="تلاوات الشيخ محمد صديق المنشاوي: المصحف المرتل والمجوّد، والتسجيلات الإذاعية، والمحافل، وتلاوات مختارة. الصوت من موقع الشيخ بالبثّ." content="تلاوات الشيخ محمد صديق المنشاوي: المصحف المرتل والمجوّد، والتسجيلات الإذاعية، والمحافل، وتلاوات مختارة. الصوت من موقع الشيخ بالبثّ.">
+<meta name="description" data-i18n-attr="content" data-i18n="تلاوات الشيخ محمد صديق المنشاوي: المصحف المرتل والمجوّد، والتسجيلات الإذاعية، والمحافل، وتلاوات مختارة، مع نصّ الآيات. الصوت من موقع الشيخ بالبثّ." content="تلاوات الشيخ محمد صديق المنشاوي: المصحف المرتل والمجوّد، والتسجيلات الإذاعية، والمحافل، وتلاوات مختارة، مع نصّ الآيات. الصوت من موقع الشيخ بالبثّ.">
 <meta name="theme-color" content="#18232D">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="بنيان">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:title" content="المنشاوي — بنيان">
-<meta property="og:description" content="تلاوات الشيخ محمد صديق المنشاوي: المرتل والمجوّد والإذاعية والمحافل والمختارة.">
+<meta property="og:description" content="تلاوات الشيخ محمد صديق المنشاوي مع نصّ الآيات، من موقع الشيخ بالبثّ.">
 <meta property="og:url" content="https://binyan.pages.dev/minshawi">
 <meta property="og:image" content="https://binyan.pages.dev/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -27,7 +27,7 @@
 <meta property="og:image:alt" content="بنيان — مكتبة كتب إسلامية وأذكار">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="المنشاوي — بنيان">
-<meta name="twitter:description" content="تلاوات الشيخ محمد صديق المنشاوي: المرتل والمجوّد والإذاعية والمحافل والمختارة.">
+<meta name="twitter:description" content="تلاوات الشيخ محمد صديق المنشاوي مع نصّ الآيات.">
 <meta name="twitter:image" content="https://binyan.pages.dev/og-image.png">
 <link rel="stylesheet" href="styles.min.css">
 <link rel="stylesheet" href="minshawi.css">
@@ -35,11 +35,8 @@
 <body>
 <div class="page">
 
-  <header class="masthead">
-    <h1 class="sr-only">المنشاوي — الصوت الباكي</h1>
-    <img class="mnsh-wordmark" src="mnsh-wordmark.png" alt="المنشاوي — الصوت الباكي" fetchpriority="high">
-    <p class="masthead__note">الشيخ محمد صِدِّيق المنشاوي · ١٩٢٠ – ١٩٦٩</p>
-
+  <header class="masthead masthead--mnsh">
+    <h1 class="sr-only">المنشاوي — تلاوات الشيخ محمد صديق المنشاوي</h1>
     <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
       <a class="switch__btn switch__link" href="ward.html" data-i18n="ورد">ورد</a>
       <a class="switch__btn switch__link" href="minshawi.html" aria-current="page" aria-selected="true" data-i18n="المنشاوي">المنشاوي</a>
@@ -56,45 +53,69 @@
   </header>
 
   <main class="panel panel--mnsh">
-    <section class="mnsh-hero">
-      <img class="mnsh-hero__img" src="mnsh-portrait.jpg" alt="الشيخ محمد صديق المنشاوي" width="535" height="565" loading="lazy">
-      <div class="mnsh-hero__body">
-        <p class="mnsh-hero__name">محمَّد صِدِّيق المِنشَاوي</p>
-        <p class="mnsh-hero__meta">وُلد بالمنشاة في صعيد مصر سنة ١٩٢٠م، وحفظ القرآن في الثامنة، ورحل سنة ١٩٦٩م.</p>
-        <p class="mnsh-hero__src">الفهرس من <a href="https://www.alminshawi.com/" target="_blank" rel="noopener noreferrer">موقع الشيخ</a>، والصوت يُبَثّ من هناك.</p>
+    <div class="mnsh-shell">
+
+      <aside class="mnsh-side" aria-label="اختيار القسم">
+        <div class="mnsh-side__id">
+          <p class="mnsh-side__kicker">القارئ الشيخ</p>
+          <img class="mnsh-side__word" src="mnsh-wordmark.png" alt="محمد صديق المنشاوي" width="327" height="254">
+          <p class="mnsh-side__tag">حماة القرآن الكريم</p>
+        </div>
+        <label class="mnsh-search">
+          <input type="search" id="mnsh-q" placeholder="ابحث عن سورة أو تلاوة" aria-label="بحث">
+        </label>
+        <nav class="mnsh-links" id="mnsh-links"></nav>
+        <p class="mnsh-stats" id="mnsh-stats"></p>
+      </aside>
+
+      <div class="mnsh-main">
+        <div class="mnsh-sechead">
+          <h2 class="mnsh-sechead__title" id="mnsh-title"></h2>
+          <span class="mnsh-sechead__count" id="mnsh-count"></span>
+        </div>
+
+        <div class="mnsh-intro">
+          <img class="mnsh-intro__img" id="mnsh-intro-img" src="mnsh-portrait.jpg" alt="الشيخ محمد صديق المنشاوي" width="541" height="567" loading="lazy">
+          <div class="mnsh-intro__text" id="mnsh-desc"></div>
+        </div>
+
+        <section class="mnsh-quran" id="mnsh-quran" hidden aria-label="نصّ الآيات">
+          <div class="mnsh-quran__head">
+            <span class="mnsh-quran__tab" id="mnsh-quran-tab"></span>
+          </div>
+          <div class="mnsh-quran__body" id="mnsh-quran-body"></div>
+          <p class="mnsh-quran__note" id="mnsh-quran-note"></p>
+        </section>
+
+        <div class="mnsh-list" id="mnsh-list"></div>
+        <p class="mnsh-empty" id="mnsh-empty" hidden>ما فيش نتائج بالبحث ده.</p>
       </div>
-    </section>
 
-    <div class="mnsh-sections" id="mnsh-sections" role="tablist" aria-label="أقسام التلاوات"></div>
-
-    <p class="mnsh-sec-desc" id="mnsh-sec-desc"></p>
-
-    <div class="mnsh-tools">
-      <label class="mnsh-search">
-        <input type="search" id="mnsh-q" placeholder="دوّر على سورة أو تلاوة" aria-label="بحث">
-      </label>
-      <span class="mnsh-count" id="mnsh-count" role="status"></span>
     </div>
-
-    <div class="mnsh-list" id="mnsh-list"></div>
-    <p class="mnsh-empty" id="mnsh-empty" hidden>ما فيش نتائج بالبحث ده.</p>
   </main>
 
   <footer class="footer">
     <p class="footer__source"><a class="footer__link" href="tawasul.html">تواصل</a></p>
-    <p class="footer__source">التلاوات ملك أصحابها، وبتتسمع من موقع الشيخ مباشرةً — مش مستضافة عندنا. الصفحة مش بتخزّن أي صوت على جهازك.</p>
+    <p class="footer__source">الفهرس وتوقيتات الآيات من موقع الشيخ، والتلاوات بتتسمع منه مباشرةً — مش مستضافة عندنا.</p>
   </footer>
 
 </div>
 
 <div class="mnsh-player" id="mnsh-player" hidden>
-  <div class="mnsh-player__info">
-    <span class="mnsh-player__title" id="mnsh-p-title"></span>
-    <span class="mnsh-player__sub" id="mnsh-p-sub"></span>
+  <div class="mnsh-player__wave" id="mnsh-wave" role="slider" tabindex="0" aria-label="موضع التشغيل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  <div class="mnsh-player__row">
+    <button class="mnsh-player__btn mnsh-player__btn--main" type="button" id="mnsh-p-play" aria-label="تشغيل">▶</button>
+    <button class="mnsh-player__btn" type="button" id="mnsh-p-back" aria-label="رجوع ١٠ ثوان">↺</button>
+    <button class="mnsh-player__btn" type="button" id="mnsh-p-fwd" aria-label="تقدّم ١٠ ثوان">↻</button>
+    <span class="mnsh-player__time" id="mnsh-p-cur">٠:٠٠</span>
+    <div class="mnsh-player__info">
+      <span class="mnsh-player__title" id="mnsh-p-title"></span>
+      <span class="mnsh-player__sub" id="mnsh-p-sub"></span>
+    </div>
+    <span class="mnsh-player__time" id="mnsh-p-dur">٠:٠٠</span>
+    <button class="mnsh-player__btn" type="button" id="mnsh-p-mute" aria-label="الصوت">🔊</button>
+    <button class="mnsh-player__btn" type="button" id="mnsh-p-close" aria-label="إغلاق المشغّل">✕</button>
   </div>
-  <button class="mnsh-player__btn" type="button" id="mnsh-p-play" aria-label="تشغيل">▶</button>
-  <div class="mnsh-player__bar" aria-hidden="true"><i id="mnsh-p-fill"></i></div>
-  <button class="mnsh-player__btn" type="button" id="mnsh-p-close" aria-label="إغلاق المشغّل">✕</button>
   <audio id="mnsh-audio" preload="none"></audio>
 </div>
 

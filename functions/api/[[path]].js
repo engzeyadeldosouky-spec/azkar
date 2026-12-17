@@ -52,6 +52,7 @@ var PUBLIC_EXTRA = [{
 var ADMIN_COOKIE = 'bn_admin';
 var LESSONS_PATH = '/api/lessons';
 var ADMIN_PATH = '/api/admin';
+var MNSH_TIMINGS_PATH = '/api/mnsh/timings';
 var SESSION_AGE = 365 * 24 * 60 * 60;
 
 function json(body, status, extra) {
@@ -297,6 +298,30 @@ function analytics(request, url, endpoint) {
 
 /* ---------- التوجيه ---------- */
 
+/* توقيتات آيات التلاوة لتبويب المنشاوي.
+   الصفحة ما تقدرش تجيبها من موقع الشيخ مباشرةً (ما فيش CORS هناك)، فبتتجاب
+   هنا من نفس أصل الموقع. المدخلات أرقام بس (رقم التلاوة ورقم السورة)، فما فيش
+   تمرير حرّ لأي رابط. */
+function mnshTimings(url) {
+  var rec = String(url.searchParams.get('rec') || '');
+  var surah = String(url.searchParams.get('surah') || '');
+  if (!/^[0-9]{1,2}$/.test(rec) || !/^[0-9]{1,3}$/.test(surah)) {
+    return Promise.resolve(json({ ok: false, error: 'bad_params' }, 400));
+  }
+  var n = parseInt(surah, 10);
+  if (n < 1 || n > 114) { return Promise.resolve(json({ ok: false, error: 'bad_surah' }, 400)); }
+  var padded = ('00' + n).slice(-3);
+  var target = 'https://www.alminshawi.com/data/timestamps/' + rec + '-' + padded + '.json';
+  return fetch(target, { cf: { cacheTtl: 86400 } }).then(function (res) {
+    if (!res || !res.ok) { return json({ ok: false, error: 'upstream_' + (res ? res.status : 'none') }, 502); }
+    return res.text().then(function (body) {
+      var data;
+      try { data = JSON.parse(body); } catch (e) { return json({ ok: false, error: 'bad_json' }, 502); }
+      return json({ ok: true, data: data }, 200, { 'Cache-Control': 'public, max-age=86400' });
+    });
+  });
+}
+
 export function onRequest(context) {
   var request = context.request;
   var url = new URL(request.url);
@@ -320,7 +345,8 @@ export function onRequest(context) {
   else if (path === ADMIN_PATH + '/session' && method === 'GET') { run = adminSession(request); }
   else if (path === ADMIN_PATH + '/session' && method === 'DELETE') {
     return json({ ok: true }, 200, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
-  } else if (path === ADMIN_PATH + '/lessons') { run = adminLessons(request, url); }
+  } else if (path === MNSH_TIMINGS_PATH && method === 'GET') { run = mnshTimings(url); }
+  else if (path === ADMIN_PATH + '/lessons') { run = adminLessons(request, url); }
   else if (path === ADMIN_PATH + '/stats' && method === 'GET') { run = analytics(request, url, '/api/summary'); }
   else if (path === ADMIN_PATH + '/visitors' && method === 'GET') { run = analytics(request, url, '/api/visitors'); }
   else { return json({ ok: false, error: 'not_found' }, 404); }
