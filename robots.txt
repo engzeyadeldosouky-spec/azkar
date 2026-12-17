@@ -1,9 +1,38 @@
+# بنيان — robots.txt
+# الزواحف اللي بتجمع المحتوى لتدريب موديلات الذكاء الاصطناعي ممنوعة من الموقع كله.
+# محرّكات البحث العادية مسموح لها (تحت)، عشان الموقع يفضل ظاهر في نتايج البحث.
+
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: PerplexityBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: cohere-ai
+User-agent: Diffbot
+User-agent: YouBot
+User-agent: ImagesiftBot
+User-agent: Omgilibot
+User-agent: FacebookBot
+User-agent: PanguBot
+User-agent: Timpibot
+Disallow: /
+
+# إشارة المحتوى (Content Signals): البحث مسموح، تدريب الذكاء الاصطناعي لأ.
+Content-Signal: search=yes, ai-train=no, ai-input=no
+
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /dorar-proxy/
 Disallow: /my-voice-ai-v1.ipynb
 Disallow: /my-voice-ai-v2-speech-to-speech.ipynb
 Disallow: /my-voice-ai.zip
-Disallow: /dorar-proxy/
 
 Sitemap: https://binyan.pages.dev/sitemap.xml
