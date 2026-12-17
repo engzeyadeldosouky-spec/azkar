@@ -98,6 +98,40 @@
       '</span>' +
       '<span class="mnsh-stat mnsh-stat--soft">في ' + ar(SECTIONS.length) + ' أقسام</span>' +
       '<span class="mnsh-stat mnsh-stat--soft">الفهرس من موقع الشيخ</span>';
+    paintLiveStats();
+  }
+
+
+  /* ---------- أرقام العدّاد الحقيقية ----------
+     بتتجاب من /api/public-stats (دالة على نفس النطاق بتكلّم عامل العدّاد على
+     الخادم). لو المسار مقفول أو فشل، الصف بيفضل بعدد التسجيلات وبس — مفيش
+     رقم وهمي ولا خانة فاضية. */
+  var liveStatsAsked = false;
+  function paintLiveStats() {
+    if (liveStatsAsked || !el.stats) { return; }
+    liveStatsAsked = true;
+    if (!window.fetch) { return; }
+    fetch('/api/public-stats', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.ok || !el.stats) { return; }
+        var html = '';
+        if (typeof d.now === 'number' && d.now >= 0) {
+          html += '<span class="mnsh-stat mnsh-stat--live">' +
+            '<span class="mnsh-stat__dot" aria-hidden="true"></span>' +
+            '<b>' + ar(d.now) + '</b> يتصفحون الآن</span>';
+        }
+        if (typeof d.visits === 'number' && d.visits >= 0) {
+          html += '<span class="mnsh-stat">' +
+            '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+              '<path d="M3.6 17.4 9 11.7l3.4 3.2 7.9-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path d="M15.6 6.9h4.8v4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>' +
+            '<b>' + ar(d.visits) + '</b> إجمالي الزيارات</span>';
+        }
+        if (html) { el.stats.insertAdjacentHTML('beforeend', html); }
+      })
+      .catch(function () { /* العدّاد مش متاح: نسيب الصف زي ما هو */ });
   }
 
   /* ---------- القائمة الرئيسية ---------- */
