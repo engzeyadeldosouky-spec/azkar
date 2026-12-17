@@ -7,14 +7,12 @@
 (function () {
   'use strict';
 
-  var POOL = [
-    'rain-01', 'rain-02', 'rain-03', 'rain-04', 'rain-05',
-    'water-01', 'water-02', 'water-03', 'water-04', 'water-05'
-  ];
+  /* الصور اتشالت من الصندوق: مقطع «خير أمة» بس هو اللي بيلف.
+     الملفات لسه في media/scenes لو حب نرجّعها، بس مفيش حاجة بتطلبها. */
+  var POOL = [];
   var BASE = 'media/scenes/';
-  /* عنصر واحد في الدوران فيديو (ورقة بينزل عليها ماء)، والباقي صور. */
-  var VIDS = { 'leaf-01': 1, 'khaer-01': 1 };
-  /* أول حاجة تظهر في الصندوق كل مرة تتفتح صفحة، وبعدها الدوران بيكمّل عادي. */
+  var VIDS = { 'khaer-01': 1 };
+  /* أول حاجة تظهر في الصندوق كل مرة تتفتح صفحة. */
   var FIRST = 'khaer-01';
 
   /* الآية المكتوبة تحت الصورة: بتتبع التلاوة اللي شغالة على الموقع نفسه.
@@ -22,7 +20,7 @@
      is-live على الآية)، والنص هنا هو نصّ الآية من بيانات المصحف اللي في
      الصفحة — مش مكتوب بالإيد. */
 
-  var ALL = POOL.concat(['leaf-01', 'khaer-01']);
+  var ALL = POOL.concat(['khaer-01']);
   var KEY = 'binyan.fv';
   var SESSION = 'binyan.fv.session';
   var ROTATE = 180000;      /* كل ٣ دقايق */
@@ -152,6 +150,7 @@
   }
 
   function preloadNext() {
+    if (ALL.length < 2) { return; }
     var idle = slots[1 - on];
     if (idle.img.getAttribute('src') || idle.video.getAttribute('data-id')) { return; }
     fillSlot(idle, pick(current));
@@ -160,7 +159,9 @@
   function scheduleRotate() {
     window.clearTimeout(rotateTimer);
     window.clearTimeout(preTimer);
-    if (reduce.matches) { return; }
+    /* عنصر واحد بس: مفيش دوران ولا إعادة تحميل كل ٣ دقايق، عشان المقطع
+       ما يرجعش من أوله من غير سبب. */
+    if (reduce.matches || ALL.length < 2) { return; }
     preTimer = window.setTimeout(preloadNext, Math.max(1000, ROTATE - PRELOAD));
     rotateTimer = window.setTimeout(function () {
       show(pick(current));
