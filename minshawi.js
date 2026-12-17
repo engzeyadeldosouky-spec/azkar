@@ -110,6 +110,11 @@
      القايمة بيتعرض زي ما هو. المدينة تقدير من مزوّد الإنترنت، مش عنوان. */
   var CITY_AR = {
     'Alexandria': 'الإسكندرية', 'Cairo': 'القاهرة', 'Giza': 'الجيزة', 'Nubaria': 'النوبارية',
+    'Al Khuşūş': 'الخصوص', 'Al Khusus': 'الخصوص', 'Idkū': 'إدكو', 'Idku': 'إدكو',
+    'Al Maḩallah al Kubrá': 'المحلة الكبرى', 'Al Mahallah al Kubra': 'المحلة الكبرى',
+    'Ţanţā': 'طنطا', 'Tanta': 'طنطا', 'Damanhūr': 'دمنهور', 'Al Manşūrah': 'المنصورة',
+    'Kafr ad Dawwār': 'كفر الدوار', 'Kafr ad Dawwar': 'كفر الدوار', 'Rashīd': 'رشيد', 'Rashid': 'رشيد',
+    'Al ‘Āshir min Ramaḑān': 'العاشر من رمضان', 'Bilbays': 'بلبيس', 'Banhā': 'بنها',
     'Nubariyah': 'النوبارية', 'Tanta': 'طنطا', 'Al Mansurah': 'المنصورة', 'Mansoura': 'المنصورة',
     'Damanhur': 'دمنهور', 'Kafr el-Sheikh': 'كفر الشيخ', 'Zagazig': 'الزقازيق', 'Banha': 'بنها',
     'Shubra El Kheima': 'شبرا الخيمة', 'Port Said': 'بورسعيد', 'Suez': 'السويس', 'Ismailia': 'الإسماعيلية',
