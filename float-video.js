@@ -14,6 +14,8 @@
   var BASE = 'media/scenes/';
   /* عنصر واحد في الدوران فيديو (ورقة بينزل عليها ماء)، والباقي صور. */
   var VIDS = { 'leaf-01': 1, 'khaer-01': 1 };
+  /* أول حاجة تظهر في الصندوق كل مرة تتفتح صفحة، وبعدها الدوران بيكمّل عادي. */
+  var FIRST = 'khaer-01';
   var ALL = POOL.concat(['leaf-01', 'khaer-01']);
   var KEY = 'binyan.fv';
   var SESSION = 'binyan.fv.session';
@@ -382,9 +384,10 @@
     applySize();
 
     var forced = (/[?&]scene=([a-z]+-\d+)/.exec(location.search) || [])[1];
+    /* المقطع الأول بقى ثابت: بيفتح بيه الصندوق كل مرة، مهما كان محفوظ من
+       قبل في localStorage أو sessionStorage. البارامتر ?scene= لسه بيغلب. */
     var start = forced && ALL.indexOf(forced) >= 0 ? forced
-      : last.clip && ALL.indexOf(last.clip) >= 0 ? last.clip
-      : (state.clip && ALL.indexOf(state.clip) >= 0 ? state.clip : pick(null));
+      : (ALL.indexOf(FIRST) >= 0 ? FIRST : pick(null));
     show(start, true);
 
     applyPlace();
