@@ -368,75 +368,9 @@
   window.addEventListener('pagehide', saveSession);
   window.addEventListener('resize', function () { if (state.x != null) { applyPlace(); } });
 
-  /* فحص داخلي مؤقت: ?fvselftest=1 يبعت أحداث المؤشّر الحقيقية ويقيس النتيجة. */
-  function selfTest() {
-    var res = { size0: state.size };
-    function W() { return root.offsetWidth; }
-    function L() { var r = root.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }
-    function pev(el, type, x, y) {
-      el.dispatchEvent(new PointerEvent(type, {
-        bubbles: true, cancelable: true, clientX: x, clientY: y,
-        pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0
-      }));
-    }
-    function tap(el) {
-      var r = el.getBoundingClientRect();
-      var x = r.left + r.width / 2, y = r.top + r.height / 2;
-      pev(el, 'pointerdown', x, y);
-      pev(el, 'pointerup', x, y);
-      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
-    }
-    var steps = [];
-    res.w0 = W();
-    steps.push([function () { tap(growBtn); }, function () { res.w1 = W(); res.s1 = state.size; }]);
-    steps.push([function () { tap(growBtn); }, function () { res.w2 = W(); res.s2 = state.size; }]);
-    steps.push([function () { tap(shrinkBtn); }, function () {
-      res.w3 = W(); res.s3 = state.size;
-      res.attr3 = root.getAttribute('data-size');
-      res.var3 = getComputedStyle(root).getPropertyValue('--fv-w').trim();
-      res.inlineW = root.style.width || '(none)';
-      res.computed = getComputedStyle(root).width;
-    }]);
-    steps.push([function () { }, function () { res.w3b = W(); res.attr3b = root.getAttribute('data-size'); }]);
-    steps.push([function () {
-      var sr = stage.getBoundingClientRect();
-      res.before = L();
-      pev(stage, 'pointermove', sr.left + 40, sr.top + 20);
-      pev(stage, 'pointermove', sr.left + 120, sr.top + 80);
-      res.hoverMoved = (L()[0] !== res.before[0] || L()[1] !== res.before[1]);
-    }, function () { }]);
-    steps.push([function () {
-      var sr = stage.getBoundingClientRect();
-      pev(stage, 'pointerdown', sr.left + 30, sr.top + 30);
-      res.p1 = L();
-      pev(window, 'pointermove', sr.left + 130, sr.top + 90);
-      res.p2 = L();
-      pev(window, 'pointerup', sr.left + 130, sr.top + 90);
-      res.dragDx = res.p2[0] - res.p1[0];
-      res.dragDy = res.p2[1] - res.p1[1];
-    }, function () {
-      var p3 = L();
-      pev(window, 'pointermove', 40, 40);
-      var p4 = L();
-      res.movedAfterUp = (p3[0] !== p4[0] || p3[1] !== p4[1]);
-      res.dragging = !!dragging;
-      document.documentElement.setAttribute('data-fvtest', JSON.stringify(res));
-    }]);
-
-    var i = 0;
-    function next() {
-      if (i >= steps.length) { return; }
-      var step = steps[i++];
-      step[0]();
-      window.setTimeout(function () { step[1](); next(); }, 1600);
-    }
-    next();
-  }
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', build);
   } else {
     build();
   }
-  if (/[?&]fvselftest=1/.test(location.search)) { window.setTimeout(selfTest, 600); }
 })();
