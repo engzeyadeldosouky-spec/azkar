@@ -405,13 +405,13 @@
 
   function seed() {
     var area = Math.max(1, w * h);
-    var n = Math.max(14, Math.min(58, Math.round(area / 6200)));
+    var n = Math.max(22, Math.min(64, Math.round(area / 4200)));
     parts = [];
     for (var i = 0; i < n; i++) {
       parts.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 0.7 + Math.random() * 2.1,
+        r: 0.9 + Math.random() * 2.4,
         vy: 5 + Math.random() * 11,
         vx: (Math.random() - 0.5) * 5,
         a: 0.1 + Math.random() * 0.24,
@@ -450,7 +450,7 @@
         if (p.x > w + 12) { p.x = -10; }
       }
       var a = p.a * (0.72 + 0.28 * Math.sin(p.ph));
-      var size = p.r * 10;
+      var size = p.r * 12;
       ctx.globalAlpha = Math.max(0, Math.min(0.36, a));
       ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
     }
