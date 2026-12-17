@@ -348,9 +348,11 @@
     var intro = document.querySelector('.mnsh-intro');
     var side = document.querySelector('.mnsh-side');
     if (!intro || !side || !intro.parentNode) { return; }
+    var bio = document.getElementById('mnsh-bio');
     if (narrow.matches) {
-      /* الكروت وسطر الإحصاء بينزلوا مع بعض تحت صورة الشيخ. */
-      intro.parentNode.insertBefore(el.links, intro.nextSibling);
+      /* الكروت وسطر الإحصاء بينزلوا مع بعض تحت صورة الشيخ وسيرته. */
+      var after = (bio && !bio.hidden) ? bio : intro;
+      intro.parentNode.insertBefore(el.links, after.nextSibling);
       el.links.parentNode.insertBefore(el.stats, el.links.nextSibling);
       el.links.classList.add('mnsh-links--inflow');
       el.stats.classList.add('mnsh-stats--inflow');
