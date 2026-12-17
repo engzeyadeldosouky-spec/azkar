@@ -1,0 +1,99 @@
+/* خلفيات طبيعية متحركة خلف صفحات القراءة (/minshawi و/ayat).
+   ---------------------------------------------------------------------
+   الفيديو طبقة ثابتة ورا الصفحة كلها، وفوقه ستارة غامقة، فالنصّ القرآني
+   يفضل أوضح حاجة على الشاشة. الألوان كلها من لوحة الموقع (كحلي وذهبي). */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--navy, #18232d);
+  contain: strict;
+}
+
+.ambient__v,
+.ambient__still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.9s ease;
+  will-change: opacity;
+}
+
+.ambient__v.is-on,
+.ambient__still.is-on { opacity: 1; }
+
+/* الستارة: غامقة من فوق وغامقة أكتر من تحت، عشان النصّ يبان في كل الأحوال. */
+.ambient__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(130% 90% at 50% 0%, rgba(24, 35, 45, 0.52), rgba(24, 35, 45, 0.80) 55%, rgba(16, 24, 32, 0.93) 100%),
+    linear-gradient(180deg, rgba(24, 35, 45, 0.46), rgba(18, 26, 34, 0.86));
+}
+
+/* كل محتوى الصفحة فوق الخلفية. */
+body.has-ambient .page { position: relative; z-index: 1; }
+
+/* لوحة الآيات بقت شفافة شوية عشان الخلفية تبان من ورا النصّ. */
+body.has-ambient .mnsh-quran {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 60%), rgba(22, 32, 41, 0.55);
+}
+
+/* ---------- المبدّل: صغير وهادي في الركن ---------- */
+
+.ambient-switch {
+  position: fixed;
+  inset-block-end: calc(0.85rem + env(safe-area-inset-bottom));
+  inset-inline-start: 0.85rem;
+  z-index: 30;
+  display: flex;
+  gap: 0.1rem;
+  padding: 0.16rem;
+  border: 1px solid rgba(200, 164, 92, 0.24);
+  border-radius: 999px;
+  background: rgba(18, 27, 36, 0.66);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* لو مشغّل التلاوة ظاهر، المبدّل يطلع فوقه. */
+body:has(.mnsh-player:not([hidden])) .ambient-switch {
+  inset-block-end: calc(4.9rem + env(safe-area-inset-bottom));
+}
+
+.ambient-switch__btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(232, 220, 200, 0.6);
+  font-family: var(--ui, system-ui);
+  font-size: 0.62rem;
+  line-height: 1;
+  padding: 0.36rem 0.52rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.ambient-switch__btn:hover { color: rgba(232, 220, 200, 0.9); }
+
+.ambient-switch__btn.is-on {
+  color: #18232d;
+  background: #c8a45c;
+}
+
+.ambient-switch__btn:focus-visible {
+  outline: 1px solid #c8a45c;
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient__v, .ambient__still { transition: none; }
+}

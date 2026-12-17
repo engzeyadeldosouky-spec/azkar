@@ -199,6 +199,10 @@ self.addEventListener('fetch', function (event) {
      تتفضّل على الجلسة الجديدة. */
   if (url.pathname === '/api' || url.pathname.indexOf('/api/') === 0) { return; }
 
+  /* فيديوهات الخلفيات (media/): شبكة بس، من غير كاش العامل. حجمها أكبر من
+     حد الملف اللي العامل بيحفظه، وبتتبدّل مع كل تحسين، وكاش HTTP كفاية. */
+  if (url.pathname.indexOf('/media/') === 0) { return; }
+
   if (isPrivate(url.pathname)) {
     /* صفحة إدارة: مش بتتحفظ، وملفاتها بتروح للشبكة على طول. لكن لو الزائر
        فتحها والنت مقطوع، بنقول له الحقيقة بدل صفحة خطأ المتصفح. */
