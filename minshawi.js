@@ -152,7 +152,8 @@
     for (var i = 1; i <= ayahs.length; i++) {
       if (from && (i < from || i > to)) { continue; }
       html += '<span class="v" data-n="' + i + '">' + ayahs[i - 1] +
-        '<span class="vnum" aria-label="الآية ' + ar(i) + '">' + ar(i) + '</span></span> ';
+        '<span class="ayah" role="img" aria-label="الآية ' + ar(i) + '">' +
+        '<span class="ayah__n">' + ar(i) + '</span></span></span> ';
     }
     el.quranBody.innerHTML = html;
     el.quranTab.textContent = Q.surahs[surah - 1].name;
