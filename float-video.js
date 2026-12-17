@@ -22,6 +22,7 @@
      is-live على الآية)، والنص هنا هو نصّ الآية من بيانات المصحف اللي في
      الصفحة — مش مكتوب بالإيد. */
 
+  var ALL = POOL.concat(['leaf-01', 'khaer-01']);
   var KEY = 'binyan.fv';
   var SESSION = 'binyan.fv.session';
   var ROTATE = 180000;      /* كل ٣ دقايق */
