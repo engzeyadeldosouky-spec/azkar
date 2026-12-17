@@ -1,4 +1,4 @@
-/* مشغّل الفيديو العائم: طبقة صغيرة فوق الموقع، بتفضل شغالة وانت بتتنقل.
+/* مشغّل الصور العائم: صندوق صغير فوق الموقع، بيفضل شغّال وانت بتتنقل.
    ---------------------------------------------------------------------
    مش خلفية: صندوق صغير في الركن، شفاف حوافه، بيتكبّر وبيتصغّر وبيتخبّى،
    وبيتسحب بالإصبع. الألوان من لوحة الموقع (كحلي وذهبي). */
@@ -70,8 +70,7 @@
 
 .fv__stage:active { cursor: grabbing; }
 
-.fv__v,
-.fv__poster {
+.fv__img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -81,8 +80,8 @@
   pointer-events: none;
 }
 
-.fv__poster { opacity: 0; transition: opacity 0.4s ease; }
-.fv__poster.is-on { opacity: 1; }
+.fv__img { opacity: 0; transition: opacity 0.6s ease; }
+.fv__img.is-on { opacity: 1; }
 
 /* شريط الأدوات: بيختفي لوحده بعد ثانيتين ونص، وبيرجع مع أي حركة. */
 .fv__bar {
@@ -155,7 +154,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fv, .fv__bar, .fv__poster { transition: none; }
+  .fv, .fv__bar, .fv__img { transition: none; }
 }
 
 /* فوق مشغّل التلاوة في /minshawi عشان ما يغطّيهوش. */

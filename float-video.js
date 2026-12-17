@@ -1,21 +1,22 @@
-/* مشغّل الفيديو العائم
+/* مشغّل الصور العائم
    ---------------------------------------------------------------------
-   صندوق فيديو صغير فوق الموقع كله: بيتكبّر وبيتصغّر وبيتخبّى وبيتسحب،
-   وبيفضل شغّال وانت بتتنقل بين الصفحات. مكتوم ولووب، من نفس مقاطع
-   media/ambient اللي في الريبو. مش خلفية ومش بيتسرّح مع الصفحة. */
+   صندوق صور صغير فوق الموقع كله: بيتكبّر وبيتصغّر وبيتخبّى وبيتسحب،
+   وبيفضل شغّال وانت بتتنقل بين الصفحات. صور طبيعية غامقة من media/scenes،
+   بتتبدّل كل ٣ دقايق. مش خلفية ومش بيتسرّح مع الصفحة. */
 
 (function () {
   'use strict';
 
   var POOL = [
     'rain-01', 'rain-02', 'rain-03', 'rain-04', 'rain-05',
-    'water-01', 'water-02', 'water-03', 'water-04', 'water-05', 'water-06',
+    'water-01', 'water-02', 'water-03', 'water-04', 'water-05',
     'fire-01', 'fire-02', 'fire-03', 'fire-04', 'fire-05'
   ];
-  var BASE = 'media/ambient/';
+  var BASE = 'media/scenes/';
   var KEY = 'binyan.fv';
   var SESSION = 'binyan.fv.session';
   var ROTATE = 180000;      /* كل ٣ دقايق */
+  var PRELOAD = 12000;      /* الصورة الجاية تتحمّل قبل ميعادها */
   var IDLE = 2600;          /* شريط الأدوات يختفي بعدها */
   var SIZES = ['sm', 'md', 'lg'];
 
@@ -25,7 +26,7 @@
   var state = read(KEY, { size: 'md', hidden: false, x: null, y: null, clip: null });
   if (SIZES.indexOf(state.size) < 0) { state.size = 'md'; }
 
-  var last = read(SESSION, { clip: null, t: 0 });
+  var last = read(SESSION, { clip: null });
 
   /* على صفحة الآيات في الموبايل عمود القراءة بياخد الشاشة كلها، فأي صندوق
      فوقه بيغطّي آية. فالمشغّل هناك بيبدأ مقفول والمقبض بس هو اللي ظاهر. */
@@ -35,8 +36,8 @@
   if (fresh && narrow) { state.size = 'sm'; }
   var startHidden = state.hidden || (readingPage && narrow && !state.seenReading);
 
-  var root, stage, video, poster, handle, bar, growBtn, shrinkBtn, hideBtn, fullBtn;
-  var idleTimer = 0, rotateTimer = 0, dragging = null, current = null, awake = false;
+  var root, stage, imgs = [], handle, bar, growBtn, shrinkBtn, hideBtn, fullBtn;
+  var idleTimer = 0, rotateTimer = 0, preTimer = 0, dragging = null, current = null, awake = false, on = 0;
 
   function read(k, dflt) {
     try {
@@ -56,37 +57,58 @@
     return list[Math.floor(Math.random() * list.length)] || POOL[0];
   }
 
-  function setClip(id) {
-    current = id;
-    state.clip = id;
-    write(KEY, state);
-    poster.src = BASE + id + '.jpg';
-    poster.classList.add('is-on');
-    video.setAttribute('poster', BASE + id + '.jpg');
-    while (video.firstChild) { video.removeChild(video.firstChild); }
-    var webm = document.createElement('source');
-    webm.src = BASE + id + '.webm';
-    webm.type = 'video/webm';
-    var mp4 = document.createElement('source');
-    mp4.src = BASE + id + '.mp4';
-    mp4.type = 'video/mp4';
-    video.appendChild(webm);
-    video.appendChild(mp4);
-    video.load();
-    if (reduce.matches) { return; }
-    var p = video.play();
-    if (p && p.catch) { p.catch(function () { }); }
+  function url(id) { return BASE + id + '.webp'; }
+
+  /* صورة واحدة ظاهرة، والتانية بتتحمّل في الخفاء — اتنين بس في الذاكرة. */
+  function show(id, instant) {
+    var incoming = imgs[1 - on];
+    var go = function () {
+      incoming.classList.add('is-on');
+      imgs[on].classList.remove('is-on');
+      on = 1 - on;
+      current = id;
+      state.clip = id;
+      write(KEY, state);
+      write(SESSION, { clip: id }, window.sessionStorage);
+      /* اللي خرج من الشاشة بيتفضّى بعد ما التلاشي يخلص. */
+      window.setTimeout(function () {
+        if (imgs[1 - on] !== incoming) { imgs[1 - on].removeAttribute('src'); }
+      }, 900);
+      scheduleRotate();
+    };
+    if (incoming.getAttribute('src') === url(id) && incoming.complete && incoming.naturalWidth) {
+      if (instant) { incoming.style.transition = 'none'; }
+      go();
+      if (instant) { window.setTimeout(function () { incoming.style.transition = ''; }, 60); }
+      return;
+    }
+    var done = false;
+    var once = function () {
+      if (done) { return; }
+      done = true;
+      incoming.removeEventListener('load', once);
+      if (instant) { incoming.style.transition = 'none'; }
+      go();
+      if (instant) { window.setTimeout(function () { incoming.style.transition = ''; }, 60); }
+    };
+    incoming.addEventListener('load', once);
+    incoming.src = url(id);
+    window.setTimeout(function () { if (incoming.complete && incoming.naturalWidth) { once(); } }, 6000);
   }
 
-  function fadePosterOut() { poster.classList.remove('is-on'); }
+  function preloadNext() {
+    var idle = imgs[1 - on];
+    if (idle.getAttribute('src')) { return; }
+    idle.src = url(pick(current));
+  }
 
   function scheduleRotate() {
     window.clearTimeout(rotateTimer);
+    window.clearTimeout(preTimer);
     if (reduce.matches) { return; }
+    preTimer = window.setTimeout(preloadNext, Math.max(1000, ROTATE - PRELOAD));
     rotateTimer = window.setTimeout(function () {
-      var next = pick(current);
-      setClip(next);
-      scheduleRotate();
+      show(pick(current));
     }, ROTATE);
   }
 
@@ -120,12 +142,6 @@
     write(KEY, state);
     root.classList.toggle('is-hidden', state.hidden);
     handle.classList.toggle('is-on', state.hidden);
-    if (state.hidden) {
-      try { video.pause(); } catch (e) { }
-    } else {
-      var p = video.play();
-      if (p && p.catch) { p.catch(function () { }); }
-    }
   }
 
   function wake() {
@@ -155,45 +171,32 @@
     if (fn) { fn.call(document).catch(function () { }); }
   }
 
-  /* ملء الشاشة الحقيقي على صندوق المشغّل نفسه. على سفاري القديم مفيش
-     Fullscreen API للعناصر، فبنستخدم ملء شاشة الفيديو نفسه. */
+  /* ملء الشاشة الحقيقي على صندوق المشغّل نفسه. */
   function toggleFull() {
     if (isFull()) { exitFull(); return; }
     var fn = root.requestFullscreen || root.webkitRequestFullscreen;
     if (fn) {
       var r = fn.call(root);
-      if (r && r.catch) { r.catch(function () { videoFullscreenFallback(); }); }
-    } else {
-      videoFullscreenFallback();
+      if (r && r.catch) { r.catch(function () { }); }
     }
     wake();
   }
 
-  function videoFullscreenFallback() {
-    var vf = video.webkitEnterFullscreen || video.enterFullscreen;
-    if (vf) { try { vf.call(video); } catch (e) { } }
-  }
-
   function onFsChange() {
-    var on = isFull();
-    root.classList.toggle('is-full', on);
+    var full = isFull();
+    root.classList.toggle('is-full', full);
     if (fullBtn) {
-      fullBtn.textContent = on ? '⤡' : '⛶';
-      fullBtn.title = on ? 'خروج من ملء الشاشة' : 'ملء الشاشة';
+      fullBtn.textContent = full ? '⤡' : '⛶';
+      fullBtn.title = full ? 'خروج من ملء الشاشة' : 'ملء الشاشة';
       fullBtn.setAttribute('aria-label', fullBtn.title);
     }
-    if (on) { root.classList.add('is-awake'); }
-    /* الفيديو بيكمل شغّال بعد التبديل. */
-    if (!state.hidden) {
-      var p = video.play();
-      if (p && p.catch) { p.catch(function () { }); }
-    }
+    if (full) { root.classList.add('is-awake'); }
   }
 
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
 
-  /* السحب: بيبدأ بس لما الإصبع ينزل على الفيديو نفسه، وبيقف أول ما يترفع.
+  /* السحب: بيبدأ بس لما الإصبع ينزل على الصورة نفسها، وبيقف أول ما يترفع.
      أزرار الشريط مش بتبدأ سحب أبدًا. */
   function inBar(el) { return !!(el && el.closest && el.closest('.fv__bar')); }
 
@@ -242,41 +245,44 @@
     }
   }
 
+  function mkBtn(label, title) {
+    var b = document.createElement('button');
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    b.type = 'button';
+    b.className = 'fv__btn';
+    b.textContent = label;
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    return b;
+  }
+
   function build() {
     root = document.createElement('div');
     root.className = 'fv';
     root.setAttribute('data-size', state.size);
     root.setAttribute('role', 'region');
-    root.setAttribute('aria-label', 'فيديو خلفية عائم');
+    root.setAttribute('aria-label', 'صور طبيعية عائمة');
 
     stage = document.createElement('div');
     stage.className = 'fv__stage';
 
-    video = document.createElement('video');
-    video.className = 'fv__v';
-    video.muted = true;
-    video.defaultMuted = true;
-    video.setAttribute('muted', '');
-    video.setAttribute('playsinline', '');
-    video.setAttribute('webkit-playsinline', '');
-    video.setAttribute('disablepictureinpicture', '');
-    video.setAttribute('tabindex', '-1');
-    video.setAttribute('aria-hidden', 'true');
-    video.loop = true;
-    video.preload = 'metadata';
-
-    poster = document.createElement('img');
-    poster.className = 'fv__poster is-on';
-    poster.alt = '';
-    poster.setAttribute('aria-hidden', 'true');
-    poster.decoding = 'async';
+    for (var i = 0; i < 2; i++) {
+      var img = document.createElement('img');
+      img.className = 'fv__img';
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.decoding = 'async';
+      img.draggable = false;
+      stage.appendChild(img);
+      imgs.push(img);
+    }
 
     bar = document.createElement('div');
     bar.className = 'fv__bar';
 
     shrinkBtn = mkBtn('−', 'أصغر');
     growBtn = mkBtn('+', 'أكبر');
-    hideBtn = mkBtn('✕', 'إخفاء الفيديو');
+    hideBtn = mkBtn('✕', 'إخفاء');
     fullBtn = mkBtn('⛶', 'ملء الشاشة');
 
     shrinkBtn.addEventListener('click', function () { step(-1); });
@@ -292,81 +298,42 @@
     bar.appendChild(hideBtn);
     bar.appendChild(fullBtn);
 
-    stage.appendChild(video);
-    stage.appendChild(poster);
     stage.appendChild(bar);
     root.appendChild(stage);
 
     stage.addEventListener('pointerdown', onDown);
-    stage.addEventListener('pointermove', onMove);
     stage.addEventListener('pointerenter', wake);
     stage.addEventListener('pointermove', wake);
 
     handle = document.createElement('button');
     handle.type = 'button';
     handle.className = 'fv-handle';
-    handle.setAttribute('aria-label', 'إظهار فيديو الخلفية');
-    handle.innerHTML = '<span aria-hidden="true">▶</span>';
+    handle.setAttribute('aria-label', 'إظهار الصور');
+    handle.innerHTML = '<span aria-hidden="true">▣</span>';
     handle.addEventListener('click', function () {
       state.seenReading = true;
       setHidden(false);
       wake();
     });
 
-    video.addEventListener('canplay', fadePosterOut);
-    video.addEventListener('playing', fadePosterOut);
-
     document.body.appendChild(root);
     document.body.appendChild(handle);
 
     applySize();
-    setClip(last.clip && POOL.indexOf(last.clip) >= 0 ? last.clip : (state.clip && POOL.indexOf(state.clip) >= 0 ? state.clip : pick(null)));
 
-    /* نكمّل من نفس اللقطة تقريبًا لو الصفحة اللي قبلها كانت شغّالة. */
-    if (last.t > 0.5 && last.clip === current) {
-      var seek = function () {
-        try { if (video.duration && last.t < video.duration - 0.4) { video.currentTime = last.t; } } catch (e) { }
-        video.removeEventListener('loadedmetadata', seek);
-      };
-      video.addEventListener('loadedmetadata', seek);
-    }
+    var start = last.clip && POOL.indexOf(last.clip) >= 0 ? last.clip
+      : (state.clip && POOL.indexOf(state.clip) >= 0 ? state.clip : pick(null));
+    show(start, true);
 
     applyPlace();
     setHidden(startHidden);
-    scheduleRotate();
     wake();
   }
 
-  function mkBtn(label, title) {
-    var b = document.createElement('button');
-    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-    b.type = 'button';
-    b.className = 'fv__btn';
-    b.textContent = label;
-    b.title = title;
-    b.setAttribute('aria-label', title);
-    return b;
-  }
-
-  function saveSession() {
-    try {
-      write(SESSION, { clip: current, t: video.currentTime || 0 }, window.sessionStorage);
-    } catch (e) { }
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    if (!root) { return; }
-    if (document.hidden) {
-      try { video.pause(); } catch (e) { }
-      saveSession();
-    } else if (!state.hidden) {
-      var p = video.play();
-      if (p && p.catch) { p.catch(function () { }); }
-    }
-  });
-
-  window.addEventListener('pagehide', saveSession);
   window.addEventListener('resize', function () { if (state.x != null) { applyPlace(); } });
+  window.addEventListener('pagehide', function () {
+    if (current) { write(SESSION, { clip: current }, window.sessionStorage); }
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', build);
