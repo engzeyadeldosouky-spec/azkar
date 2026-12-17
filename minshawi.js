@@ -172,7 +172,7 @@
     state.stamps = [];
     state.offset = sync.offset || 0;
     if (!sync) {
-      el.quranNote.textContent = 'التتبّع غير متاح لهذا التسجيل، النص معروض للقراءة';
+      el.quranNote.textContent = 'التظليل غير متاح لهذا التسجيل، والنص معروض للقراءة';
       return;
     }
     el.quranNote.textContent = '…';
@@ -181,11 +181,11 @@
       .then(function (j) {
         if (!j || !j.ok || !j.data || !j.data.timestamps) { throw new Error('no'); }
         state.stamps = j.data.timestamps;
-        el.quranNote.textContent = 'النص يتتبع التلاوة';
+        el.quranNote.textContent = 'التظليل يعمل مع التلاوة';
       })
       .catch(function () {
         state.stamps = [];
-        el.quranNote.textContent = 'التتبّع غير متاح لهذا التسجيل، النص معروض للقراءة';
+        el.quranNote.textContent = 'التظليل غير متاح لهذا التسجيل، والنص معروض للقراءة';
       });
   }
 
@@ -334,7 +334,7 @@
     if (!first) { el.quran.hidden = true; return; }
     loadQuran(function () {
       renderVerses(parseInt(first.n, 10));
-      el.quranNote.textContent = 'النص معروض للقراءة، والتظليل بيبدأ لما تشغّل التلاوة';
+      el.quranNote.textContent = 'النص معروض للقراءة، ويبدأ التظليل عند تشغيل التلاوة';
     });
   }
 

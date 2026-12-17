@@ -68,12 +68,12 @@
   var verses = splitVerses(raw);
   var problems = verify(verses, 286);
 
-  if (!raw) { problems = ['ملف النصّ مش محمّل']; }
+  if (!raw) { problems = ['ملف النصّ غير محمَّل']; }
 
   if (problems.length) {
     versesEl.hidden = true;
     errEl.hidden = false;
-    errEl.textContent = 'النصّ مش هيتعرض لحد ما الترقيم يتظبط: ' + problems.join(' — ');
+    errEl.textContent = 'لن يُعرض النصّ حتى يُضبط الترقيم: ' + problems.join(' — ');
   } else {
     render(verses);
     if (countEl) { countEl.textContent = ar(verses.length) + ' آية · كل آية مرقّمة بعلامتها'; }
