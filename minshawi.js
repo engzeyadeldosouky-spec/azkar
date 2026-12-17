@@ -243,6 +243,13 @@
       var st = state.stamps[i];
       if (t >= st.from && t < st.to) { idx = st.key ? parseInt(String(st.key).split(':')[1], 10) : i + 1; break; }
     }
+    /* أول ثانية أو ثانيتين من التلاوة بتكون قبل أول توقيت، فالصندوق العائم
+       ما كانش يظهر غير بعدها. بنعتبر أول آية هي الحالية من أول لحظة تشغيل. */
+    if (idx < 0 && !el.audio.paused && state.stamps.length) {
+      var st0 = state.stamps[0];
+      idx = st0 && st0.key ? parseInt(String(st0.key).split(':')[1], 10) : 1;
+      if (!idx || idx < 1) { idx = 1; }
+    }
     if (idx === state.liveVerse) { return; }
     state.liveVerse = idx;
     state.verses.forEach(function (v) {
@@ -362,7 +369,7 @@
     paintWave();
   });
 
-  el.audio.addEventListener('play', function () { el.pPlay.textContent = '❚❚'; el.pPlay.setAttribute('aria-label', 'إيقاف مؤقت'); });
+  el.audio.addEventListener('play', function () { el.pPlay.textContent = '❚❚'; el.pPlay.setAttribute('aria-label', 'إيقاف مؤقت'); markVerse(); });
   el.audio.addEventListener('pause', function () { el.pPlay.textContent = '▶'; el.pPlay.setAttribute('aria-label', 'تشغيل'); announceAyah(0); });
   el.audio.addEventListener('loadedmetadata', function () { el.pDur.textContent = mmss(el.audio.duration); });
   el.audio.addEventListener('timeupdate', function () {
