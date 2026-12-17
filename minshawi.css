@@ -667,7 +667,6 @@ body { font-size: 1rem; }
    «المصحف المرتل» مكتوب في القائمة الجانبية وهو العنصر المفتوح أصلًا، فالسطر
    اللي فوق البايو (العنوان + عدّاد التسجيلات + الشرح) اتشال. العناصر باقية
    في الـHTML لأن الجافاسكربت بيكتب فيها، بس مش ظاهرة. */
-.mnsh-sechead,
-.mnsh-intro__text { display: none; }
+.mnsh-sechead { display: none; }
 
 .mnsh-intro { margin-top: 0; }

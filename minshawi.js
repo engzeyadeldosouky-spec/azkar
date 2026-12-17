@@ -55,7 +55,8 @@
   };
   if (!el.list) { return; }
 
-  var state = { section: (SECTIONS[0] && SECTIONS[0].id) || '', q: '', playing: null, stamps: [], offset: 0, verses: [], liveVerse: -1, quranLoading: false };
+  var forcedSec = (/[?&]sec=([a-z0-9-]+)/.exec(location.search) || [])[1];
+  var state = { section: (forcedSec && SECTIONS.some(function (x) { return x.id === forcedSec; }) ? forcedSec : (SECTIONS[0] && SECTIONS[0].id) || ''), q: '', playing: null, stamps: [], offset: 0, verses: [], liveVerse: -1, quranLoading: false };
 
   function sectionById(id) {
     for (var i = 0; i < SECTIONS.length; i++) { if (SECTIONS[i].id === id) { return SECTIONS[i]; } }
