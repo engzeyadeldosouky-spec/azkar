@@ -189,55 +189,21 @@ body {
   scrollbar-width: none;
 }
 .switch::-webkit-scrollbar { display: none; }
-/* الصفّ بيلفّ بدل ما يتقصّ منه عنصر: على الشاشة الواسعة سطرين، وعلى الموبايل
-   سطرين أو تلاتة بأزرار أصغر. مفيش عنصر مستخبى ولا مقصوص، ومافيش سحب
-   أفقي محتاج دليل. */
-@media (min-width: 48rem) {
-  .switch {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    row-gap: 0.3rem;
-  }
-  .switch.is-scroll {
-    justify-content: center;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-@media (max-width: 34rem) {
-  .switch {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    row-gap: 0.22rem;
-    padding: 0.26rem;
-    border-radius: 1.2rem;
-  }
-  .switch.is-scroll {
-    justify-content: center;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .switch__btn {
-    padding: 0.3rem 0.46rem;
-    font-size: 0.7rem;
-  }
-  .switch { gap: 0.1rem; }
-}
 
 /* لمّا الصفّ يطول عن الشاشة: يبدأ من أوّل عنصر (مش من النصّ) ويتلاشى طرفاه */
 .switch.is-scroll {
   justify-content: flex-start;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.9rem, #000 calc(100% - 1.9rem), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 1.9rem, #000 calc(100% - 1.9rem), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.7rem, #000 calc(100% - 2.7rem), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 2.7rem, #000 calc(100% - 2.7rem), transparent 100%);
 }
 /* آخر الصفّ عند أوّله: مفيش محتوى على اليمين، فالتلاشي على الشمال وحده (والعكس) */
 .switch.is-scroll.is-start {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.9rem, #000 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 1.9rem, #000 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.7rem, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 2.7rem, #000 100%);
 }
 .switch.is-scroll.is-end {
-  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.9rem), transparent 100%);
-  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.9rem), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.7rem), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.7rem), transparent 100%);
 }
 
 .switch__btn {
