@@ -1,3 +1,21 @@
+/* خطّ العرض: Cairo 900 (رخصة OFL) للعناوين فقط — مش لنصّ القرآن. */
+@font-face {
+  font-family: "Binyan Display";
+  src: url("fonts/cairo-900-arabic.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E, U+2010-2011, U+0660-0669;
+}
+
+.mnsh-sechead__title,
+.mnsh-links__title,
+.mnsh-fact__y {
+  font-family: "Binyan Display", var(--ui);
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
 @font-face {
   font-family: "Binyan Quran";
   src: url("fonts/kfgqpc-hafs-uthmanic.woff2") format("woff2");
@@ -571,3 +589,65 @@
 }
 
 .mnsh-bio__src a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
+
+/* ---------- صورة الشيخ وسيرته جنب بعض ---------- */
+
+.mnsh-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.mnsh-intro__media { display: flex; justify-content: center; }
+
+.mnsh-bio {
+  margin-top: 0;
+  padding: 0.85rem 0.95rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-inline-start: 2px solid var(--line-gold);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface), var(--surface-strong));
+}
+
+.mnsh-bio__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin: 0 0 0.7rem;
+  padding: 0 0 0.7rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.mnsh-fact { margin: 0; display: grid; gap: 0.1rem; }
+
+.mnsh-fact__y {
+  font-size: clamp(1.45rem, 1.15rem + 1vw, 1.85rem);
+  line-height: 1.35;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+}
+
+.mnsh-fact__l {
+  font-family: var(--ui);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 62rem) {
+  /* في الديسكتوب: الصورة في عمود ضيّق يمين، والسيرة كلها جنبها في العمود الواسع. */
+  .mnsh-intro {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0.7rem 0.9rem;
+    align-items: start;
+  }
+  .mnsh-intro__img { max-width: 6.5rem; }
+  .mnsh-intro__media { grid-column: 1; grid-row: 1 / span 2; justify-content: flex-start; }
+  .mnsh-intro__text { grid-column: 2; grid-row: 1; font-size: 0.78rem; line-height: 1.8; }
+  .mnsh-intro__text p { margin-bottom: 0; }
+  .mnsh-bio { grid-column: 2; grid-row: 2; }
+  .mnsh-bio__facts { justify-content: flex-start; gap: 0.3rem 1.1rem; }
+  .mnsh-bio__text { font-size: 0.82rem; line-height: 1.85; }
+}
