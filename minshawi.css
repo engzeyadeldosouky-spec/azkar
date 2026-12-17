@@ -129,23 +129,27 @@
 
 .mnsh-intro {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
   gap: 0.8rem;
   margin: 0.7rem 0 0.9rem;
-  padding: 0.75rem 0.8rem;
+  padding: 0.8rem;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius);
   background: var(--surface);
 }
 .mnsh-intro__img {
   flex: 0 0 auto;
-  width: 4.6rem;
+  width: 100%;
+  max-width: 16rem;
   height: auto;
-  border-radius: 0.7rem;
+  border-radius: 0.8rem;
   border: 1px solid var(--line-gold);
   object-fit: cover;
 }
+.mnsh-intro__img--wide { max-width: 21rem; }
 .mnsh-intro__text {
+  width: 100%;
   min-width: 0;
   font-family: var(--ui);
   font-size: 0.84rem;
@@ -211,7 +215,7 @@
 
 /* ---------- قائمة التلاوات ---------- */
 
-.mnsh-list { display: grid; gap: 0.4rem; }
+.mnsh-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
 
 .mnsh-row {
   display: flex;
@@ -402,6 +406,7 @@
   .mnsh-shell { grid-template-columns: 17.5rem 1fr; }
   .mnsh-side { position: sticky; top: 0.8rem; }
   .mnsh-side__word { max-width: 15rem; }
-  .mnsh-intro__img { width: 7rem; }
+  .mnsh-intro__img { max-width: 18rem; }
+  .mnsh-intro__img--wide { max-width: 24rem; }
   .mnsh-quran__body { max-height: 26rem; }
 }

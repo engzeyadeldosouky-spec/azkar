@@ -109,6 +109,9 @@
     var huw = state.section === 'mukhtara';
     el.introImg.src = huw ? 'mnsh-huwayni.jpg' : 'mnsh-portrait.jpg';
     el.introImg.alt = huw ? 'الشيخ أبو إسحاق الحويني' : 'الشيخ محمد صديق المنشاوي';
+    el.introImg.width = huw ? 720 : 541;
+    el.introImg.height = huw ? 540 : 567;
+    el.introImg.classList.toggle('mnsh-intro__img--wide', huw);
 
     var html = '';
     rows.forEach(function (a) {
