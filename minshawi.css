@@ -567,6 +567,11 @@ body { font-size: 1rem; }
 
 .mnsh-bio[hidden] { display: none; }
 
+/* تلاوات مختارة: الصورة لصاحب الاختيار، وكلام سيرة المنشاوي مش مكانه هنا. */
+.mnsh-bio.is-huwayni .mnsh-bio__facts,
+.mnsh-bio.is-huwayni .mnsh-bio__text,
+.mnsh-bio.is-huwayni .mnsh-bio__src { display: none; }
+
 .mnsh-bio::after { content: ""; display: block; clear: both; }
 
 .mnsh-bio__years {

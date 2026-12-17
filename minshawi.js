@@ -117,7 +117,12 @@
     el.introImg.height = huw ? 540 : 567;
     el.introImg.classList.toggle('mnsh-intro__img--wide', huw);
     var bio = document.getElementById('mnsh-bio');
-    if (bio) { bio.hidden = huw; }
+    if (bio) {
+      /* في «تلاوات مختارة» بنسيب الصورة (صورة الشيخ الحويني) ظاهرة، وبنخفي
+         كلام سيرة المنشاوي بس. */
+      bio.hidden = false;
+      bio.classList.toggle('is-huwayni', huw);
+    }
 
     var html = '';
     rows.forEach(function (a) {
