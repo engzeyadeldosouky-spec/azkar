@@ -287,6 +287,40 @@ function adminLessons(request, url) {
 
 /* الأرقام: العدّاد بياخد المفتاح في الـ URL، فبنحطه إحنا على الخادم بدل ما
    المتصفح يحطه (كان بيتسجّل في سجلات الطلبات). */
+/* ---------- أرقام العدّاد العلنية — مقفولة دلوقتي ----------
+
+   الهدف: صف الأرقام في /minshawi (إجمالي الزيارات + المتصفحون الآن) من غير
+   كشف أي سرّ ولا أي كوكي. المسار ده بيرجّع رقمين مجرّدين وبس.
+
+   **الحالة: مقفول.** ما بيرجّعش أرقام غير لما الحاجتين دول يتعملوا:
+     1) عامل binyan-analytics ينشر مسار عام GET /api/public بيرجّع {visits, now}.
+        كود العامل مش في الريبو ده، فلازم حد عنده وصول لحساب كلاودفلير يضيفه.
+     2) في إعدادات مشروع الصفحات (Pages → Settings → Environment variables)
+        يتضاف متغيّر PUBLIC_STATS = on.
+
+   قبل كده المسار بيرجّع 503 {disabled:true}، والصفحة ما بتحاولش تجيب أرقام
+   أصلاً، فما فيش خانة فاضية ولا رقم وهمي في الواجهة. */
+function publicStats(context) {
+  var env = (context && context.env) || {};
+  if (String(env.PUBLIC_STATS || '') !== 'on') {
+    return Promise.resolve(json({ ok: false, disabled: true, error: 'public_stats_off' }, 503));
+  }
+  return fetch(ANALYTICS_WORKER + '/api/public', {
+    headers: { 'Accept': 'application/json' },
+    cf: { cacheTtl: 60 }
+  }).then(function (res) {
+    if (!res || !res.ok) { return json({ ok: false, error: 'upstream_' + (res ? res.status : 'none') }, 502); }
+    return res.json().then(function (d) {
+      var visits = Number(d && d.visits), now = Number(d && d.now);
+      if (!isFinite(visits) || !isFinite(now) || visits < 0 || now < 0) {
+        return json({ ok: false, error: 'bad_upstream' }, 502);
+      }
+      return json({ ok: true, visits: Math.round(visits), now: Math.round(now) }, 200,
+        { 'Cache-Control': 'public, max-age=60' });
+    });
+  });
+}
+
 function analytics(request, url, endpoint) {
   var code = adminCode(request);
   if (!code) { return Promise.resolve(json({ ok: false, error: 'admin_required' }, 401)); }
@@ -347,6 +381,7 @@ export function onRequest(context) {
     return json({ ok: true }, 200, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
   } else if (path === MNSH_TIMINGS_PATH && method === 'GET') { run = mnshTimings(url); }
   else if (path === ADMIN_PATH + '/lessons') { run = adminLessons(request, url); }
+  else if (path === '/api/public-stats' && method === 'GET') { run = publicStats(context); }
   else if (path === ADMIN_PATH + '/stats' && method === 'GET') { run = analytics(request, url, '/api/summary'); }
   else if (path === ADMIN_PATH + '/visitors' && method === 'GET') { run = analytics(request, url, '/api/visitors'); }
   else { return json({ ok: false, error: 'not_found' }, 404); }
