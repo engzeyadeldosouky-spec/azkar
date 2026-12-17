@@ -18,6 +18,8 @@
   /* المحتوى: مكتبة الأحاديث في ward-data.js — النصّ والشرح والدرجة من
      موسوعة الحديث Hadeethenc، والكتاب ورقم الحديث من ترقيم sunnah.com.
      ما فيش هنا نص ولا شرح مكتوب من غير مصدر. */
+  var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
   var RAW = (window.WARD_ITEMS || []);
   var ITEMS = RAW.map(function (r) {
     return {
@@ -41,7 +43,6 @@
 
   /* ---------- أدوات ---------- */
 
-  var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
   function ar(n) {
     return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
