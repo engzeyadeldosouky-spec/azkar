@@ -178,11 +178,13 @@
 
   function loadStamps(sync, asset) {
     state.stamps = [];
-    state.offset = sync.offset || 0;
-    if (!sync) {
+    /* مش كل تسجيل عنده توقيتات: sync ممكن يكون null، فمنقيسش offset قبل ما نتأكد. */
+    if (!sync || !sync.rec || !sync.surah) {
+      state.offset = 0;
       el.quranNote.textContent = 'التظليل غير متاح لهذا التسجيل، والنص معروض للقراءة';
       return;
     }
+    state.offset = sync.offset || 0;
     el.quranNote.textContent = '…';
     fetch('/api/mnsh/timings?rec=' + sync.rec + '&surah=' + sync.surah)
       .then(function (r) { return r.json(); })
