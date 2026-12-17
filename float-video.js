@@ -373,10 +373,11 @@
     var res = { size0: state.size };
     function W() { return Math.round(root.getBoundingClientRect().width); }
     function L() { var r = root.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }
-    function pev(el, type, x, y, extra) {
-      var o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0 };
-      if (extra) { for (var k in extra) { o[k] = extra[k]; } }
-      el.dispatchEvent(new PointerEvent(type, o));
+    function pev(el, type, x, y) {
+      el.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, clientX: x, clientY: y,
+        pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0
+      }));
     }
     function tap(el) {
       var r = el.getBoundingClientRect();
@@ -385,34 +386,44 @@
       pev(el, 'pointerup', x, y);
       el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
     }
+    var steps = [];
     res.w0 = W();
-    tap(growBtn); res.w1 = W(); res.s1 = state.size;
-    tap(growBtn); res.w2 = W(); res.s2 = state.size;
-    tap(shrinkBtn); res.w3 = W(); res.s3 = state.size;
+    steps.push([function () { tap(growBtn); }, function () { res.w1 = W(); res.s1 = state.size; }]);
+    steps.push([function () { tap(growBtn); }, function () { res.w2 = W(); res.s2 = state.size; }]);
+    steps.push([function () { tap(shrinkBtn); }, function () { res.w3 = W(); res.s3 = state.size; }]);
+    steps.push([function () {
+      var sr = stage.getBoundingClientRect();
+      res.before = L();
+      pev(stage, 'pointermove', sr.left + 40, sr.top + 20);
+      pev(stage, 'pointermove', sr.left + 120, sr.top + 80);
+      res.hoverMoved = (L()[0] !== res.before[0] || L()[1] !== res.before[1]);
+    }, function () { }]);
+    steps.push([function () {
+      var sr = stage.getBoundingClientRect();
+      pev(stage, 'pointerdown', sr.left + 30, sr.top + 30);
+      res.p1 = L();
+      pev(window, 'pointermove', sr.left + 130, sr.top + 90);
+      res.p2 = L();
+      pev(window, 'pointerup', sr.left + 130, sr.top + 90);
+      res.dragDx = res.p2[0] - res.p1[0];
+      res.dragDy = res.p2[1] - res.p1[1];
+    }, function () {
+      var p3 = L();
+      pev(window, 'pointermove', 40, 40);
+      var p4 = L();
+      res.movedAfterUp = (p3[0] !== p4[0] || p3[1] !== p4[1]);
+      res.dragging = !!dragging;
+      document.documentElement.setAttribute('data-fvtest', JSON.stringify(res));
+    }]);
 
-    /* حركة مؤشّر من غير ما يكون مضغوط: مفيش حركة للمشغّل. */
-    var before = L();
-    var sr = stage.getBoundingClientRect();
-    pev(stage, 'pointermove', sr.left + 40, sr.top + 20);
-    pev(stage, 'pointermove', sr.left + 120, sr.top + 80);
-    res.hoverMoved = (L()[0] !== before[0] || L()[1] !== before[1]);
-
-    /* سحب حقيقي: نزول، حركة، رفع. */
-    pev(stage, 'pointerdown', sr.left + 30, sr.top + 30);
-    var p1 = L();
-    pev(window, 'pointermove', sr.left + 130, sr.top + 90);
-    var p2 = L();
-    pev(window, 'pointerup', sr.left + 130, sr.top + 90);
-    res.dragDx = p2[0] - p1[0];
-    res.dragDy = p2[1] - p1[1];
-
-    /* بعد الرفع: حركة المؤشّر ما بتحرّكش المشغّل. */
-    var p3 = L();
-    pev(window, 'pointermove', sr.left + 400, sr.top + 300);
-    var p4 = L();
-    res.movedAfterUp = (p3[0] !== p4[0] || p3[1] !== p4[1]);
-    res.dragging = !!dragging;
-    document.documentElement.setAttribute('data-fvtest', JSON.stringify(res));
+    var i = 0;
+    function next() {
+      if (i >= steps.length) { return; }
+      var step = steps[i++];
+      step[0]();
+      window.setTimeout(function () { step[1](); next(); }, 500);
+    }
+    next();
   }
 
   if (document.readyState === 'loading') {
