@@ -334,7 +334,7 @@
     if (!first) { el.quran.hidden = true; return; }
     loadQuran(function () {
       renderVerses(parseInt(first.n, 10));
-      el.quranNote.textContent = '';
+      el.quranNote.textContent = 'التظليل';
     });
   }
 
