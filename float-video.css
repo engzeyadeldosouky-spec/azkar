@@ -70,6 +70,7 @@
 
 .fv__stage:active { cursor: grabbing; }
 
+.fv__video,
 .fv__img {
   position: absolute;
   inset: 0;
@@ -80,7 +81,9 @@
   pointer-events: none;
 }
 
+.fv__video,
 .fv__img { opacity: 0; transition: opacity 0.6s ease; }
+.fv__video.is-on,
 .fv__img.is-on { opacity: 1; }
 
 /* شريط الأدوات: بيختفي لوحده بعد ثانيتين ونص، وبيرجع مع أي حركة. */
@@ -154,7 +157,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fv, .fv__bar, .fv__img { transition: none; }
+  .fv, .fv__bar, .fv__img, .fv__video { transition: none; }
 }
 
 /* فوق مشغّل التلاوة في /minshawi عشان ما يغطّيهوش. */
