@@ -2935,6 +2935,110 @@ body.has-tl .np { bottom: 9.5rem; }
   height: calc(var(--p, 0) * 100%);
 }
 
+/* ---------- لوحة العدّاد: صندوق صغير مستدير جوّا الكارت، على حرفه الأيمن ----------
+   الشكل اللي جوّها هو نفسه الـ٢٠ شكل (side__col)؛ اللوحة بتلفّه مع الزرار
+   التلاتة (✓ تمّ، ↺ تصفير، ⋮ خيارات). النصّ هو العنصر الأساسي، واللوحة ثانوية. */
+
+.card__counter {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  min-width: 4.05rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.34rem 0.55rem;
+  border: 1px solid rgba(197, 164, 109, 0.22);
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.035);
+  /* طبقة اللمس (.card__hit) بتغطّي الكارت كلّه؛ اللوحة لازم تبقى فوقها
+     عشان الزرار تشتغل، والنقرة على حتّة تانية تفوت للكارت زي ما هي. */
+  pointer-events: auto;
+}
+
+.card__counter-head {
+  display: flex;
+  align-items: center;
+  gap: 0.05rem;
+}
+
+.card__cbtn {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  background: none;
+  margin: 0;
+  padding: 0;
+  width: 1.22rem;
+  height: 1.22rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.45rem;
+  color: rgba(197, 164, 109, 0.95);
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.card__cbtn:hover,
+.card__cbtn:focus-visible {
+  color: var(--ivory);
+  background: rgba(255, 255, 255, 0.07);
+  outline: none;
+}
+.card__cbtn--done { color: var(--gold); font-size: 0.78rem; }
+
+/* العمود جوّا اللوحة أضيق من العمود القديم اللي كان على حرف الكارت */
+.card__counter .card__side {
+  flex: 0 0 2.6rem;
+  width: 2.6rem;
+  min-height: 4.6rem;
+}
+.card__counter .side__n { font-size: 1.35rem; }
+
+.card__counter-menu {
+  position: absolute;
+  z-index: 7;
+  top: 2.05rem;
+  inset-inline-end: 0;
+  min-width: 8.6rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line-gold);
+  border-radius: 0.7rem;
+  background: #1D2A36;
+  box-shadow: 0 12px 26px rgba(12, 19, 26, 0.5);
+  display: grid;
+  gap: 0.1rem;
+}
+.card__counter-menu[hidden] { display: none; }
+.card__counter-item {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--ivory);
+  font-family: var(--ui);
+  font-size: 0.8rem;
+  text-align: start;
+  padding: 0.42rem 0.5rem;
+  border-radius: 0.45rem;
+  cursor: pointer;
+}
+.card__counter-item:hover,
+.card__counter-item:focus-visible {
+  background: rgba(255, 255, 255, 0.07);
+  outline: none;
+}
+
+@media (max-width: 26rem) {
+  .card__counter .card__side { flex-basis: 2.2rem; width: 2.2rem; min-height: 3.7rem; }
+  .card__counter .side__n { font-size: 1.15rem; }
+  .card__cbtn { width: 1.35rem; height: 1.35rem; font-size: 0.76rem; }
+}
+
 /* ١ — محدَّد */
 [data-cstyle="1"] .side__col { border-color: var(--line-gold); }
 

@@ -396,10 +396,102 @@
     col.appendChild(sideTot);
     side.appendChild(col);
 
+    /* لوحة العدّاد: صندوق صغير مستدير جوّا الكارت نفسه، على حرفه الأيمن.
+       الشكل اللي جوّاه هو نفسه الـ٢٠ شكل (side__col)، والزرار التلاتة فوقه. */
+    var panel = document.createElement('div');
+    panel.className = 'card__counter';
+
+    var phead = document.createElement('div');
+    phead.className = 'card__counter-head';
+
+    var pDone = document.createElement('button');
+    pDone.type = 'button';
+    pDone.className = 'card__cbtn card__cbtn--done';
+    pDone.textContent = '✓';
+    pDone.setAttribute('aria-label', T('تمّ الذكر'));
+    pDone.title = T('تمّ الذكر');
+    pDone.addEventListener('click', function () {
+      setCount(entry.n, entry.count);
+      live.textContent = T('تمّ الذكر رقم {n}', { n: fmt(entry.n) });
+    });
+
+    var pReset = document.createElement('button');
+    pReset.type = 'button';
+    pReset.className = 'card__cbtn';
+    pReset.textContent = '↺';
+    pReset.setAttribute('aria-label', T('تصفير عدّاد الذكر'));
+    pReset.title = T('تصفير العدّاد');
+    pReset.addEventListener('click', function () {
+      setCount(entry.n, 0);
+      live.textContent = T('أُعيد عدّاد الذكر رقم {n}', { n: fmt(entry.n) });
+    });
+
+    var pMenuBtn = document.createElement('button');
+    pMenuBtn.type = 'button';
+    pMenuBtn.className = 'card__cbtn';
+    pMenuBtn.textContent = '⋮';
+    pMenuBtn.setAttribute('aria-label', T('خيارات العدّاد'));
+    pMenuBtn.setAttribute('aria-expanded', 'false');
+    pMenuBtn.title = T('خيارات');
+
+    var pMenu = document.createElement('div');
+    pMenu.className = 'card__counter-menu';
+    pMenu.hidden = true;
+
+    var mReset = document.createElement('button');
+    mReset.type = 'button';
+    mReset.className = 'card__counter-item';
+    mReset.textContent = T('تصفير العدّاد');
+    mReset.addEventListener('click', function () {
+      setCount(entry.n, 0);
+      live.textContent = T('أُعيد عدّاد الذكر رقم {n}', { n: fmt(entry.n) });
+      closeMenu();
+    });
+
+    var mCopy = document.createElement('button');
+    mCopy.type = 'button';
+    mCopy.className = 'card__counter-item';
+    mCopy.textContent = T('نسخ الذكر');
+    mCopy.addEventListener('click', function () {
+      var txt = text.textContent || '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt);
+          live.textContent = T('نُسخ الذكر');
+        }
+      } catch (e) { /* المتصفح منع النسخ: بنسكت، ما فيش ضرر */ }
+      closeMenu();
+    });
+
+    function closeMenu() {
+      pMenu.hidden = true;
+      pMenuBtn.setAttribute('aria-expanded', 'false');
+      panel.classList.remove('is-menu');
+    }
+
+    pMenuBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var open = pMenu.hidden;
+      pMenu.hidden = !open;
+      pMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.classList.toggle('is-menu', open);
+    });
+
+    pMenu.appendChild(mReset);
+    pMenu.appendChild(mCopy);
+
+    phead.appendChild(pDone);
+    phead.appendChild(pReset);
+    phead.appendChild(pMenuBtn);
+
+    panel.appendChild(phead);
+    panel.appendChild(side);
+    panel.appendChild(pMenu);
+
     var row = document.createElement('div');
     row.className = 'card__row';
+    row.appendChild(panel);
     row.appendChild(text);
-    row.appendChild(side);
 
     var foot = document.createElement('div');
     foot.className = 'card__foot';
