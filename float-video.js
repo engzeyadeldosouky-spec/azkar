@@ -371,7 +371,7 @@
   /* فحص داخلي مؤقت: ?fvselftest=1 يبعت أحداث المؤشّر الحقيقية ويقيس النتيجة. */
   function selfTest() {
     var res = { size0: state.size };
-    function W() { return Math.round(root.getBoundingClientRect().width); }
+    function W() { return root.offsetWidth; }
     function L() { var r = root.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }
     function pev(el, type, x, y) {
       el.dispatchEvent(new PointerEvent(type, {
@@ -395,6 +395,7 @@
       res.attr3 = root.getAttribute('data-size');
       res.var3 = getComputedStyle(root).getPropertyValue('--fv-w').trim();
       res.inlineW = root.style.width || '(none)';
+      res.computed = getComputedStyle(root).width;
     }]);
     steps.push([function () { }, function () { res.w3b = W(); res.attr3b = root.getAttribute('data-size'); }]);
     steps.push([function () {
@@ -427,7 +428,7 @@
       if (i >= steps.length) { return; }
       var step = steps[i++];
       step[0]();
-      window.setTimeout(function () { step[1](); next(); }, 500);
+      window.setTimeout(function () { step[1](); next(); }, 1600);
     }
     next();
   }
