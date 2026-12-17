@@ -189,6 +189,21 @@ body {
   scrollbar-width: none;
 }
 .switch::-webkit-scrollbar { display: none; }
+/* على الشاشات الواسعة: الصفّ يلفّ على سطرين بدل ما يتقصّ منه عنصر.
+   على الموبايل بيفضل سطر واحد بيتحرّك، والتلاشي على الطرفين هو الدليل. */
+@media (min-width: 48rem) {
+  .switch {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    row-gap: 0.3rem;
+  }
+  .switch.is-scroll {
+    justify-content: center;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 /* لمّا الصفّ يطول عن الشاشة: يبدأ من أوّل عنصر (مش من النصّ) ويتلاشى طرفاه */
 .switch.is-scroll {
   justify-content: flex-start;

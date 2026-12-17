@@ -53,12 +53,61 @@
      للصفحة كلها (مافيش تغيير في منتصف الجلسة). ما بنحفظوش في المتصفح لأنها
      معاينة، والاختيار النهائي هيحلّ محلّها. */
   var PREVIEW_STYLE = 1 + Math.floor(Math.random() * 20);
-  var previewChip = document.getElementById('preview-chip');
-  var previewReload = document.getElementById('preview-reload');
-  if (previewChip) { previewChip.textContent = 'شكل ' + fmt(PREVIEW_STYLE); }
-  if (previewReload) {
-    previewReload.addEventListener('click', function () { window.location.reload(); });
+
+  /* الشريط ده جوّا index.html، بس لو الزائر جاله قشرة قديمة من كاش عامل
+     الخدمة (صفحة محفوظة قبل ما الشريط يتضاف) كان الزرّ يختفي تمامًا.
+     فبنضمنه من الجافاسكريبت كمان: لو مش موجود، بنبنيه ونربطه. */
+  function previewSvg() {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var a = document.createElementNS(NS, 'path');
+    a.setAttribute('d', 'M20.5 12a8.5 8.5 0 1 1-2.5-6');
+    var b = document.createElementNS(NS, 'path');
+    b.setAttribute('d', 'M20.5 3.5v5h-5');
+    svg.appendChild(a);
+    svg.appendChild(b);
+    return svg;
   }
+
+  function ensurePreviewBar() {
+    var bar = document.getElementById('preview-bar');
+    if (bar) { return; }
+    var mast = document.querySelector('.masthead');
+    if (!mast) { return; }
+    bar = document.createElement('div');
+    bar.className = 'preview';
+    bar.id = 'preview-bar';
+    var chip = document.createElement('span');
+    chip.className = 'preview__chip';
+    chip.id = 'preview-chip';
+    chip.textContent = 'شكل ' + fmt(PREVIEW_STYLE);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preview__reload';
+    btn.id = 'preview-reload';
+    btn.setAttribute('aria-label', T('إعادة تحميل الصفحة لتجربة شكل آخر للعدّاد'));
+    btn.title = T('إعادة تحميل لتجربة شكل آخر');
+    btn.appendChild(previewSvg());
+    btn.addEventListener('click', function () { window.location.reload(); });
+    bar.appendChild(chip);
+    bar.appendChild(btn);
+    mast.insertBefore(bar, mast.firstChild);
+  }
+
+  function wirePreviewBar() {
+    ensurePreviewBar();
+    var chip = document.getElementById('preview-chip');
+    var btn = document.getElementById('preview-reload');
+    if (chip) { chip.textContent = 'شكل ' + fmt(PREVIEW_STYLE); }
+    if (btn && !btn._wired) {
+      btn._wired = true;
+      btn.addEventListener('click', function () { window.location.reload(); });
+    }
+  }
+  wirePreviewBar();
 
   /* الأقسام الممكنة هي التبويبات اللي في الصفحة نفسها، مفيش قايمة تانية.
      «النهاردة» مش تبويب، فمينفعش يبقى حالة توصلها — لا بالكيبورد ولا بالهاش
@@ -1091,6 +1140,7 @@
 
   function setView(view) {
     if (ensureDay()) { paintAll(); }
+    wirePreviewBar();
     if (!isView(view)) { return; }
     state.view = view;
     var section = hasSection(view);
