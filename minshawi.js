@@ -193,7 +193,7 @@
       if (cityEl) {
         var list = (d.cities || []).filter(function (x) { return x && (x.c || x.k) && x.n > 0; });
         if (list.length) {
-          var parts = list.map(function (x) { return placeName(x.c, x.k) + ' · ' + ar(x.n); });
+          var parts = list.map(function (x) { return ar(x.n) + ' ' + placeName(x.c, x.k); });
           cityEl.innerHTML = '<b class="mnsh-stat__citylbl">' + parts.join(' · ') + '</b>' +
             '<span class="mnsh-stat__caveat">تقدير تقريبي من مزوّد الإنترنت</span>';
           cityEl.hidden = false;
