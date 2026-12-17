@@ -390,7 +390,13 @@
     res.w0 = W();
     steps.push([function () { tap(growBtn); }, function () { res.w1 = W(); res.s1 = state.size; }]);
     steps.push([function () { tap(growBtn); }, function () { res.w2 = W(); res.s2 = state.size; }]);
-    steps.push([function () { tap(shrinkBtn); }, function () { res.w3 = W(); res.s3 = state.size; }]);
+    steps.push([function () { tap(shrinkBtn); }, function () {
+      res.w3 = W(); res.s3 = state.size;
+      res.attr3 = root.getAttribute('data-size');
+      res.var3 = getComputedStyle(root).getPropertyValue('--fv-w').trim();
+      res.inlineW = root.style.width || '(none)';
+    }]);
+    steps.push([function () { }, function () { res.w3b = W(); res.attr3b = root.getAttribute('data-size'); }]);
     steps.push([function () {
       var sr = stage.getBoundingClientRect();
       res.before = L();
