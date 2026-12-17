@@ -173,7 +173,9 @@
   flex: 0 0 auto;
   width: 100%;
   max-width: 11rem;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
   border-radius: 0.8rem;
   border: 1px solid var(--line-gold);
   object-fit: cover;
@@ -606,6 +608,7 @@
 .mnsh-intro__media {
   float: right;
   width: 8rem;
+  aspect-ratio: 1 / 1.25;
   margin: 0 0 0.5rem 0.75rem;
 }
 
