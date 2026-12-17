@@ -122,6 +122,25 @@
     if (!c) { return ''; }
     return CITY_AR[c] || c;
   }
+  var COUNTRY_AR = {
+    EG: 'مصر', SA: 'السعودية', AE: 'الإمارات', KW: 'الكويت', QA: 'قطر', BH: 'البحرين', OM: 'عمان',
+    JO: 'الأردن', LB: 'لبنان', SY: 'سوريا', PS: 'فلسطين', IQ: 'العراق', YE: 'اليمن', SD: 'السودان',
+    LY: 'ليبيا', TN: 'تونس', DZ: 'الجزائر', MA: 'المغرب', MR: 'موريتانيا', SO: 'الصومال',
+    TR: 'تركيا', US: 'أمريكا', GB: 'بريطانيا', DE: 'ألمانيا', FR: 'فرنسا', CA: 'كندا',
+    NL: 'هولندا', SE: 'السويد', AU: 'أستراليا', MY: 'ماليزيا', ID: 'إندونيسيا', PK: 'باكستان',
+    IN: 'الهند', NG: 'نيجيريا', ZA: 'جنوب أفريقيا', BR: 'البرازيل', RU: 'روسيا', CN: 'الصين'
+  };
+  function countryName(k) {
+    if (!k) { return ''; }
+    return COUNTRY_AR[String(k).toUpperCase()] || String(k).toUpperCase();
+  }
+  /* «المدينة، البلد» — ولو المدينة مش معروفة يبقى البلد لوحده. */
+  function placeName(c, k) {
+    var city = cityName(c);
+    var country = countryName(k);
+    if (city && country) { return city + '، ' + country; }
+    return city || country || '';
+  }
 
   var liveStatsStarted = false;
   function paintLiveStats() {
@@ -167,9 +186,9 @@
       }
       var cityEl = document.getElementById('mnsh-stat-cities');
       if (cityEl) {
-        var list = (d.cities || []).filter(function (x) { return x && x.c && x.n > 0; });
+        var list = (d.cities || []).filter(function (x) { return x && (x.c || x.k) && x.n > 0; });
         if (list.length) {
-          var parts = list.map(function (x) { return cityName(x.c) + ' ' + ar(x.n); });
+          var parts = list.map(function (x) { return placeName(x.c, x.k) + ' · ' + ar(x.n); });
           cityEl.innerHTML = '<b class="mnsh-stat__citylbl">' + parts.join(' · ') + '</b>' +
             '<span class="mnsh-stat__caveat">تقدير تقريبي من مزوّد الإنترنت</span>';
           cityEl.hidden = false;
