@@ -177,6 +177,7 @@
     el.quran.hidden = false;
     state.verses = Array.prototype.slice.call(el.quranBody.querySelectorAll('.v'));
     state.liveVerse = -1;
+    announceAyah(0);
   }
 
   function syncFor(assetId, surah) {
@@ -208,6 +209,30 @@
       });
   }
 
+  /* بنبلّغ الصندوق العائم بالآية اللي بتتلا دلوقتي — نفس الآية اللي عليها
+     is-live. نصّها من نفس بيانات المصحف المرسومة في الصفحة. */
+  function announceAyah(idx) {
+    var text = '', name = '', i, v, clone, num;
+    if (idx > 0) {
+      for (i = 0; i < state.verses.length; i++) {
+        if (parseInt(state.verses[i].getAttribute('data-n'), 10) === idx) {
+          v = state.verses[i];
+          clone = v.cloneNode(true);
+          num = clone.querySelector('.ayah');
+          if (num && num.parentNode) { num.parentNode.removeChild(num); }
+          text = (clone.textContent || '').trim();
+          break;
+        }
+      }
+      name = el.quranTab ? (el.quranTab.textContent || '').trim() : '';
+    }
+    try {
+      document.dispatchEvent(new CustomEvent('binyan:ayah', {
+        detail: { verse: idx > 0 ? idx : 0, text: text, surahName: name }
+      }));
+    } catch (e) { }
+  }
+
   function markVerse() {
     if (!state.stamps.length || !state.verses.length) { return; }
     var t = el.audio.currentTime * 1000 - state.offset;
@@ -221,6 +246,7 @@
     state.verses.forEach(function (v) {
       v.classList.toggle('is-live', parseInt(v.getAttribute('data-n'), 10) === idx);
     });
+    announceAyah(idx);
     var live = el.quranBody.querySelector('.v.is-live');
     if (live && live.scrollIntoView) { live.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   }
@@ -335,7 +361,7 @@
   });
 
   el.audio.addEventListener('play', function () { el.pPlay.textContent = '❚❚'; el.pPlay.setAttribute('aria-label', 'إيقاف مؤقت'); });
-  el.audio.addEventListener('pause', function () { el.pPlay.textContent = '▶'; el.pPlay.setAttribute('aria-label', 'تشغيل'); });
+  el.audio.addEventListener('pause', function () { el.pPlay.textContent = '▶'; el.pPlay.setAttribute('aria-label', 'تشغيل'); announceAyah(0); });
   el.audio.addEventListener('loadedmetadata', function () { el.pDur.textContent = mmss(el.audio.duration); });
   el.audio.addEventListener('timeupdate', function () {
     el.pCur.textContent = mmss(el.audio.currentTime);

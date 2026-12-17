@@ -16,7 +16,12 @@
   var VIDS = { 'leaf-01': 1, 'khaer-01': 1 };
   /* أول حاجة تظهر في الصندوق كل مرة تتفتح صفحة، وبعدها الدوران بيكمّل عادي. */
   var FIRST = 'khaer-01';
-  var ALL = POOL.concat(['leaf-01', 'khaer-01']);
+
+  /* الآية المكتوبة تحت الصورة: بتتبع التلاوة اللي شغالة على الموقع نفسه.
+     minshawi.js بيبعت حدث binyan:ayah مع كل آية بتتلا (نفس اللي بيحطّ
+     is-live على الآية)، والنص هنا هو نصّ الآية من بيانات المصحف اللي في
+     الصفحة — مش مكتوب بالإيد. */
+
   var KEY = 'binyan.fv';
   var SESSION = 'binyan.fv.session';
   var ROTATE = 180000;      /* كل ٣ دقايق */
@@ -40,7 +45,7 @@
   if (fresh && narrow) { state.size = 'sm'; }
   var startHidden = state.hidden || (readingPage && narrow && !state.seenReading);
 
-  var root, stage, slots = [], handle, bar, growBtn, shrinkBtn, hideBtn, fullBtn;
+  var root, stage, slots = [], handle, bar, growBtn, shrinkBtn, hideBtn, fullBtn, cap;
   var idleTimer = 0, rotateTimer = 0, preTimer = 0, dragging = null, current = null, awake = false, on = 0;
 
   function read(k, dflt) {
@@ -305,6 +310,34 @@
     return b;
   }
 
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); });
+  }
+
+  /* الآية بتظهر وقت التلاوة بس. أول ما التلاوة تقف أو تخلص، الشريط يختفي
+     بدل ما يفضل نصّ قديم معلّق تحت الصورة. */
+  function setAyah(d) {
+    if (!cap) { return; }
+    var ok = d && d.verse > 0 && d.text;
+    root.classList.toggle('has-ayah', !!ok);
+    if (state.x != null) { applyPlace(); }
+    if (!ok) { cap.textContent = ''; return; }
+    var key = (d.surahName || '') + '|' + d.verse + '|' + d.text;
+    if (cap.getAttribute('data-key') === key) { return; }
+    cap.setAttribute('data-key', key);
+    cap.textContent = '';
+    var p = document.createElement('p');
+    p.className = 'fv__cap-text';
+    p.textContent = d.text;
+    var r = document.createElement('span');
+    r.className = 'fv__cap-ref';
+    r.textContent = (d.surahName ? d.surahName + ' · ' : '') + 'الآية ' + arNum(d.verse);
+    cap.appendChild(p);
+    cap.appendChild(r);
+  }
+
+  document.addEventListener('binyan:ayah', function (e) { setAyah(e.detail); });
+
   function build() {
     root = document.createElement('div');
     root.className = 'fv';
@@ -362,6 +395,11 @@
 
     stage.appendChild(bar);
     root.appendChild(stage);
+
+    cap = document.createElement('div');
+    cap.className = 'fv__cap';
+    cap.setAttribute('dir', 'rtl');
+    root.appendChild(cap);
 
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('pointerenter', wake);

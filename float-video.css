@@ -124,6 +124,61 @@
 .fv__btn:focus-visible { outline: 1px solid #c8a45c; outline-offset: 1px; }
 .fv__btn[disabled] { opacity: 0.32; cursor: default; }
 
+/* شريط الآية: تحت الصورة، جوه الصندوق، على الأسود اللي تحت المشهد.
+   بيظهر وقت التلاوة بس، وبيختفي أول ما الصوت يقف. */
+.fv__cap {
+  display: none;
+  padding: 0.42rem 0.55rem 0.5rem;
+  background: linear-gradient(180deg, #0a1017 0%, #0c1620 100%);
+  border-top: 1px solid rgba(200, 164, 92, 0.3);
+  text-align: center;
+  max-height: 9.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.fv__cap::-webkit-scrollbar { width: 0; height: 0; }
+
+.fv.has-ayah .fv__cap { display: block; }
+
+.fv__cap-text {
+  margin: 0;
+  color: #f3ead9;
+  font-family: "KFGQPC Hafs", "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 0.7rem;
+  line-height: 1.95;
+  text-wrap: balance;
+}
+
+.fv__cap-ref {
+  display: block;
+  margin-top: 0.18rem;
+  color: rgba(200, 164, 92, 0.92);
+  font-family: var(--ui, system-ui);
+  font-size: 0.55rem;
+  line-height: 1.5;
+}
+
+.fv[data-size="sm"] .fv__cap-text { font-size: 0.62rem; }
+.fv[data-size="lg"] .fv__cap-text { font-size: 0.84rem; }
+
+/* ملء الشاشة: الصندوق عمود، الصورة تاخد الباقي والشريط تحت. */
+.fv:fullscreen,
+.fv:-webkit-full-screen { display: flex; flex-direction: column; }
+
+.fv:fullscreen .fv__stage,
+.fv:-webkit-full-screen .fv__stage { flex: 1 1 auto; height: auto; }
+
+.fv:fullscreen .fv__cap,
+.fv:-webkit-full-screen .fv__cap { max-height: 32vh; padding: 0.8rem 1rem; }
+
+.fv:fullscreen .fv__cap-text,
+.fv:-webkit-full-screen .fv__cap-text { font-size: 1.15rem; max-width: 62ch; margin-inline: auto; }
+
+.fv:fullscreen .fv__cap-ref,
+.fv:-webkit-full-screen .fv__cap-ref { font-size: 0.72rem; }
+
 /* المقبض اللي بيرجّع المشغّل بعد ما يتخبّى. */
 .fv-handle {
   position: fixed;
@@ -150,6 +205,8 @@
 .fv-handle:hover { border-color: rgba(200, 164, 92, 0.7); }
 
 @media (max-width: 560px) {
+  .fv__cap { max-height: 8rem; padding: 0.38rem 0.45rem 0.45rem; }
+  .fv__cap-text { font-size: 0.66rem; line-height: 1.9; }
   .fv[data-size="sm"] { --fv-w: 150px; }
   .fv[data-size="md"] { --fv-w: 200px; }
   .fv[data-size="lg"] { --fv-w: 300px; }
