@@ -315,7 +315,19 @@ function publicStats(context) {
       if (!isFinite(visits) || !isFinite(now) || visits < 0 || now < 0) {
         return json({ ok: false, error: 'bad_upstream' }, 502);
       }
-      return json({ ok: true, visits: Math.round(visits), now: Math.round(now) }, 200,
+      /* المدن: أعداد مجمّعة بس. بنمرّر اسم المدينة وكود البلد والعدد، وبنسقّط
+         أي حقل تاني جاي من العامل، فمفيش أي معرّف زائر بيوصل للصفحة. */
+      var cities = [];
+      if (Array.isArray(d.cities)) {
+        cities = d.cities.slice(0, 6).map(function (x) {
+          return {
+            c: String((x && x.c) || '').slice(0, 60),
+            k: String((x && x.k) || '').slice(0, 4),
+            n: Math.max(0, Math.round(Number(x && x.n) || 0))
+          };
+        }).filter(function (x) { return x.n > 0; });
+      }
+      return json({ ok: true, visits: Math.round(visits), now: Math.round(now), cities: cities }, 200,
         { 'Cache-Control': 'public, max-age=20' });
     });
   });

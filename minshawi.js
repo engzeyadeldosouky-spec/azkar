@@ -106,6 +106,23 @@
      بتتجاب من /api/public-stats (دالة على نفس النطاق بتكلّم عامل العدّاد على
      الخادم). لو المسار مقفول أو فشل، الصف بيفضل بعدد التسجيلات وبس — مفيش
      رقم وهمي ولا خانة فاضية. */
+  /* أسماء المدن بالعربي زي ما كلاودفلير بترجّعها بالإنجليزي، واللي مش في
+     القايمة بيتعرض زي ما هو. المدينة تقدير من مزوّد الإنترنت، مش عنوان. */
+  var CITY_AR = {
+    'Alexandria': 'الإسكندرية', 'Cairo': 'القاهرة', 'Giza': 'الجيزة', 'Nubaria': 'النوبارية',
+    'Nubariyah': 'النوبارية', 'Tanta': 'طنطا', 'Al Mansurah': 'المنصورة', 'Mansoura': 'المنصورة',
+    'Damanhur': 'دمنهور', 'Kafr el-Sheikh': 'كفر الشيخ', 'Zagazig': 'الزقازيق', 'Banha': 'بنها',
+    'Shubra El Kheima': 'شبرا الخيمة', 'Port Said': 'بورسعيد', 'Suez': 'السويس', 'Ismailia': 'الإسماعيلية',
+    'Luxor': 'الأقصر', 'Aswan': 'أسوان', 'Hurghada': 'الغردقة', 'Asyut': 'أسيوط', 'Sohag': 'سوهاج',
+    'Al Minya': 'المنيا', 'Riyadh': 'الرياض', 'Jeddah': 'جدة', 'Mecca': 'مكة', 'Medina': 'المدينة',
+    'Dubai': 'دبي', 'Doha': 'الدوحة', 'Kuwait City': 'الكويت', 'Amman': 'عمّان', 'Baghdad': 'بغداد',
+    'Casablanca': 'الدار البيضاء', 'Tunis': 'تونس', 'Algiers': 'الجزائر', 'Khartoum': 'الخرطوم'
+  };
+  function cityName(c) {
+    if (!c) { return ''; }
+    return CITY_AR[c] || c;
+  }
+
   var liveStatsStarted = false;
   function paintLiveStats() {
     if (liveStatsStarted || !el.stats || !window.fetch) { return; }
@@ -131,7 +148,8 @@
           '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
             '<path d="M3.6 17.4 9 11.7l3.4 3.2 7.9-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
             '<path d="M15.6 6.9h4.8v4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '</svg><b>—</b> إجمالي الزيارات</span>';
+          '</svg><b>—</b> إجمالي الزيارات</span>' +
+        '<span class="mnsh-stat mnsh-stat--cities" id="mnsh-stat-cities" hidden></span>';
       el.stats.appendChild(row);
       return row;
     }
@@ -146,6 +164,18 @@
       }
       if (visEl && typeof d.visits === 'number' && d.visits >= 0) {
         visEl.querySelector('b').textContent = ar(d.visits);
+      }
+      var cityEl = document.getElementById('mnsh-stat-cities');
+      if (cityEl) {
+        var list = (d.cities || []).filter(function (x) { return x && x.c && x.n > 0; });
+        if (list.length) {
+          var parts = list.map(function (x) { return cityName(x.c) + ' ' + ar(x.n); });
+          cityEl.innerHTML = '<b class="mnsh-stat__citylbl">' + parts.join(' · ') + '</b>' +
+            '<span class="mnsh-stat__caveat">تقدير تقريبي من مزوّد الإنترنت</span>';
+          cityEl.hidden = false;
+        } else {
+          cityEl.hidden = true;
+        }
       }
       return true;
     }

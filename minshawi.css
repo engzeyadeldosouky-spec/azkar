@@ -162,6 +162,17 @@ body { font-size: 1rem; }
 }
 .mnsh-stat--soft { color: var(--ink-faint); }
 .mnsh-stat--live { color: var(--ink-soft, inherit); }
+
+.mnsh-stat--cities {
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.mnsh-stat__citylbl { font-weight: 600; color: var(--ink-soft, inherit); }
+.mnsh-stat__caveat {
+  font-size: 0.9em;
+  color: var(--ink-faint);
+  opacity: 0.85;
+}
 .mnsh-live { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; }
 .mnsh-stat__dot {
   width: 0.45rem;
