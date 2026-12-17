@@ -193,23 +193,32 @@
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
 
+  /* السحب: بيبدأ بس لما الإصبع ينزل على الفيديو نفسه، وبيقف أول ما يترفع.
+     أزرار الشريط مش بتبدأ سحب أبدًا. */
+  function inBar(el) { return !!(el && el.closest && el.closest('.fv__bar')); }
+
   function onDown(e) {
     if (e.button != null && e.button !== 0) { return; }
+    if (inBar(e.target)) { return; }
     var r = root.getBoundingClientRect();
-    dragging = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+    dragging = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
     root.style.transition = 'none';
     wake();
-    try { root.setPointerCapture(e.pointerId); } catch (err) { }
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    if (e.cancelable) { e.preventDefault(); }
   }
 
   function onMove(e) {
     if (!dragging) { return; }
+    if (dragging.id != null && e.pointerId != null && e.pointerId !== dragging.id) { return; }
     dragging.moved = true;
     var r = root.getBoundingClientRect();
     var x = e.clientX - dragging.dx;
     var y = e.clientY - dragging.dy;
-    x = Math.min(Math.max(6, x), window.innerWidth - r.width - 6);
-    y = Math.min(Math.max(6, y), window.innerHeight - r.height - 6);
+    x = Math.min(Math.max(6, x), Math.max(6, window.innerWidth - r.width - 6));
+    y = Math.min(Math.max(6, y), Math.max(6, window.innerHeight - r.height - 6));
     root.style.insetInlineStart = 'auto';
     root.style.insetInlineEnd = 'auto';
     root.style.left = x + 'px';
@@ -222,6 +231,9 @@
     var wasDrag = dragging.moved;
     dragging = null;
     root.style.transition = '';
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
     if (wasDrag) {
       var r = root.getBoundingClientRect();
       state.x = r.left;
@@ -287,8 +299,6 @@
 
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('pointermove', onMove);
-    stage.addEventListener('pointerup', onUp);
-    stage.addEventListener('pointercancel', onUp);
     stage.addEventListener('pointerenter', wake);
     stage.addEventListener('pointermove', wake);
 
@@ -329,6 +339,7 @@
 
   function mkBtn(label, title) {
     var b = document.createElement('button');
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     b.type = 'button';
     b.className = 'fv__btn';
     b.textContent = label;
@@ -357,9 +368,57 @@
   window.addEventListener('pagehide', saveSession);
   window.addEventListener('resize', function () { if (state.x != null) { applyPlace(); } });
 
+  /* فحص داخلي مؤقت: ?fvselftest=1 يبعت أحداث المؤشّر الحقيقية ويقيس النتيجة. */
+  function selfTest() {
+    var res = { size0: state.size };
+    function W() { return Math.round(root.getBoundingClientRect().width); }
+    function L() { var r = root.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }
+    function pev(el, type, x, y, extra) {
+      var o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0 };
+      if (extra) { for (var k in extra) { o[k] = extra[k]; } }
+      el.dispatchEvent(new PointerEvent(type, o));
+    }
+    function tap(el) {
+      var r = el.getBoundingClientRect();
+      var x = r.left + r.width / 2, y = r.top + r.height / 2;
+      pev(el, 'pointerdown', x, y);
+      pev(el, 'pointerup', x, y);
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    }
+    res.w0 = W();
+    tap(growBtn); res.w1 = W(); res.s1 = state.size;
+    tap(growBtn); res.w2 = W(); res.s2 = state.size;
+    tap(shrinkBtn); res.w3 = W(); res.s3 = state.size;
+
+    /* حركة مؤشّر من غير ما يكون مضغوط: مفيش حركة للمشغّل. */
+    var before = L();
+    var sr = stage.getBoundingClientRect();
+    pev(stage, 'pointermove', sr.left + 40, sr.top + 20);
+    pev(stage, 'pointermove', sr.left + 120, sr.top + 80);
+    res.hoverMoved = (L()[0] !== before[0] || L()[1] !== before[1]);
+
+    /* سحب حقيقي: نزول، حركة، رفع. */
+    pev(stage, 'pointerdown', sr.left + 30, sr.top + 30);
+    var p1 = L();
+    pev(window, 'pointermove', sr.left + 130, sr.top + 90);
+    var p2 = L();
+    pev(window, 'pointerup', sr.left + 130, sr.top + 90);
+    res.dragDx = p2[0] - p1[0];
+    res.dragDy = p2[1] - p1[1];
+
+    /* بعد الرفع: حركة المؤشّر ما بتحرّكش المشغّل. */
+    var p3 = L();
+    pev(window, 'pointermove', sr.left + 400, sr.top + 300);
+    var p4 = L();
+    res.movedAfterUp = (p3[0] !== p4[0] || p3[1] !== p4[1]);
+    res.dragging = !!dragging;
+    document.documentElement.setAttribute('data-fvtest', JSON.stringify(res));
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', build);
   } else {
     build();
   }
+  if (/[?&]fvselftest=1/.test(location.search)) { window.setTimeout(selfTest, 600); }
 })();
