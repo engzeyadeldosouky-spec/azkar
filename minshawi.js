@@ -118,8 +118,8 @@
     'Al ‘Āshir min Ramaḑān': 'العاشر من رمضان', 'Bilbays': 'بلبيس', 'Banhā': 'بنها',
     'Ad Dilinjāt': 'الدلنجات', 'Ad Dilinjat': 'الدلنجات', 'Ismailia': 'الإسماعيلية',
     'Al Ismā‘īlīyah': 'الإسماعيلية', 'Zagāzīq': 'الزقازيق', 'Al Qāhirah': 'القاهرة',
-    'San Jose': 'سان هوزيه', 'San Francisco': 'سان فرانسيسكو', 'New York': 'نيويورك',
-    'Ashburn': 'أشبورن', 'Frankfurt am Main': 'فرانكفورت', 'London': 'لندن', 'Paris': 'باريس',
+    'San Jose': 'سان خوسيه', 'San Francisco': 'سان فرانسيسكو', 'New York': 'نيويورك',
+    'Ashburn': 'أشبورن', 'Des Moines': 'دي موين', 'Frankfurt am Main': 'فرانكفورت', 'London': 'لندن', 'Paris': 'باريس',
     'Amsterdam': 'أمستردام', 'Singapore': 'سنغافورة', 'Mumbai': 'مومباي', 'Istanbul': 'إسطنبول',
     'Nubariyah': 'النوبارية', 'Tanta': 'طنطا', 'Al Mansurah': 'المنصورة', 'Mansoura': 'المنصورة',
     'Damanhur': 'دمنهور', 'Kafr el-Sheikh': 'كفر الشيخ', 'Zagazig': 'الزقازيق', 'Banha': 'بنها',
@@ -186,6 +186,15 @@
 
     function paint(d) {
       if (!d || !d.ok) { return false; }
+      /* العدّاد ما ينقصش قدام الزائر: بنحفظ أعلى رقم شفناه في المتصفح، ولو
+         السيرفر رجّع أقل (توزيع KV) بنعرض الأعلى. */
+      try {
+        var mk = 'bn_visits_max';
+        var mx = Number(window.localStorage.getItem(mk) || 0);
+        if (typeof d.visits === 'number') {
+          if (d.visits < mx) { d.visits = mx; } else { window.localStorage.setItem(mk, String(d.visits)); }
+        }
+      } catch (e) { /* التخزين مقفول: نعرض اللي جاي */ }
       ensureRow();
       var nowEl = document.getElementById('mnsh-stat-now');
       var visEl = document.getElementById('mnsh-stat-visits');
