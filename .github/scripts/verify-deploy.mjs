@@ -56,7 +56,7 @@ const REQUIRED_HEADERS = {
 /* صفحات لازم تردّ 200 بمحتوى حقيقي. */
 const PAGES = [
   '/', '/lessons', '/quran', '/salah', '/hadith', '/kutub', '/halia',
-  '/seerah', '/fiqh-ibadat', '/tawasul', '/offline',
+  '/seerah', '/fiqh-ibadat', '/tawasul', '/offline', '/ward',
   /* صفحات موجودة على الإنتاج ومش في المستودع قبل النهاردة: لو النشر سابها
      برّه، الصفحة بترجع 404 والوظيفة تفشل. */
   '/admin', '/lingua', '/tarjama'

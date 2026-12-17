@@ -31,7 +31,7 @@
    */
 'use strict';
 
-var VERSION = '6';
+var VERSION = '7';
 /* نواة الموقع بتتغيّر مع النسخة؛ أما اللي الزائر حفظه بنفسه فمش مربوط
    بالنسخة: ترقية العامل ما ينفعش تمسح كتبه المحفوظة. */
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -71,6 +71,9 @@ var CORE_ALL = [
   'he/daily.js',
   'quran.html',
   'quran.min.js',
+  'ward.html',
+  'ward.css',
+  'ward.js',
   'tilawa.min.js',
   'site.webmanifest'
 ];

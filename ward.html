@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title data-i18n="ورد — بنيان">ورد — بنيان</title>
+<meta name="description" data-i18n-attr="content" data-i18n="ورد: حديث واحد أو ذكر واحد في اليوم، خطوة ورا خطوة، ومراجعة على موعدها. من غير زنّ ومن غير لستة متأخرة." content="ورد: حديث واحد أو ذكر واحد في اليوم، خطوة ورا خطوة، ومراجعة على موعدها. من غير زنّ ومن غير لستة متأخرة.">
+<!-- الهوية والمشاركة: أيقونة الموقع، وبطاقة الرابط، والرابط الأساسي -->
+<meta name="theme-color" content="#18232D">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="بنيان">
+<link rel="manifest" href="site.webmanifest">
+<link rel="canonical" href="https://binyan.pages.dev/ward">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="بنيان">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="ورد — بنيان">
+<meta property="og:description" content="ورد: حديث واحد أو ذكر واحد في اليوم، خطوة ورا خطوة، ومراجعة على موعدها.">
+<meta property="og:url" content="https://binyan.pages.dev/ward">
+<meta property="og:image" content="https://binyan.pages.dev/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="بنيان — مكتبة كتب إسلامية وأذكار">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ورد — بنيان">
+<meta name="twitter:description" content="ورد: حديث واحد أو ذكر واحد في اليوم، خطوة ورا خطوة، ومراجعة على موعدها.">
+<meta name="twitter:image" content="https://binyan.pages.dev/og-image.png">
+<meta name="twitter:image:alt" content="بنيان — مكتبة كتب إسلامية وأذكار">
+<link rel="stylesheet" href="styles.min.css">
+<link rel="stylesheet" href="ward.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h1 class="masthead__title" id="ward-title">ورد</h1>
+    <p class="masthead__note" data-i18n="حديث واحد أو ذكر واحد في اليوم. تقراه، تخفيه، تقوله من حفظك، وبعدها تقيّم نفسك.">حديث واحد أو ذكر واحد في اليوم. تقراه، تخفيه، تقوله من حفظك، وبعدها تقيّم نفسك.</p>
+
+    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
+      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
+      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
+      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
+      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
+      <a class="switch__btn switch__link" href="salah.html" data-i18n="مواقيت الصلاة">مواقيت الصلاة</a>
+      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
+      <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
+      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
+      <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
+    </nav>
+  </header>
+
+  <main class="panel panel--ward">
+    <p class="ward__head">
+      <span class="ward__streak" id="ward-streak"><i aria-hidden="true"></i>لسه مفيش سلسلة</span>
+    </p>
+    <p class="ward__cap">كل يوم: جديد واحد، ومراجعة أو مراجعتين بالكتير. اللي ما دخلش النهاردة بيستنّى بكرة.</p>
+    <div class="ward__bar" aria-hidden="true"><i id="ward-bar-fill"></i></div>
+    <p class="ward__line" id="ward-line" role="status"></p>
+
+    <section class="ward__stage" id="ward-stage" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__source"><a class="footer__link" href="tawasul.html">تواصل</a></p>
+    <p class="footer__source" data-i18n="تقدّمك محفوظ في متصفحك وحده، ويعمل بلا شبكة، ولا يُرسل إلى أي جهة.">تقدّمك محفوظ في متصفحك وحده، ويعمل بلا شبكة، ولا يُرسل إلى أي جهة.</p>
+      <p class="footer__source">العدّاد يسجّل فتح الصفحات وتشغيل الدروس بمعرّف عشوائي محفوظ في المتصفح، من غير استخدام ملفات تعريف الارتباط. وبيتبعت كمان لـPostHog تحليلات للزيارة، ولـSentry أخطاء الصفحة، بنفس الطريقة: بلا ملفات تعريف الارتباط وبلا تسجيل للجلسات.</p>
+  </footer>
+
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script defer src="i18n-data.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="nav.min.js"></script>
+<script defer src="ward.js"></script>
+<script defer src="track.js"></script><script defer src="insights.js"></script><script defer src="sw-register.js"></script>
+</body>
+</html>

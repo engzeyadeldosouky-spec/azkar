@@ -1,0 +1,419 @@
+/* ورد — صفحة حفظ يومية على بنيان.
+   -----------------------------------------------------------------
+   الاسم في مكان واحد: WARD_NAME (العنوان والشارة بيتغيّروا من هنا).
+   الحالة كلها في localStorage تحت مفتاح واحد، مربوطة بالتاريخ المحلي:
+   لكل عنصر موعد مراجعة، ولكل يوم جلسة محفوظة (ترجع زي ما هي لو الصفحة
+   اتعمّلت لها إعادة تحميل، وتتبدّل لوحدها مع يوم جديد).
+
+   القاعدة اللي بتحكم الصفحة: يوم واحد = جديد واحد + مراجعة أو مراجعتين
+   بالكتير. اللي ما دخلش النهاردة بيستنّى بكرة، من غير لستة ولا زنّ. */
+(function () {
+  'use strict';
+
+  var WARD_NAME = 'ورد';
+  var STORE_KEY = 'binyan.ward.v1';
+  var CAP_REVIEWS = 2;
+  var CAP_FRESH = 1;
+  var MAX_GAP = 120;
+
+  /* المحتوى: من بيانات الموقع نفسه.
+     الحديث ومعناه ومعاني كلماته من الموسوعة الحديثية (he/)، والذكر ونصّه
+     وفضله من أذكار الصباح في data.js. لا شرح من غير مصدر. */
+  var ITEMS = [
+    {
+      id: 'hadith-3435',
+      kind: 'حديث',
+      text: 'صلاة الرجل في جماعة تضعف على صلاته في بيته وفي سوقه خمسا وعشرين ضعفًا',
+      count: null,
+      source: 'متفق عليه — رواه البخاري ومسلم، عن أبي هريرة رضي الله عنه.',
+      grade: 'صحيح',
+      explain: {
+        meaning: 'أخبر النبي ﷺ أن صلاة الرجل في جماعة تزيد أجرًا وثوابًا على صلاته في بيته وفي سوقه، أي منفردًا، وأن مقدار الزيادة خمس وعشرون ضعفًا.',
+        meaning2: 'وهذا الفضل مرتب على مجموع العمل: إحسان الوضوء، ثم الخروج إلى المسجد لا يخرجه إلا الصلاة، ثم انتظاره الصلاة فيه.',
+        words: [
+          ['في جَماعة', 'مع جماعة.'],
+          ['تُضَعَّف', 'يُضَعِّفُها الله، أي: يزيدها.'],
+          ['ضِعفًا', 'مثلا.'],
+          ['وفي سُوقِه', 'محل تجارته، والغالب أن صلاته فيهما تكون بغير جماعة.']
+        ],
+        why: 'الحث على المحافظة على صلاة الجماعة، وبيان أن هذا الأجر مرتب على مجموع الأعمال، فلو خلا منه جزء لم يترتب عليه ما ذُكر من الأجر.',
+        srcLabel: 'الموسوعة الحديثية — حديث ٣٤٣٥',
+        srcUrl: 'https://hadeethenc.com/ar/browse/hadith/3435'
+      }
+    },
+    {
+      id: 'dhikr-morning-11',
+      kind: 'ذكر',
+      text: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.',
+      count: 3,
+      source: 'أذكار الصباح والمساء — رواه أبو داود ٥٠٨٨ والترمذي ٣٣٨٨ وابن ماجه ٣٨٦٩.',
+      grade: 'صحيح',
+      fadl: 'ما من عبد يقولها ثلاث مرات في صباح كل يوم ومساء كل ليلة إلا لم يضره شيء.',
+      explain: {
+        meaning: 'بيّن النبي ﷺ أن من قالها في صباح كل يوم ومساء كل ليلة ثلاث مرات لم تصبه فجأة بلاء حتى يصبح أو يمسي.',
+        meaning2: 'والمعنى: أستعين بالله وأتحصّن بذكره من كل مؤذٍ، فهو الذي لا يضرّ مع اسمه شيء في الأرض ولا في السماء.',
+        words: [
+          ['بسم الله', 'أستعين وأتحفّظ من كل مؤذٍ.'],
+          ['الذي لا يضر مع اسمه شيء', 'أيُّ شيء مهما عَظُم.'],
+          ['في الأرض', 'والخارج منها من البلاء.'],
+          ['ولا في السماء', 'والنازل منها من البلاء.'],
+          ['وهو السميع', 'بأقوالنا.'],
+          ['العليم', 'بأحوالنا.']
+        ],
+        why: 'استحباب الإتيان بهذا الذكر صباحًا ومساءً، ليكون الإنسان محفوظًا بإذن الله من أن يصيبه فجأة بلاء أو ضرّ مصيبة.',
+        srcLabel: 'الموسوعة الحديثية — حديث ٦٠٩٣',
+        srcUrl: 'https://hadeethenc.com/ar/browse/hadith/6093'
+      }
+    }
+  ];
+
+  /* ---------- أدوات ---------- */
+
+  var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+  function ar(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayKey() { return ymd(new Date()); }
+  function parseYmd(s) {
+    var p = String(s).split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function addDays(key, n) {
+    var d = parseYmd(key);
+    d.setDate(d.getDate() + n);
+    return ymd(d);
+  }
+  function prettyDate(key) {
+    var d = parseYmd(key);
+    try {
+      return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }).format(d);
+    } catch (e) {
+      return ar(d.getDate()) + '/' + ar(d.getMonth() + 1);
+    }
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+    var st = null;
+    if (raw) { try { st = JSON.parse(raw); } catch (e) { st = null; } }
+    if (!st || typeof st !== 'object' || st.v !== 1) {
+      st = { v: 1, items: {}, streak: { last: null, count: 0 }, session: null };
+    }
+    if (!st.items || typeof st.items !== 'object') { st.items = {}; }
+    if (!st.streak || typeof st.streak !== 'object') { st.streak = { last: null, count: 0 }; }
+    return st;
+  }
+
+  function save(st) {
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) { /* التخزين مقفول: الصفحة تشتغل من غير حفظ */ }
+  }
+
+  function byId(id) {
+    for (var i = 0; i < ITEMS.length; i++) { if (ITEMS[i].id === id) { return ITEMS[i]; } }
+    return null;
+  }
+
+  /* ---------- الجلسة ---------- */
+
+  function buildSession(st, today) {
+    var due = [];
+    var fresh = [];
+    ITEMS.forEach(function (it) {
+      var s = st.items[it.id];
+      if (s && s.due) { if (s.due <= today) { due.push(it); } }
+      else { fresh.push(it); }
+    });
+    due.sort(function (a, b) {
+      var da = st.items[a.id].due, db = st.items[b.id].due;
+      return da < db ? -1 : (da > db ? 1 : 0);
+    });
+
+    var queue = [];
+    due.slice(0, CAP_REVIEWS).forEach(function (it) { queue.push({ id: it.id, kind: 'review' }); });
+    fresh.slice(0, CAP_FRESH).forEach(function (it) { queue.push({ id: it.id, kind: 'new' }); });
+
+    return {
+      date: today,
+      queue: queue.map(function (q) { return { id: q.id, kind: q.kind, step: 0, done: false, grade: null, gap: null }; }),
+      index: 0
+    };
+  }
+
+  function ensureSession(st) {
+    var today = todayKey();
+    if (!st.session || st.session.date !== today || !Array.isArray(st.session.queue)) {
+      st.session = buildSession(st, today);
+      save(st);
+    }
+    return st.session;
+  }
+
+  function nextGap(prev, grade) {
+    var prevGap = prev && prev.gap ? prev.gap : 0;
+    if (grade === 'forgot') { return 1; }
+    if (grade === 'hard') { return prevGap ? Math.min(MAX_GAP, Math.max(2, Math.round(prevGap * 1.3))) : 2; }
+    return prevGap ? Math.min(MAX_GAP, Math.max(3, Math.round(prevGap * 2.5))) : 3;
+  }
+
+  function gradeItem(st, id, grade) {
+    var today = todayKey();
+    var prev = st.items[id] || null;
+    var gap = nextGap(prev, grade);
+    st.items[id] = {
+      due: addDays(today, gap),
+      gap: gap,
+      reps: (prev && prev.reps ? prev.reps : 0) + 1,
+      last: grade,
+      seen: prev && prev.seen ? prev.seen : today
+    };
+
+    /* السلسلة: أول تقييم في اليوم يحرّكها */
+    var s = st.streak;
+    if (s.last !== today) {
+      s.count = (s.last && s.last === addDays(today, -1)) ? (s.count || 0) + 1 : 1;
+      s.last = today;
+    }
+    save(st);
+    return gap;
+  }
+
+  /* ---------- الرسم ---------- */
+
+  var el = {};
+  var ui = { toast: '' };
+
+  function $(id) { return document.getElementById(id); }
+
+  function words(text) {
+    return String(text).split(/\s+/).filter(function (w) { return w.length; });
+  }
+
+  function explainHtml(item) {
+    var ex = item.explain;
+    var html = '<details class="ward__explain"><summary>اشرح</summary><div class="ward__explain-body">';
+    html += '<p class="ward__label">المعنى</p><p>' + ex.meaning + '</p><p>' + ex.meaning2 + '</p>';
+    html += '<p class="ward__label">الكلمات</p><dl class="ward__gloss">';
+    ex.words.forEach(function (w) {
+      html += '<div><dt>' + w[0] + '</dt><dd>' + w[1] + '</dd></div>';
+    });
+    html += '</dl>';
+    html += '<p class="ward__label">ليه يهمك</p><p>' + ex.why + '</p>';
+    html += '<p class="ward__explain-src">الشرح ومعاني الكلمات من <a href="' + ex.srcUrl +
+            '" target="_blank" rel="noopener noreferrer">' + ex.srcLabel + '</a>.</p>';
+    html += '</div></details>';
+    return html;
+  }
+
+  function sourceHtml(item) {
+    var bits = '<b>' + item.grade + '</b> · ' + item.source;
+    if (item.fadl) { bits += '<br>الفضل: ' + item.fadl; }
+    return '<p class="ward__source">' + bits + '</p>';
+  }
+
+  function stepLabel(step) {
+    var names = ['اقرأ', 'أخفي الكلمات', 'من حفظك', 'قيّم'];
+    return 'خطوة ' + ar(step + 1) + ' من ٤ · ' + names[step];
+  }
+
+  function render() {
+    var st = load();
+    var session = ensureSession(st);
+    renderHeader(st, session);
+    renderStage(st, session);
+  }
+
+  function renderHeader(st, session) {
+    if (el.title) { el.title.textContent = WARD_NAME; }
+    document.title = WARD_NAME + ' — بنيان';
+
+    var total = session.queue.length;
+    var done = session.queue.filter(function (q) { return q.done; }).length;
+    var pct = total ? Math.round((done / total) * 100) : 100;
+    el.bar.style.width = pct + '%';
+
+    var streak = st.streak.count || 0;
+    el.streak.innerHTML = streak > 0
+      ? '<i aria-hidden="true"></i>سلسلة <b>' + ar(streak) + '</b> ' + (streak === 1 ? 'يوم' : 'أيام')
+      : '<i aria-hidden="true"></i>لسه مفيش سلسلة';
+
+    if (total) {
+      el.line.textContent = ar(Math.min(done + 1, total)) + ' من ' + ar(total) + ' في ورد النهاردة';
+    } else {
+      el.line.textContent = 'مفيش ورد النهاردة';
+    }
+  }
+
+  function renderStage(st, session) {
+    var stage = el.stage;
+    stage.innerHTML = '';
+
+    if (!session.queue.length) { stage.innerHTML = doneHtml(st); bindDone(st); return; }
+
+    var current = session.queue[session.index];
+    if (!current || current.done) {
+      var pending = -1;
+      for (var i = 0; i < session.queue.length; i++) {
+        if (!session.queue[i].done) { pending = i; break; }
+      }
+      if (pending === -1) { stage.innerHTML = doneHtml(st); bindDone(st); return; }
+      session.index = pending;
+      save(st);
+      current = session.queue[pending];
+    }
+
+    var item = byId(current.id);
+    if (!item) { stage.innerHTML = doneHtml(st); bindDone(st); return; }
+
+    var html = '<div class="ward__card">';
+    html += '<p class="ward__tagrow"><span class="ward__tag">' + item.kind + '</span>';
+    if (item.count) { html += '<span class="ward__count">تُقال ' + ar(item.count) + ' مرات</span>'; }
+    if (current.kind === 'review') { html += '<span class="ward__count">· مراجعة</span>'; }
+    html += '<span class="ward__step">' + stepLabel(current.step) + '</span></p>';
+
+    if (current.step === 0) {
+      html += '<p class="ward__text">' + item.text + '</p>';
+      html += sourceHtml(item);
+      html += explainHtml(item);
+      html += '<div class="ward__actions"><button class="ward__btn ward__btn--main" type="button" data-act="to-words">تمام، أخفي الكلمات</button></div>';
+    } else if (current.step === 1) {
+      html += '<p class="ward__words" id="ward-words">';
+      words(item.text).forEach(function (w, k) {
+        html += '<button class="ward__word' + (k === 0 ? '' : ' is-hidden') + '" type="button" data-w="' + k + '">' + w + '</button> ';
+      });
+      html += '</p>';
+      html += sourceHtml(item);
+      html += explainHtml(item);
+      html += '<div class="ward__actions">' +
+        '<button class="ward__btn ward__btn--ghost" type="button" data-act="reveal-all">اكشف الكل</button>' +
+        '<button class="ward__btn ward__btn--main" type="button" data-act="to-veil">أخفِ النص كله</button>' +
+        '</div>';
+    } else if (current.step === 2) {
+      html += '<div id="ward-veil-slot">' + veilHtml() + '</div>';
+      html += sourceHtml(item);
+      html += explainHtml(item);
+      html += '<div class="ward__actions"><button class="ward__btn ward__btn--main" type="button" data-act="reveal-veil">اكشف</button></div>';
+    } else {
+      html += '<p class="ward__text ward__text--sm">' + item.text + '</p>';
+      html += sourceHtml(item);
+      html += explainHtml(item);
+      html += '<div class="ward__grades">' +
+        '<button class="ward__btn ward__btn--main" type="button" data-grade="easy">سهل<small>بعد فترة أطول</small></button>' +
+        '<button class="ward__btn" type="button" data-grade="hard">صعب<small>قريب</small></button>' +
+        '<button class="ward__btn ward__btn--ghost" type="button" data-grade="forgot">نسيت<small>بكرة</small></button>' +
+        '</div>';
+    }
+
+    html += '<p class="ward__toast" role="status">' + ui.toast + '</p>';
+    html += '</div>';
+    stage.innerHTML = html;
+    bindStage(st, session, current, item);
+  }
+
+  function veilHtml() {
+    return '<div class="ward__veil"><p>النص مخفي. اقرأه من حفظك بصوت مسموع،<br>ولمّا تخلص اضغط «اكشف».</p></div>';
+  }
+
+  function doneHtml(st) {
+    var next = null;
+    ITEMS.forEach(function (it) {
+      var s = st.items[it.id];
+      if (s && s.due) { if (!next || s.due < next) { next = s.due; } }
+    });
+    var html = '<div class="ward__done"><h2>خلصت ورد النهاردة</h2>';
+    html += '<p>مفيش جديد ولا مراجعة كمان. الباقي بكرة، من غير ما تحمل همّ حاجة.</p>';
+    if (next && next > todayKey()) { html += '<p>أقرب مراجعة: ' + prettyDate(next) + '.</p>'; }
+    html += '<button class="ward__btn ward__btn--ghost" type="button" data-act="again">افتح الصفحة تاني</button>';
+    html += '</div>';
+    return html;
+  }
+
+  function bindDone(st) {
+    var btn = el.stage.querySelector('[data-act="again"]');
+    if (btn) { btn.addEventListener('click', function () { render(); }); }
+  }
+
+  function setStep(st, session, current, step) {
+    current.step = step;
+    save(st);
+    renderStage(st, session);
+  }
+
+  function bindStage(st, session, current, item) {
+    var stage = el.stage;
+
+    stage.querySelectorAll('[data-act]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var act = btn.getAttribute('data-act');
+        if (act === 'to-words') { ui.toast = ''; setStep(st, session, current, 1); }
+        else if (act === 'to-veil') { ui.toast = ''; setStep(st, session, current, 2); }
+        else if (act === 'reveal-veil') {
+          var slot = $('ward-veil-slot');
+          if (slot) {
+            slot.innerHTML = '<p class="ward__text">' + item.text + '</p>';
+            var actions = stage.querySelector('.ward__actions');
+            if (actions) {
+              actions.innerHTML = '<button class="ward__btn ward__btn--main" type="button" data-act="to-grade">قيّم نفسك</button>';
+              actions.querySelector('[data-act="to-grade"]').addEventListener('click', function () {
+                ui.toast = '';
+                setStep(st, session, current, 3);
+              });
+            }
+          }
+        } else if (act === 'reveal-all') {
+          var hidden = stage.querySelectorAll('.ward__word.is-hidden');
+          var allHidden = stage.querySelectorAll('.ward__word').length === hidden.length;
+          stage.querySelectorAll('.ward__word').forEach(function (w) {
+            w.classList.toggle('is-hidden', allHidden);
+          });
+          btn.textContent = allHidden ? 'أخفِ الكل' : 'اكشف الكل';
+        }
+      });
+    });
+
+    stage.querySelectorAll('[data-w]').forEach(function (w) {
+      w.addEventListener('click', function () {
+        w.classList.toggle('is-hidden');
+      });
+    });
+
+    stage.querySelectorAll('[data-grade]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var grade = btn.getAttribute('data-grade');
+        var gap = gradeItem(st, current.id, grade);
+        current.done = true;
+        current.grade = grade;
+        current.gap = gap;
+        var nextIndex = session.index + 1;
+        session.index = nextIndex;
+        save(st);
+        ui.toast = grade === 'forgot'
+          ? 'تمام، نشوفها بكرة.'
+          : 'تمام، المراجعة الجاية ' + prettyDate(addDays(todayKey(), gap)) + '.';
+        render();
+      });
+    });
+  }
+
+  /* ---------- البداية ---------- */
+
+  function start() {
+    el.title = $('ward-title');
+    el.streak = $('ward-streak');
+    el.bar = $('ward-bar-fill');
+    el.line = $('ward-line');
+    el.stage = $('ward-stage');
+    if (!el.stage) { return; }
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
