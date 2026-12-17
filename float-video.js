@@ -354,7 +354,18 @@
     cap.textContent = '';
     var p = document.createElement('p');
     p.className = 'fv__cap-text';
-    p.textContent = d.text;
+    /* قوسين مصحف مزخرفين حوالين نصّ الآية، والنصّ نفسه زي ما هو من بيانات المصحف. */
+    var open = document.createElement('span');
+    open.className = 'fv__cap-br';
+    open.setAttribute('aria-hidden', 'true');
+    open.textContent = '\uFD3F';
+    var close = document.createElement('span');
+    close.className = 'fv__cap-br';
+    close.setAttribute('aria-hidden', 'true');
+    close.textContent = '\uFD3E';
+    p.appendChild(open);
+    p.appendChild(document.createTextNode(' ' + d.text + ' '));
+    p.appendChild(close);
     var r = document.createElement('span');
     r.className = 'fv__cap-ref';
     r.textContent = (d.surahName ? d.surahName + ' · ' : '') + 'الآية ' + arNum(d.verse);
