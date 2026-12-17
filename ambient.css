@@ -94,6 +94,39 @@ body:has(.mnsh-player:not([hidden])) .ambient-switch {
   outline-offset: 1px;
 }
 
+/* ---------- مساحة آمنة تحت القراءة ---------- */
+/* المبدّل ثابت في الركن، فبنحجز تحته فراغ في آخر عمود القراءة عشان آخر آية
+   تفضل ظاهرة كاملة ومتحطّش تحت المبدّل. */
+body.has-ambient .ay-verses {
+  padding-block-end: calc(3rem + env(safe-area-inset-bottom));
+}
+
+/* في /minshawi: آخر كارت في العمود يخلص فوق المبدّل، وفوق مشغّل التلاوة لو ظاهر. */
+body.has-ambient .mnsh-main {
+  padding-block-end: calc(3rem + env(safe-area-inset-bottom));
+}
+
+body.has-ambient:has(.mnsh-player:not([hidden])) .mnsh-main {
+  padding-block-end: calc(5.4rem + env(safe-area-inset-bottom));
+}
+
+/* على الشاشات الضيقة المبدّل بيبقى أصغر، وياخد أقل مساحة ممكنة من النصّ. */
+@media (max-width: 560px) {
+  .ambient-switch {
+    inset-inline-start: 0.55rem;
+    inset-block-end: calc(0.55rem + env(safe-area-inset-bottom));
+    gap: 0.04rem;
+    padding: 0.12rem;
+  }
+  .ambient-switch__btn {
+    font-size: 0.58rem;
+    padding: 0.32rem 0.42rem;
+  }
+  body:has(.mnsh-player:not([hidden])) .ambient-switch {
+    inset-block-end: calc(4.7rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ambient__v, .ambient__still { transition: none; }
 }
