@@ -942,14 +942,29 @@
     var data = courseCache[course.id];
     var total = 0;
     var finished = 0;
+    var started = 0;
     if (data && data.lessons) {
       total = data.lessons.length;
       for (var i = 0; i < data.lessons.length; i++) {
         var e = positions[data.lessons[i].key];
-        if (e && e.finished) { finished++; }
+        if (!e) { continue; }
+        if (e.finished) { finished++; }
+        else if (e.pos > 5000) { started++; }
       }
     }
-    return { total: total, finished: finished };
+    return { total: total, finished: finished, started: started };
+  }
+
+  /* آخر درس اتفتح في القسم ده ولسه ما خلصش — نفس قاعدة «كمّل من هنا» */
+  function lastTouchedInCourse(courseId) {
+    var list = lessonsByNumber(courseId);
+    var best = null;
+    for (var i = 0; i < list.length; i++) {
+      var e = positions[list[i].key];
+      if (!e || e.finished || !(e.pos > 5000)) { continue; }
+      if (!best || (e.at || 0) > (best.e.at || 0)) { best = { lesson: list[i], e: e }; }
+    }
+    return best ? best.lesson : null;
   }
 
   function renderCourses(fromCache, failed, at) {
@@ -991,9 +1006,14 @@
       var parts = [];
       if (pr.total) {
         parts.push(T('{n} درسًا', { n: fmt(pr.total) }));
-        parts.push(pr.finished
-          ? T('{a} من {b} خلصتهم', { a: fmt(pr.finished), b: fmt(pr.total) })
-          : T('لسه ما بدأتش'));
+        if (pr.finished) {
+          parts.push(T('{a} من {b} خلصتهم', { a: fmt(pr.finished), b: fmt(pr.total) }));
+        } else if (pr.started) {
+          var cur = lastTouchedInCourse(c.id);
+          parts.push(cur ? T('بدأت · واقف عند الدرس {n}', { n: fmt(cur.n) }) : T('بدأت'));
+        } else {
+          parts.push(T('لسه ما بدأتش'));
+        }
       } else {
         parts.push(T('اضغط لعرض الدروس'));
       }
@@ -1022,6 +1042,14 @@
       return (b.n || 0) - (a.n || 0);
     });
     return list;
+  }
+
+  /* دروس القسم بترتيب أرقامها (١، ٢، ٣) — للعدّ وللموضع جوه القسم */
+  function lessonsByNumber(courseId) {
+    var data = courseCache[courseId] || { lessons: [] };
+    return (data.lessons || []).slice().sort(function (a, b) {
+      return (Number(a.n) || 0) - (Number(b.n) || 0);
+    });
   }
 
   function paintRowStates() {
@@ -1295,7 +1323,9 @@
 
     backLink.setAttribute('href', '#c/' + encodeURIComponent(courseId));
 
-    var all = sortedLessons(courseCache[courseId] || { lessons: [] });
+    /* الترتيب هنا لازم يكون بالرقم (١، ٢، ٣)، مش ترتيب العرض اللي بيبدأ
+       بالأحدث — وإلا «الأول» يطلع «٣ من ٣». */
+    var all = lessonsByNumber(courseId);
     var index = -1;
     for (var i = 0; i < all.length; i++) { if (Number(all[i].n) === Number(lesson.n)) { index = i; } }
     lpPos.textContent = T('الدرس {a} من {b}', { a: fmt(index >= 0 ? index + 1 : lesson.n), b: fmt((courseCache[courseId].lessons || []).length) });

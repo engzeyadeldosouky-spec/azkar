@@ -189,8 +189,9 @@ body {
   scrollbar-width: none;
 }
 .switch::-webkit-scrollbar { display: none; }
-/* على الشاشات الواسعة: الصفّ يلفّ على سطرين بدل ما يتقصّ منه عنصر.
-   على الموبايل بيفضل سطر واحد بيتحرّك، والتلاشي على الطرفين هو الدليل. */
+/* الصفّ بيلفّ بدل ما يتقصّ منه عنصر: على الشاشة الواسعة سطرين، وعلى الموبايل
+   سطرين أو تلاتة بأزرار أصغر. مفيش عنصر مستخبى ولا مقصوص، ومافيش سحب
+   أفقي محتاج دليل. */
 @media (min-width: 48rem) {
   .switch {
     flex-wrap: wrap;
@@ -202,6 +203,25 @@ body {
     -webkit-mask-image: none;
     mask-image: none;
   }
+}
+@media (max-width: 34rem) {
+  .switch {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    row-gap: 0.22rem;
+    padding: 0.26rem;
+    border-radius: 1.2rem;
+  }
+  .switch.is-scroll {
+    justify-content: center;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .switch__btn {
+    padding: 0.3rem 0.46rem;
+    font-size: 0.7rem;
+  }
+  .switch { gap: 0.1rem; }
 }
 
 /* لمّا الصفّ يطول عن الشاشة: يبدأ من أوّل عنصر (مش من النصّ) ويتلاشى طرفاه */
@@ -1747,7 +1767,9 @@ html.snap-page.snap-loose { scroll-snap-type: y proximity; }
 body.page-seerah { background: transparent; }
 
 .page--seerah {
-  padding-bottom: 0.7rem;
+  /* شريط التنقّل تحت ثابت (٫sm__hud)؛ المسافة دي بتخلي آخر كارت يطلع فوقه
+     بدل ما يتغطّى بيه. */
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }
 .page--seerah .ornament { display: none; }
 .page--seerah .masthead__note {
