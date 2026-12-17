@@ -8,10 +8,14 @@
   z-index: 60;
   /* فوق يمين على الشاشات الكبيرة: بعيد عن بانل المصحف (تحت شمال) وعن شريط
      المشغل (تحت في النص)، فمش بيغطي حاجة. */
-  inset-block-start: 1rem;
+  /* الصفحة RTL، فـ inline-start = يمين الشاشة. الصندوق فوق يمين، تحت الهيدر
+     وفوق بانل المصحف وشريط المشغل. */
+  inset-block-start: 4.2rem;
   inset-block-end: auto;
-  inset-inline-start: auto;
-  inset-inline-end: 0.9rem;
+  inset-inline-start: 0.9rem;
+  inset-inline-end: auto;
+  height: auto;
+  max-height: calc(100vh - 12rem);
   width: var(--fv-w, 370px);
   max-width: calc(100vw - 1.8rem);
   border-radius: 0.9rem;
@@ -218,9 +222,10 @@
 @media (max-width: 900px) {
   .fv {
     inset-block-start: auto;
-    inset-block-end: calc(6.8rem + env(safe-area-inset-bottom));
-    inset-inline-start: 0.9rem;
-    inset-inline-end: auto;
+    inset-block-end: calc(7.4rem + env(safe-area-inset-bottom));
+    inset-inline-start: auto;
+    inset-inline-end: 0.9rem;
+    max-height: calc(100vh - 14rem);
   }
   .fv[data-size="sm"] { --fv-w: 180px; }
   .fv[data-size="md"] { --fv-w: 230px; }
@@ -237,7 +242,9 @@
   .fv, .fv__bar, .fv__img, .fv__video { transition: none; }
 }
 
-/* فوق مشغّل التلاوة في /minshawi عشان ما يغطّيهوش. */
-body:has(.mnsh-player:not([hidden])) .fv {
-  inset-block-end: calc(5.6rem + env(safe-area-inset-bottom));
+/* فوق مشغّل التلاوة في /minshawi عشان ما يغطّيهوش (الموبايل بس). */
+@media (max-width: 900px) {
+  body:has(.mnsh-player:not([hidden])) .fv {
+    inset-block-end: calc(8.6rem + env(safe-area-inset-bottom));
+  }
 }
