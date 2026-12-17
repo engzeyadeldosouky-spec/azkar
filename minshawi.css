@@ -653,9 +653,9 @@ body { font-size: 1rem; }
 .mnsh-intro.is-huwayni::after { content: ""; display: block; clear: both; }
 .mnsh-intro.is-huwayni .mnsh-intro__media {
   float: right;
-  width: 11rem;
+  width: 8.5rem;
   aspect-ratio: auto;
-  margin: 0 0 0.5rem 0.8rem;
+  margin: 0 0 0.5rem 0.75rem;
 }
 .mnsh-intro.is-huwayni .mnsh-intro__img {
   width: 100%;
@@ -669,7 +669,7 @@ body { font-size: 1rem; }
 .mnsh-intro.is-huwayni .mnsh-bio { display: none; }
 
 @media (min-width: 62rem) {
-  .mnsh-intro.is-huwayni .mnsh-intro__media { width: 13rem; margin: 0 0 0.6rem 1rem; }
+  .mnsh-intro.is-huwayni .mnsh-intro__media { width: 10rem; margin: 0 0 0.6rem 0.9rem; }
   .mnsh-intro.is-huwayni .mnsh-intro__text { font-size: 0.86rem; line-height: 1.95; }
 }
 
