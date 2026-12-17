@@ -376,141 +376,20 @@
   previewVerses();
 })();
 
-/* ---------- خلفية متحركة هادئة خلف لوحة الآيات وقت التشغيل ----------
-   جمرات ذهبية بترتفع ببطء على أرضية كحلية. مش فيديو ولا صور: كانفس واحد،
-   سبرايت واحد مرسوم مرة واحدة، والرسم على ٣٠ إطار/ثانية. بتقف خالص لما
-   الصوت يقف أو التاب يختفي، وبتتحوّل لإطار ثابت لو المستخدم طالب تقليل الحركة. */
+/* ---------- حالة «بيتشغّل» على المشغّل ----------
+   الكانفس القديم (الجمرات الذهبية) اتشال خلاص. اللي فاضل هنا علامة التشغيل
+   اللي المشغّل بيلقط منها الضوء بس. */
 (function () {
   var panel = document.getElementById('mnsh-quran');
-  var wrap = document.getElementById('mnsh-ambient');
-  var canvas = document.getElementById('mnsh-ambient-c');
   var audio = document.getElementById('mnsh-audio');
   var player = document.getElementById('mnsh-player');
-  if (!panel || !wrap || !canvas || !audio || !canvas.getContext) { return; }
-
-  var ctx = canvas.getContext('2d', { alpha: true });
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var parts = [];
-  var sprite = null;
-  var raf = 0;
-  var last = 0;
-  var w = 0, h = 0, dpr = 1;
-  var FRAME = 1000 / 30;
-
-  function makeSprite() {
-    var s = document.createElement('canvas');
-    var size = 64;
-    s.width = size; s.height = size;
-    var c = s.getContext('2d');
-    var g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, 'rgba(255, 224, 176, 1)');
-    g.addColorStop(0.35, 'rgba(240, 178, 92, 0.55)');
-    g.addColorStop(1, 'rgba(240, 178, 92, 0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, size, size);
-    return s;
+  if (!panel || !audio) { return; }
+  function mark(on) {
+    panel.classList.toggle('is-playing', on);
+    if (player) { player.classList.toggle('is-playing', on); }
   }
-
-  function seed() {
-    var area = Math.max(1, w * h);
-    var n = Math.max(22, Math.min(64, Math.round(area / 4200)));
-    parts = [];
-    for (var i = 0; i < n; i++) {
-      parts.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 0.9 + Math.random() * 2.4,
-        vy: 5 + Math.random() * 11,
-        vx: (Math.random() - 0.5) * 5,
-        a: 0.1 + Math.random() * 0.24,
-        ph: Math.random() * Math.PI * 2,
-        ps: 0.4 + Math.random() * 0.7
-      });
-    }
-  }
-
-  function resize() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    w = panel.clientWidth;
-    h = panel.clientHeight;
-    if (!w || !h) { return; }
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    seed();
-    if (reduce.matches) { paint(0); }
-  }
-
-  function paint(dt) {
-    if (!sprite) { sprite = makeSprite(); }
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
-      if (dt) {
-        p.y -= p.vy * dt;
-        p.x += p.vx * dt;
-        p.ph += p.ps * dt;
-        if (p.y < -12) { p.y = h + 10; p.x = Math.random() * w; }
-        if (p.x < -12) { p.x = w + 10; }
-        if (p.x > w + 12) { p.x = -10; }
-      }
-      var a = p.a * (0.72 + 0.28 * Math.sin(p.ph));
-      var size = p.r * 12;
-      ctx.globalAlpha = Math.max(0, Math.min(0.36, a));
-      ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-  }
-
-  function tick(ts) {
-    raf = window.requestAnimationFrame(tick);
-    if (!last) { last = ts; return; }
-    if (ts - last < FRAME) { return; }
-    var dt = Math.min(0.06, (ts - last) / 1000);
-    last = ts;
-    paint(dt);
-  }
-
-  function start() {
-    panel.classList.add('is-playing');
-    if (player) { player.classList.add('is-playing'); }
-    if (w === 0 || h === 0) { resize(); }
-    if (reduce.matches) { paint(0); return; }
-    if (!raf) { last = 0; raf = window.requestAnimationFrame(tick); }
-  }
-
-  function stop() {
-    panel.classList.remove('is-playing');
-    if (player) { player.classList.remove('is-playing'); }
-    if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
-  }
-
-  audio.addEventListener('play', start);
-  audio.addEventListener('playing', start);
-  audio.addEventListener('pause', stop);
-  audio.addEventListener('ended', stop);
-  audio.addEventListener('emptied', stop);
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
-    } else if (!audio.paused) {
-      start();
-    }
-  });
-
-  if (window.ResizeObserver) {
-    new ResizeObserver(function () { resize(); }).observe(panel);
-  } else {
-    window.addEventListener('resize', resize);
-  }
-  if (reduce.addEventListener) { reduce.addEventListener('change', function () { if (audio.paused) { paint(0); } }); }
-
-  resize();
-
-  /* مقبض صغير للاختبار والقياس. */
-  window.__mnshAmbient = { start: start, stop: stop, paint: paint, parts: function () { return parts; }, size: function () { return { w: w, h: h, dpr: dpr }; } };
+  audio.addEventListener('play', function () { mark(true); });
+  audio.addEventListener('playing', function () { mark(true); });
+  audio.addEventListener('pause', function () { mark(false); });
+  audio.addEventListener('ended', function () { mark(false); });
 })();
