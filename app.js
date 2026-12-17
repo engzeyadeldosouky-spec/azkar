@@ -22,7 +22,8 @@
                 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-  var state = { view: 'morning', section: 'morning', counts: {} };
+  /* day: اليوم المحلي اللي العدّادات بتاعته محفوظة (YYYY-MM-DD) */
+  var state = { view: 'morning', section: 'morning', counts: {}, day: null };
 
   var panel = document.getElementById('panel');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.switch__btn[data-view]'));
@@ -101,16 +102,20 @@
     try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* التخزين غير متاح */ }
   }
 
+  /* العدّاد مربوط باليوم المحلي: كل يوم يبدأ كل ذكر من عدّه كامل.
+     الحفظ القديم اللي مالوش تاريخ بيتعامل معاه إنه من يوم سابق (عدّادات
+     جديدة)، والقسم المحفوظ بيفضل زي ما هو. */
   function load() {
     var saved = read(KEY, null);
     if (saved && typeof saved === 'object') {
-      if (saved.counts && typeof saved.counts === 'object') {
+      if (saved.date === todayKey() && saved.counts && typeof saved.counts === 'object') {
         state.counts = saved.counts;
       }
       if (typeof saved.section === 'string' && hasSection(saved.section)) {
         state.section = saved.section;
       }
     }
+    state.day = todayKey();
     var view = read(VIEW_KEY, null);
     if (typeof view === 'string' && isView(view)) { state.view = view; }
     if (view && typeof view === 'object' && isView(view.view) && view.date === todayKey()) {
@@ -119,8 +124,19 @@
   }
 
   function save() {
-    write(KEY, { section: state.section, counts: state.counts });
+    write(KEY, { section: state.section, counts: state.counts, date: state.day });
     write(VIEW_KEY, { view: state.view, date: todayKey() });
+  }
+
+  /* تغيّر اليوم المحلي (نصّ الليل): العدّادات بتبدأ من جديد، والتبويب
+     المفتوح بيفضل مفتوح. بترجع true لو حصل تغيير فعلي. */
+  function ensureDay() {
+    var today = todayKey();
+    if (state.day === today) { return false; }
+    state.day = today;
+    state.counts = {};
+    save();
+    return true;
   }
 
   /* ---------- الأذكار: الحساب ---------- */
@@ -446,6 +462,7 @@
   }
 
   function bump(entry, card) {
+    if (ensureDay()) { paintAll(); }
     var d = doneFor(entry.n);
     if (d >= entry.count) {
       live.textContent = T('تمّ هذا الذكر');
@@ -1073,6 +1090,7 @@
   /* ---------- التنقّل ---------- */
 
   function setView(view) {
+    if (ensureDay()) { paintAll(); }
     if (!isView(view)) { return; }
     state.view = view;
     var section = hasSection(view);
@@ -1181,6 +1199,16 @@
     else { render(); }
     paintProgress();
   }
+
+  /* رجوع الزائر للتبويب بعد ما اليوم يتغيّر: العدّادات تتجدّد على طول،
+     من غير إعادة تحميل ومن غير أي سؤال. */
+  function dayRollover() {
+    if (ensureDay()) { paintAll(); }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { dayRollover(); }
+  });
+  window.addEventListener('focus', dayRollover);
 
   load();
   /* قيمة محفوظة قديمة (view: 'today') ما تسيبش الصفحة فاضية: بترجع للأذكار */
