@@ -106,32 +106,64 @@
      بتتجاب من /api/public-stats (دالة على نفس النطاق بتكلّم عامل العدّاد على
      الخادم). لو المسار مقفول أو فشل، الصف بيفضل بعدد التسجيلات وبس — مفيش
      رقم وهمي ولا خانة فاضية. */
-  var liveStatsAsked = false;
+  var liveStatsStarted = false;
   function paintLiveStats() {
-    if (liveStatsAsked || !el.stats) { return; }
-    liveStatsAsked = true;
-    if (!window.fetch) { return; }
-    fetch('/api/public-stats', { headers: { 'Accept': 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d || !d.ok || !el.stats) { return; }
-        var html = '';
-        if (typeof d.now === 'number' && d.now >= 0) {
-          html += '<span class="mnsh-stat mnsh-stat--live">' +
-            '<span class="mnsh-stat__dot" aria-hidden="true"></span>' +
-            '<b>' + ar(d.now) + '</b> يتصفحون الآن</span>';
-        }
-        if (typeof d.visits === 'number' && d.visits >= 0) {
-          html += '<span class="mnsh-stat">' +
-            '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-              '<path d="M3.6 17.4 9 11.7l3.4 3.2 7.9-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
-              '<path d="M15.6 6.9h4.8v4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
-            '</svg>' +
-            '<b>' + ar(d.visits) + '</b> إجمالي الزيارات</span>';
-        }
-        if (html) { el.stats.insertAdjacentHTML('beforeend', html); }
-      })
-      .catch(function () { /* العدّاد مش متاح: نسيب الصف زي ما هو */ });
+    if (liveStatsStarted || !el.stats || !window.fetch) { return; }
+    liveStatsStarted = true;
+
+    function item(cls, inner) {
+      var span = document.createElement('span');
+      span.className = 'mnsh-stat ' + cls;
+      span.innerHTML = inner;
+      return span;
+    }
+
+    function ensureRow() {
+      var row = document.getElementById('mnsh-live');
+      if (row) { return row; }
+      row = document.createElement('span');
+      row.id = 'mnsh-live';
+      row.className = 'mnsh-live';
+      row.innerHTML =
+        '<span class="mnsh-stat mnsh-stat--live" id="mnsh-stat-now">' +
+          '<span class="mnsh-stat__dot" aria-hidden="true"></span><b>—</b> يتصفحون الآن</span>' +
+        '<span class="mnsh-stat" id="mnsh-stat-visits">' +
+          '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+            '<path d="M3.6 17.4 9 11.7l3.4 3.2 7.9-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M15.6 6.9h4.8v4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg><b>—</b> إجمالي الزيارات</span>';
+      el.stats.appendChild(row);
+      return row;
+    }
+
+    function paint(d) {
+      if (!d || !d.ok) { return false; }
+      ensureRow();
+      var nowEl = document.getElementById('mnsh-stat-now');
+      var visEl = document.getElementById('mnsh-stat-visits');
+      if (nowEl && typeof d.now === 'number' && d.now >= 0) {
+        nowEl.querySelector('b').textContent = ar(d.now);
+      }
+      if (visEl && typeof d.visits === 'number' && d.visits >= 0) {
+        visEl.querySelector('b').textContent = ar(d.visits);
+      }
+      return true;
+    }
+
+    function pull() {
+      fetch('/api/public-stats', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(paint)
+        .catch(function () { /* العدّاد مش متاح: الصف بيفضل بعدد التسجيلات */ });
+    }
+
+    pull();
+    /* زيارة الواحد بتتحسب بعد ثواني من فتح الصفحة، فبنعيد السؤال مرة بعد 8 ثواني،
+       وبعد كده كل دقيقة وهي الصفحة ظاهرة قدامه. */
+    setTimeout(pull, 8000);
+    setInterval(function () {
+      if (document.visibilityState === 'visible') { pull(); }
+    }, 60000);
   }
 
   /* ---------- القائمة الرئيسية ---------- */

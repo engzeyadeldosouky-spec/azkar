@@ -162,6 +162,7 @@ body { font-size: 1rem; }
 }
 .mnsh-stat--soft { color: var(--ink-faint); }
 .mnsh-stat--live { color: var(--ink-soft, inherit); }
+.mnsh-live { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; }
 .mnsh-stat__dot {
   width: 0.45rem;
   height: 0.45rem;

@@ -307,7 +307,7 @@ function publicStats(context) {
   }
   return fetch(ANALYTICS_WORKER + '/api/public', {
     headers: { 'Accept': 'application/json' },
-    cf: { cacheTtl: 60 }
+    cf: { cacheTtl: 20 }
   }).then(function (res) {
     if (!res || !res.ok) { return json({ ok: false, error: 'upstream_' + (res ? res.status : 'none') }, 502); }
     return res.json().then(function (d) {
@@ -316,7 +316,7 @@ function publicStats(context) {
         return json({ ok: false, error: 'bad_upstream' }, 502);
       }
       return json({ ok: true, visits: Math.round(visits), now: Math.round(now) }, 200,
-        { 'Cache-Control': 'public, max-age=60' });
+        { 'Cache-Control': 'public, max-age=20' });
     });
   });
 }
