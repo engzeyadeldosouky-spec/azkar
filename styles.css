@@ -2789,13 +2789,22 @@ body.has-tl .np { bottom: 9.5rem; }
    ========================================================================== */
 
 .preview {
-  position: absolute;
-  inset-inline-end: 0;
-  top: -0.35rem;
+  /* مثبّتة في الشاشة مش في الهيدر: الزائر اللي بيرجع للصفحة وهو متمرّر
+     (زرّ الرجوع في المتصفح بيرجّع موضع التمرير) كان الزرّ يختفي فوق الشاشة
+     مع الهيدر. دلوقتي العدّاد و«شكل» فاضلين في مكانهم على طول. */
+  position: fixed;
+  inset-inline-end: 0.55rem;
+  top: 0.55rem;
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  z-index: 2;
+  z-index: 6;
+  /* خلفية خفيفة عشان يفضلوا مقروءين وهم فوق الكروت وقت التمرير */
+  padding: 0.14rem;
+  border-radius: 999px;
+  background: rgba(24, 35, 45, 0.8);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 .preview__chip {
   font-family: var(--ui);
