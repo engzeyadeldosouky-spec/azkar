@@ -13,59 +13,31 @@
   var WARD_NAME = 'ورد';
   var STORE_KEY = 'binyan.ward.v1';
   var CAP_REVIEWS = 2;
-  var CAP_FRESH = 1;
   var MAX_GAP = 120;
 
-  /* المحتوى: من بيانات الموقع نفسه.
-     الحديث ومعناه ومعاني كلماته من الموسوعة الحديثية (he/)، والذكر ونصّه
-     وفضله من أذكار الصباح في data.js. لا شرح من غير مصدر. */
-  var ITEMS = [
-    {
-      id: 'hadith-3435',
+  /* المحتوى: مكتبة الأحاديث في ward-data.js — النصّ والشرح والدرجة من
+     موسوعة الحديث Hadeethenc، والكتاب ورقم الحديث من ترقيم sunnah.com.
+     ما فيش هنا نص ولا شرح مكتوب من غير مصدر. */
+  var RAW = (window.WARD_ITEMS || []);
+  var ITEMS = RAW.map(function (r) {
+    return {
+      id: 'hadith-' + r[0],
       kind: 'حديث',
-      text: 'صلاة الرجل في جماعة تضعف على صلاته في بيته وفي سوقه خمسا وعشرين ضعفًا',
+      text: r[1],
       count: null,
-      source: 'متفق عليه — رواه البخاري ومسلم، عن أبي هريرة رضي الله عنه.',
-      grade: 'صحيح',
+      source: r[2],
+      grade: r[3],
       explain: {
-        meaning: 'أخبر النبي ﷺ أن صلاة الرجل في جماعة تزيد أجرًا وثوابًا على صلاته في بيته وفي سوقه، أي منفردًا، وأن مقدار الزيادة خمس وعشرون ضعفًا.',
-        meaning2: 'وهذا الفضل مرتب على مجموع العمل: إحسان الوضوء، ثم الخروج إلى المسجد لا يخرجه إلا الصلاة، ثم انتظاره الصلاة فيه.',
-        words: [
-          ['في جَماعة', 'مع جماعة.'],
-          ['تُضَعَّف', 'يُضَعِّفُها الله، أي: يزيدها.'],
-          ['ضِعفًا', 'مثلا.'],
-          ['وفي سُوقِه', 'محل تجارته، والغالب أن صلاته فيهما تكون بغير جماعة.']
-        ],
-        why: 'الحث على المحافظة على صلاة الجماعة، وبيان أن هذا الأجر مرتب على مجموع الأعمال، فلو خلا منه جزء لم يترتب عليه ما ذُكر من الأجر.',
-        srcLabel: 'الموسوعة الحديثية — حديث ٣٤٣٥',
-        srcUrl: 'https://hadeethenc.com/ar/browse/hadith/3435'
+        meaning: r[4],
+        words: r[5] || [],
+        why: r[6],
+        srcLabel: 'الموسوعة الحديثية — حديث ' + ar(r[0]),
+        srcUrl: 'https://hadeethenc.com/ar/browse/hadith/' + r[0]
       }
-    },
-    {
-      id: 'dhikr-morning-11',
-      kind: 'ذكر',
-      text: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.',
-      count: 3,
-      source: 'أذكار الصباح والمساء — رواه أبو داود ٥٠٨٨ والترمذي ٣٣٨٨ وابن ماجه ٣٨٦٩.',
-      grade: 'صحيح',
-      fadl: 'ما من عبد يقولها ثلاث مرات في صباح كل يوم ومساء كل ليلة إلا لم يضره شيء.',
-      explain: {
-        meaning: 'بيّن النبي ﷺ أن من قالها في صباح كل يوم ومساء كل ليلة ثلاث مرات لم تصبه فجأة بلاء حتى يصبح أو يمسي.',
-        meaning2: 'والمعنى: أستعين بالله وأتحصّن بذكره من كل مؤذٍ، فهو الذي لا يضرّ مع اسمه شيء في الأرض ولا في السماء.',
-        words: [
-          ['بسم الله', 'أستعين وأتحفّظ من كل مؤذٍ.'],
-          ['الذي لا يضر مع اسمه شيء', 'أيُّ شيء مهما عَظُم.'],
-          ['في الأرض', 'والخارج منها من البلاء.'],
-          ['ولا في السماء', 'والنازل منها من البلاء.'],
-          ['وهو السميع', 'بأقوالنا.'],
-          ['العليم', 'بأحوالنا.']
-        ],
-        why: 'استحباب الإتيان بهذا الذكر صباحًا ومساءً، ليكون الإنسان محفوظًا بإذن الله من أن يصيبه فجأة بلاء أو ضرّ مصيبة.',
-        srcLabel: 'الموسوعة الحديثية — حديث ٦٠٩٣',
-        srcUrl: 'https://hadeethenc.com/ar/browse/hadith/6093'
-      }
-    }
-  ];
+    };
+  });
+  var BY_ID = {};
+  ITEMS.forEach(function (it) { BY_ID[it.id] = it; });
 
   /* ---------- أدوات ---------- */
 
@@ -113,12 +85,29 @@
     try { window.localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) { /* التخزين مقفول: الصفحة تشتغل من غير حفظ */ }
   }
 
-  function byId(id) {
-    for (var i = 0; i < ITEMS.length; i++) { if (ITEMS[i].id === id) { return ITEMS[i]; } }
-    return null;
-  }
+  function byId(id) { return BY_ID[id] || null; }
 
   /* ---------- الجلسة ---------- */
+
+  /* جديد النهاردة بيتحدّد بالتاريخ، مش بترتيب اللستة:
+     رقم اليوم من أول ٢٠٢٤ على طول، والباقي على عدد الأحاديث. لو الحديث
+     ده اتقرأ قبل كده، بنمشي لأول حديث لسه ما جاش. */
+  var EPOCH = new Date(2024, 0, 1);
+  function dayNumber() {
+    var d = new Date();
+    var a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((a.getTime() - EPOCH.getTime()) / 86400000);
+  }
+  function freshToday(st) {
+    var n = ITEMS.length;
+    if (!n) { return null; }
+    var start = ((dayNumber() % n) + n) % n;
+    for (var k = 0; k < n; k++) {
+      var it = ITEMS[(start + k) % n];
+      if (!st.items[it.id]) { return it; }
+    }
+    return null;
+  }
 
   function buildSession(st, today) {
     var due = [];
@@ -135,7 +124,8 @@
 
     var queue = [];
     due.slice(0, CAP_REVIEWS).forEach(function (it) { queue.push({ id: it.id, kind: 'review' }); });
-    fresh.slice(0, CAP_FRESH).forEach(function (it) { queue.push({ id: it.id, kind: 'new' }); });
+    var freshPick = freshToday(st);
+    if (freshPick) { queue.push({ id: freshPick.id, kind: 'new' }); }
 
     return {
       date: today,
@@ -194,17 +184,28 @@
   }
 
   function explainHtml(item) {
-    var ex = item.explain;
+    var ex = item.explain || {};
+    var hasWords = ex.words && ex.words.length;
+    if (!ex.meaning && !hasWords && !ex.why) { return ''; }
     var html = '<details class="ward__explain"><summary>اشرح</summary><div class="ward__explain-body">';
-    html += '<p class="ward__label">المعنى</p><p>' + ex.meaning + '</p><p>' + ex.meaning2 + '</p>';
-    html += '<p class="ward__label">الكلمات</p><dl class="ward__gloss">';
-    ex.words.forEach(function (w) {
-      html += '<div><dt>' + w[0] + '</dt><dd>' + w[1] + '</dd></div>';
-    });
-    html += '</dl>';
-    html += '<p class="ward__label">ليه يهمك</p><p>' + ex.why + '</p>';
-    html += '<p class="ward__explain-src">الشرح ومعاني الكلمات من <a href="' + ex.srcUrl +
-            '" target="_blank" rel="noopener noreferrer">' + ex.srcLabel + '</a>.</p>';
+    if (ex.meaning) {
+      html += '<p class="ward__label">المعنى</p><p>' + ex.meaning + '</p>';
+    }
+    if (ex.meaning2) { html += '<p>' + ex.meaning2 + '</p>'; }
+    if (hasWords) {
+      html += '<p class="ward__label">الكلمات</p><dl class="ward__gloss">';
+      ex.words.forEach(function (w) {
+        html += '<div><dt>' + w[0] + '</dt><dd>' + w[1] + '</dd></div>';
+      });
+      html += '</dl>';
+    }
+    if (ex.why) {
+      html += '<p class="ward__label">الفوائد</p><p>' + ex.why + '</p>';
+    }
+    if (ex.srcUrl) {
+      html += '<p class="ward__explain-src">الشرح ومعاني الكلمات من <a href="' + ex.srcUrl +
+              '" target="_blank" rel="noopener noreferrer">' + ex.srcLabel + '</a>.</p>';
+    }
     html += '</div></details>';
     return html;
   }
