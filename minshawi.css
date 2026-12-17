@@ -154,13 +154,13 @@
 .mnsh-intro__img {
   flex: 0 0 auto;
   width: 100%;
-  max-width: 16rem;
+  max-width: 11rem;
   height: auto;
   border-radius: 0.8rem;
   border: 1px solid var(--line-gold);
   object-fit: cover;
 }
-.mnsh-intro__img--wide { max-width: 21rem; }
+.mnsh-intro__img--wide { max-width: 15rem; }
 .mnsh-intro__text {
   width: 100%;
   min-width: 0;
@@ -497,8 +497,8 @@
   .mnsh-shell { grid-template-columns: 17.5rem 1fr; }
   .mnsh-side { position: sticky; top: 0.8rem; }
   .mnsh-side__word { max-width: 15rem; }
-  .mnsh-intro__img { max-width: 18rem; }
-  .mnsh-intro__img--wide { max-width: 24rem; }
+  .mnsh-intro__img { max-width: 13rem; }
+  .mnsh-intro__img--wide { max-width: 17rem; }
   .mnsh-quran__body { max-height: 26rem; }
 }
 
@@ -531,3 +531,43 @@
 @media (prefers-reduced-motion: reduce) {
   .mnsh-ambient { transition: none; }
 }
+
+/* ---------- سيرة الشيخ تحت صورته ---------- */
+
+.mnsh-bio {
+  margin-top: 1rem;
+  padding: 0.85rem 0.95rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-inline-start: 2px solid var(--line-gold);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface), var(--surface-strong));
+}
+
+.mnsh-bio[hidden] { display: none; }
+
+.mnsh-bio__years {
+  margin: 0 0 0.35rem;
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mnsh-bio__text {
+  margin: 0;
+  font-family: var(--ui);
+  font-size: 0.86rem;
+  line-height: 1.95;
+  color: var(--ink-soft);
+  text-align: start;
+}
+
+.mnsh-bio__src {
+  margin: 0.5rem 0 0;
+  font-family: var(--ui);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.mnsh-bio__src a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }

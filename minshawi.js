@@ -115,6 +115,8 @@
     el.introImg.width = huw ? 720 : 541;
     el.introImg.height = huw ? 540 : 567;
     el.introImg.classList.toggle('mnsh-intro__img--wide', huw);
+    var bio = document.getElementById('mnsh-bio');
+    if (bio) { bio.hidden = huw; }
 
     var html = '';
     rows.forEach(function (a) {
