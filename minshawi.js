@@ -192,6 +192,7 @@
     if (!sync || !sync.rec || !sync.surah) {
       state.offset = 0;
       el.quranNote.textContent = 'التظليل غير متاح لهذا التسجيل، والنص معروض للقراءة';
+      announceAyah(0);
       return;
     }
     state.offset = sync.offset || 0;
@@ -206,6 +207,7 @@
       .catch(function () {
         state.stamps = [];
         el.quranNote.textContent = 'التظليل غير متاح لهذا التسجيل، والنص معروض للقراءة';
+        announceAyah(0);
       });
   }
 

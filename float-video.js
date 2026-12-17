@@ -34,18 +34,14 @@
   var state = read(KEY, { size: 'md', hidden: false, x: null, y: null, clip: null });
   if (SIZES.indexOf(state.size) < 0) { state.size = 'md'; }
 
-  var last = read(SESSION, { clip: null });
-
-  /* على صفحة الآيات في الموبايل عمود القراءة بياخد الشاشة كلها، فأي صندوق
-     فوقه بيغطّي آية. فالمشغّل هناك بيبدأ مقفول والمقبض بس هو اللي ظاهر. */
-  var narrow = window.matchMedia ? window.matchMedia('(max-width: 560px)').matches : false;
-  var readingPage = /ayat(\.html)?$/.test(location.pathname);
-  /* أول زيارة على الموبايل: أصغر حجم، عشان ما يغطّيش نصّ الصفحة. */
-  if (fresh && narrow) { state.size = 'sm'; }
-  var startHidden = state.hidden || (readingPage && narrow && !state.seenReading);
+  /* أول زيارة على الموبايل: أصغر حجم. */
+  if (fresh && (window.matchMedia ? window.matchMedia('(max-width: 560px)').matches : false)) { state.size = 'sm'; }
 
   var root, stage, slots = [], handle, bar, growBtn, shrinkBtn, hideBtn, fullBtn, cap;
   var idleTimer = 0, rotateTimer = 0, preTimer = 0, dragging = null, current = null, awake = false, on = 0;
+  /* الآية اللي بتتلا دلوقتي (تلاوة ليها توقيت لكل آية). من غيرها الصندوق
+     مش موجود خالص — مفيش حاجة نكتبها تحت الصورة. */
+  var liveAyah = null;
 
   function read(k, dflt) {
     try {
@@ -193,11 +189,37 @@
     root.style.bottom = 'auto';
   }
 
+  /* الصندوق بيظهر بس لما يكون فيه آية معروفة بتتلا، ولو المستخدم قفله
+     بإيده يفضل مقفول لحد ما يفتحه من المقبض. */
+  function applyVisibility() {
+    var vis = !!liveAyah && !state.hidden;
+    root.classList.toggle('is-gone', !vis);
+    handle.classList.toggle('is-on', !!liveAyah && !!state.hidden);
+    if (vis) {
+      if (!current) { show(FIRST, true); } else { playClip(); }
+    } else {
+      pauseClip();
+    }
+  }
+
   function setHidden(h) {
     state.hidden = !!h;
     write(KEY, state);
-    root.classList.toggle('is-hidden', state.hidden);
-    handle.classList.toggle('is-on', state.hidden);
+    applyVisibility();
+  }
+
+  function onVid() { return slots[on] ? slots[on].video : null; }
+
+  function playClip() {
+    var v = onVid();
+    if (!v || !v.getAttribute('data-id') || !v.paused) { return; }
+    var p = v.play();
+    if (p && p.catch) { p.catch(function () { }); }
+  }
+
+  function pauseClip() {
+    var v = onVid();
+    if (v && !v.paused) { try { v.pause(); } catch (e) { } }
   }
 
   function wake() {
@@ -254,7 +276,7 @@
 
   /* السحب: بيبدأ بس لما الإصبع ينزل على الصورة نفسها، وبيقف أول ما يترفع.
      أزرار الشريط مش بتبدأ سحب أبدًا. */
-  function inBar(el) { return !!(el && el.closest && el.closest('.fv__bar')); }
+  function inBar(el) { return !!(el && el.closest && el.closest('.fv__bar, .fv__cap')); }
 
   function onDown(e) {
     if (e.button != null && e.button !== 0) { return; }
@@ -316,14 +338,14 @@
     return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); });
   }
 
-  /* الآية بتظهر وقت التلاوة بس. أول ما التلاوة تقف أو تخلص، الشريط يختفي
-     بدل ما يفضل نصّ قديم معلّق تحت الصورة. */
+  /* الآية بتتكتب على الصورة وقت التلاوة بس. أول ما التلاوة تقف، أو تتغيّر
+     لتلاوة مفيهاش توقيت، الصندوق كله يختفي. */
   function setAyah(d) {
+    var ok = !!(d && d.verse > 0 && d.text);
+    liveAyah = ok ? d : null;
     if (!cap) { return; }
-    var ok = d && d.verse > 0 && d.text;
-    root.classList.toggle('has-ayah', !!ok);
-    if (state.x != null) { applyPlace(); }
-    if (!ok) { cap.textContent = ''; return; }
+    root.classList.toggle('has-ayah', ok);
+    if (!ok) { cap.textContent = ''; cap.removeAttribute('data-key'); applyVisibility(); return; }
     var key = (d.surahName || '') + '|' + d.verse + '|' + d.text;
     if (cap.getAttribute('data-key') === key) { return; }
     cap.setAttribute('data-key', key);
@@ -336,6 +358,7 @@
     r.textContent = (d.surahName ? d.surahName + ' · ' : '') + 'الآية ' + arNum(d.verse);
     cap.appendChild(p);
     cap.appendChild(r);
+    applyVisibility();
   }
 
   document.addEventListener('binyan:ayah', function (e) { setAyah(e.detail); });
@@ -395,13 +418,14 @@
     bar.appendChild(hideBtn);
     bar.appendChild(fullBtn);
 
-    stage.appendChild(bar);
-    root.appendChild(stage);
-
+    /* الآية فوق الصورة نفسها، جوه المشهد، مش شريط تحته. */
     cap = document.createElement('div');
     cap.className = 'fv__cap';
     cap.setAttribute('dir', 'rtl');
-    root.appendChild(cap);
+    stage.insertBefore(cap, bar);
+
+    stage.appendChild(bar);
+    root.appendChild(stage);
 
     stage.addEventListener('pointerdown', onDown);
     stage.addEventListener('pointerenter', wake);
@@ -413,7 +437,6 @@
     handle.setAttribute('aria-label', 'إظهار الصور');
     handle.innerHTML = '<span aria-hidden="true">▣</span>';
     handle.addEventListener('click', function () {
-      state.seenReading = true;
       setHidden(false);
       wake();
     });
@@ -424,14 +447,14 @@
     applySize();
 
     var forced = (/[?&]scene=([a-z]+-\d+)/.exec(location.search) || [])[1];
-    /* المقطع الأول بقى ثابت: بيفتح بيه الصندوق كل مرة، مهما كان محفوظ من
-       قبل في localStorage أو sessionStorage. البارامتر ?scene= لسه بيغلب. */
     var start = forced && ALL.indexOf(forced) >= 0 ? forced
       : (ALL.indexOf(FIRST) >= 0 ? FIRST : pick(null));
-    show(start, true);
 
+    /* المقطع بيتحمّل من دلوقتي عشان يظهر في لحظته، بس الصندوق نفسه مش
+       بيبان غير لما تبدأ تلاوة ليها آية معروفة. */
+    fillSlot(slots[0], start);
     applyPlace();
-    setHidden(startHidden);
+    applyVisibility();
     wake();
   }
 
