@@ -67,6 +67,9 @@
 .mnsh-search input:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
 
 .mnsh-links { display: grid; gap: 0.15rem; }
+
+/* عنوان «الأقسام» بيبان في الموبايل بس، لما الكروت تنزل تحت صورة الشيخ. */
+.mnsh-links__title { display: none; }
 .mnsh-link {
   -webkit-appearance: none;
   appearance: none;
@@ -433,6 +436,17 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem;
+  }
+  .mnsh-links--inflow { margin-top: 1rem; }
+  .mnsh-stats--inflow { margin-top: 0.5rem; padding-top: 0; }
+  .mnsh-links__title {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 0 0 0.15rem;
+    font-family: var(--ui);
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-faint);
   }
   .mnsh-link {
     display: grid;

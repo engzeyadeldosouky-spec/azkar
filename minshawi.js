@@ -74,7 +74,7 @@
   /* ---------- القائمة الجانبية ---------- */
 
   function sidebar() {
-    var html = '';
+    var html = '<p class="mnsh-links__title">الأقسام</p>';
     SECTIONS.forEach(function (s) {
       html += '<button class="mnsh-link" type="button" data-sec="' + s.id + '" aria-current="' +
         (s.id === state.section ? 'true' : 'false') + '">' +
@@ -338,7 +338,32 @@
     });
   }
 
+  /* الأقسام في الموبايل بتيجي بعد كتلة صورة الشيخ ووصفه؛ وعلى الشاشات الكبيرة
+     تفضل في العمود الجانبي زي ما هي. */
+  var narrow = window.matchMedia('(max-width: 61.99rem)');
+  function placeLinks() {
+    if (!el.links || !el.stats) { return; }
+    var intro = document.querySelector('.mnsh-intro');
+    var side = document.querySelector('.mnsh-side');
+    if (!intro || !side || !intro.parentNode) { return; }
+    if (narrow.matches) {
+      /* الكروت وسطر الإحصاء بينزلوا مع بعض تحت صورة الشيخ. */
+      intro.parentNode.insertBefore(el.links, intro.nextSibling);
+      el.links.parentNode.insertBefore(el.stats, el.links.nextSibling);
+      el.links.classList.add('mnsh-links--inflow');
+      el.stats.classList.add('mnsh-stats--inflow');
+    } else {
+      side.appendChild(el.links);
+      side.appendChild(el.stats);
+      el.links.classList.remove('mnsh-links--inflow');
+      el.stats.classList.remove('mnsh-stats--inflow');
+    }
+  }
+
   sidebar();
+  placeLinks();
+  if (narrow.addEventListener) { narrow.addEventListener('change', placeLinks); }
+  else if (narrow.addListener) { narrow.addListener(placeLinks); }
   render();
   previewVerses();
 })();
