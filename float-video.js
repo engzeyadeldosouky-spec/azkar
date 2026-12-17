@@ -418,13 +418,13 @@
     bar.appendChild(hideBtn);
     bar.appendChild(fullBtn);
 
+    stage.appendChild(bar);
+
     /* الآية فوق الصورة نفسها، جوه المشهد، مش شريط تحته. */
     cap = document.createElement('div');
     cap.className = 'fv__cap';
     cap.setAttribute('dir', 'rtl');
-    stage.insertBefore(cap, bar);
-
-    stage.appendChild(bar);
+    stage.appendChild(cap);
     root.appendChild(stage);
 
     stage.addEventListener('pointerdown', onDown);
