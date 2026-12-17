@@ -35,7 +35,7 @@
   if (fresh && narrow) { state.size = 'sm'; }
   var startHidden = state.hidden || (readingPage && narrow && !state.seenReading);
 
-  var root, stage, video, poster, handle, bar, growBtn, shrinkBtn, hideBtn;
+  var root, stage, video, poster, handle, bar, growBtn, shrinkBtn, hideBtn, fullBtn;
   var idleTimer = 0, rotateTimer = 0, dragging = null, current = null, awake = false;
 
   function read(k, dflt) {
@@ -147,6 +147,52 @@
     wake();
   }
 
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function isFull() { return !!fsEl(); }
+
+  function exitFull() {
+    var fn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fn) { fn.call(document).catch(function () { }); }
+  }
+
+  /* ملء الشاشة الحقيقي على صندوق المشغّل نفسه. على سفاري القديم مفيش
+     Fullscreen API للعناصر، فبنستخدم ملء شاشة الفيديو نفسه. */
+  function toggleFull() {
+    if (isFull()) { exitFull(); return; }
+    var fn = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (fn) {
+      var r = fn.call(root);
+      if (r && r.catch) { r.catch(function () { videoFullscreenFallback(); }); }
+    } else {
+      videoFullscreenFallback();
+    }
+    wake();
+  }
+
+  function videoFullscreenFallback() {
+    var vf = video.webkitEnterFullscreen || video.enterFullscreen;
+    if (vf) { try { vf.call(video); } catch (e) { } }
+  }
+
+  function onFsChange() {
+    var on = isFull();
+    root.classList.toggle('is-full', on);
+    if (fullBtn) {
+      fullBtn.textContent = on ? '⤡' : '⛶';
+      fullBtn.title = on ? 'خروج من ملء الشاشة' : 'ملء الشاشة';
+      fullBtn.setAttribute('aria-label', fullBtn.title);
+    }
+    if (on) { root.classList.add('is-awake'); }
+    /* الفيديو بيكمل شغّال بعد التبديل. */
+    if (!state.hidden) {
+      var p = video.play();
+      if (p && p.catch) { p.catch(function () { }); }
+    }
+  }
+
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
   function onDown(e) {
     if (e.button != null && e.button !== 0) { return; }
     var r = root.getBoundingClientRect();
@@ -219,14 +265,20 @@
     shrinkBtn = mkBtn('−', 'أصغر');
     growBtn = mkBtn('+', 'أكبر');
     hideBtn = mkBtn('✕', 'إخفاء الفيديو');
+    fullBtn = mkBtn('⛶', 'ملء الشاشة');
 
     shrinkBtn.addEventListener('click', function () { step(-1); });
     growBtn.addEventListener('click', function () { step(1); });
-    hideBtn.addEventListener('click', function () { setHidden(true); });
+    hideBtn.addEventListener('click', function () {
+      if (isFull()) { exitFull(); return; }
+      setHidden(true);
+    });
+    fullBtn.addEventListener('click', toggleFull);
 
     bar.appendChild(shrinkBtn);
     bar.appendChild(growBtn);
     bar.appendChild(hideBtn);
+    bar.appendChild(fullBtn);
 
     stage.appendChild(video);
     stage.appendChild(poster);

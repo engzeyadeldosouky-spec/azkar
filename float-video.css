@@ -28,6 +28,38 @@
 
 .fv.is-hidden { display: none; }
 
+/* ملء الشاشة: الصندوق نفسه بيتمدد على الشاشة كلها، والفيديو معاه. */
+.fv:fullscreen,
+.fv:-webkit-full-screen {
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  border-radius: 0;
+  border: 0;
+  background: #0b1118;
+}
+
+.fv:fullscreen .fv__stage,
+.fv:-webkit-full-screen .fv__stage {
+  height: 100%;
+  aspect-ratio: auto;
+  cursor: default;
+}
+
+.fv:fullscreen .fv__bar,
+.fv:-webkit-full-screen .fv__bar {
+  opacity: 1;
+  padding-block: 0.7rem calc(0.7rem + env(safe-area-inset-bottom));
+}
+
+.fv:fullscreen .fv__btn,
+.fv:-webkit-full-screen .fv__btn {
+  min-width: 2.2rem;
+  height: 2.2rem;
+  font-size: 0.95rem;
+}
+
 .fv__stage {
   position: relative;
   aspect-ratio: 16 / 9;
