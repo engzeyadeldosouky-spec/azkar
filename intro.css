@@ -131,13 +131,6 @@ html.intro-on .intro.is-out {
 .intro__enter:active { transform: scale(0.985); }
 .intro__enter:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 3px; }
 
-.intro__hint {
-  margin: 1.05rem 0 0;
-  font-size: 0.7rem;
-  color: rgba(245, 240, 230, 0.58);
-  animation: intro-fade 520ms ease-out 1500ms backwards;
-}
-
 @keyframes intro-veil { from { opacity: 0; } to { opacity: 1; } }
 @keyframes intro-veil-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes intro-card {
@@ -171,8 +164,7 @@ html.intro-on .intro.is-out {
   .intro__arch path,
   .intro__title,
   .intro__line,
-  .intro__enter,
-  .intro__hint {
+  .intro__enter {
     animation: none !important;
   }
   .intro__arch .intro__arch-line,
