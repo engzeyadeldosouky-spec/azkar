@@ -437,24 +437,6 @@ function geoPassChange(request) {
 
    الأمان: المدخل مفتاح تلاوة بس (حروف وأرقام وشرطة)، مش رابط. مفيش تمرير حرّ
    لأي عنوان، فالدالة دي مش بروكسي مفتوح. */
-function tilawaDownload(url) {
-  var k = String(url.searchParams.get('k') || '');
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(k)) {
-    return Promise.resolve(json({ ok: false, error: 'bad_key' }, 400));
-  }
-  var name = String(url.searchParams.get('n') || 'tilawa.mp3').replace(/[\r\n"\\]/g, ' ').trim().slice(0, 110);
-  if (!name) { name = 'tilawa.mp3'; }
-  if (!/\.mp3$/i.test(name)) { name += '.mp3'; }
-  var target = 'https://www.alminshawi.com/media/index.php?k=' + encodeURIComponent(k);
-  return fetch(target).then(function (res) {
-    if (!res || !res.ok) { return json({ ok: false, error: 'upstream_' + (res ? res.status : 'none') }, 502); }
-    var h = new Headers();
-    h.set('Content-Type', 'audio/mpeg');
-    h.set('Content-Disposition', 'attachment; filename="tilawa.mp3"; filename*=UTF-8\'\'' + encodeURIComponent(name));
-    h.set('Cache-Control', 'public, max-age=3600');
-    return new Response(res.body, { status: 200, headers: h });
-  });
-}
 
 
 function analytics(request, url, endpoint) {
