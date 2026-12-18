@@ -35,7 +35,7 @@ var VERSION = '10';
 /* نواة الموقع بتتغيّر مع النسخة؛ أما اللي الزائر حفظه بنفسه فمش مربوط
    بالنسخة: ترقية العامل ما ينفعش تمسح كتبه المحفوظة. */
 var CORE_CACHE = 'binyan-core-v' + VERSION;
-var SEEN_CACHE = 'binyan-seen';
+var SEEN_CACHE = 'binyan-seen-v' + VERSION;
 /* ذاكرة التنبيهات (مواعيد التذكير والدروس اللي الزائر شافها). كاش منفصل
    عشان ترقية العامل أو تنظيف كاش الصفحات ما يضيّعش مواعيده. */
 var STATE_CACHE = 'binyan-state-v1';
@@ -241,7 +241,9 @@ async function pageResponse(req, url) {
   if (first && first.res) {
     var res = first.res;
     if (res.ok) {
-      await keep(SEEN_CACHE, req, res.clone());
+      /* صفحات HTML ما بتتحفظش في كاش «شافه قبل كده»: القشرة بتتغيّر مع كل
+         نشر، ولو رجّعناها من الكاش المستخدم بيشوف ناڤ قديم. */
+      if (req.mode !== 'navigate') { await keep(SEEN_CACHE, req, res.clone()); }
       return res;
     }
     /* 404 من الخادم: صفحة 404 الحقيقية للموقع، مش صفحتنا. */
@@ -260,7 +262,7 @@ async function pageResponse(req, url) {
   try {
     var late = await net;
     if (late && late.ok) {
-      await keep(SEEN_CACHE, req, late.clone());
+      if (req.mode !== 'navigate') { await keep(SEEN_CACHE, req, late.clone()); }
       return late;
     }
     if (late) { return late; }

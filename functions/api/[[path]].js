@@ -456,38 +456,6 @@ function tilawaDownload(url) {
   });
 }
 
-function publicStats(context) {
-  var env = (context && context.env) || {};
-  if (String(env.PUBLIC_STATS || '') !== 'on') {
-    return Promise.resolve(json({ ok: false, disabled: true, error: 'public_stats_off' }, 503));
-  }
-  return fetch(ANALYTICS_WORKER + '/api/public', {
-    headers: { 'Accept': 'application/json' },
-    cf: { cacheTtl: 20 }
-  }).then(function (res) {
-    if (!res || !res.ok) { return json({ ok: false, error: 'upstream_' + (res ? res.status : 'none') }, 502); }
-    return res.json().then(function (d) {
-      var visits = Number(d && d.visits), now = Number(d && d.now);
-      if (!isFinite(visits) || !isFinite(now) || visits < 0 || now < 0) {
-        return json({ ok: false, error: 'bad_upstream' }, 502);
-      }
-      /* المدن: أعداد مجمّعة بس. بنمرّر اسم المدينة وكود البلد والعدد، وبنسقّط
-         أي حقل تاني جاي من العامل، فمفيش أي معرّف زائر بيوصل للصفحة. */
-      var cities = [];
-      if (Array.isArray(d.cities)) {
-        cities = d.cities.slice(0, 6).map(function (x) {
-          return {
-            c: String((x && x.c) || '').slice(0, 60),
-            k: String((x && x.k) || '').slice(0, 4),
-            n: Math.max(0, Math.round(Number(x && x.n) || 0))
-          };
-        }).filter(function (x) { return x.n > 0; });
-      }
-      return json({ ok: true, visits: Math.round(visits), now: Math.round(now), cities: cities }, 200,
-        { 'Cache-Control': 'public, max-age=20' });
-    });
-  });
-}
 
 function analytics(request, url, endpoint) {
   var code = adminCode(request);
