@@ -514,6 +514,13 @@ body { font-size: 1rem; }
   .mnsh-player__time { font-size: 0.7rem; }
 }
 
+/* ٣٦٠px وأقل: نضيّق المسافات شويّة كمان عشان الخمس أزرار يفضلوا في سطر واحد */
+@media (max-width: 24rem) {
+  .mnsh-player__row { gap: 0.22rem; }
+  .mnsh-player__btn { width: 2.3rem; height: 2.3rem; }
+  .mnsh-player__btn--main { width: 2.5rem; height: 2.5rem; }
+}
+
 /* ---------- الموبايل: العمود الجانبي بيتقلّص لصفّ أفقي ---------- */
 
 @media (max-width: 61.99rem) {
