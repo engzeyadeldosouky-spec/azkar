@@ -396,7 +396,9 @@ async function sha256hex(s) {
 
 function geoLogin(request) {
   return request.json().then(function (body) {
-    var code = String((body && body.code) || '');
+    /* بنقبل code أو pass، عشان أي عميل خارجي يكتب اللي يريحه. */
+    var code = String((body && (body.code || body.pass)) || '');
+    if (!code) { return json({ ok: false, error: 'missing_code' }, 400); }
     if (code.length < 6 || code.length > 64) { return json({ ok: false, error: 'bad_code' }, 400); }
     return sha256hex(code).then(function (hash) {
       return fetch(ANALYTICS_WORKER + '/api/geo?t=' + encodeURIComponent(hash), { headers: { 'Accept': 'application/json' } })
