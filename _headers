@@ -21,6 +21,7 @@
   Permissions-Policy: camera=(), microphone=(self), geolocation=(self), fullscreen=(self), clipboard-write=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), idle-detection=(), screen-wake-lock=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY
+  Cache-Control: public, max-age=0, must-revalidate
   X-XSS-Protection: 0
 
 # عامل الخدمة (sw.js): ملف بيتغيّر لوحده، وكاش HTTP ممكن يثبّت نسخة قديمة منه
@@ -31,9 +32,6 @@
 # كاش الصفحات: ١٨ ديسمبر ٢٠٢٦ المستخدم شاف ناڤ قديم بعد النشر لأن الـHTML
 # كان بيتخزّن في المتصفح. من هنا ورايح أي طلب لصفحة بيسأل السيرفر (والسيرفر
 # بيرجّع ٣٠٤ لو مفيش تغيير، فالتكلفة صفر)، والملفات الثابتة بس هي اللي بتتكاش.
-/*
-  Cache-Control: public, max-age=0, must-revalidate
-
 /fonts/*
   Cache-Control: public, max-age=604800
 
