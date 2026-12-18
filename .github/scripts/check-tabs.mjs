@@ -97,32 +97,47 @@ async function main() {
     return;
   }
 
-  const profile = mkdtempSync(join(tmpdir(), 'binyan-tabs-'));
-  const proc = spawn(bin, [
-    '--headless=new', '--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu',
-    '--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check',
-    '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + profile,
-    '--window-size=' + BROWSER_WIDTH + ',' + BROWSER_HEIGHT, 'about:blank'
-  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  /* تشغيل Chrome بمحاولات: على الـrunner ساعات بيتأخر أو يموت في أول مرة
+     (شوفناه أكتر من مرة: «no devtools port» وبعدين يشتغل عادي في إعادة
+     التشغيل). بنجرّب تلات مرات بمهلة ٤٥ ثانية للمرة، بدل ما الفحص كله
+     يفشل بسبب إن المتصفح اتأخر. */
+  let profile = '';
+  let proc = null;
   let stderr = '';
-  proc.stderr.on('data', (d) => { stderr += d.toString(); });
-
-  const cleanup = () => {
-    try { proc.kill('SIGKILL'); } catch { /* خلاص */ }
-    try { rmSync(profile, { recursive: true, force: true }); } catch { /* خلاص */ }
-  };
-
-  try {
+  let port = 0;
+  for (let attempt = 1; attempt <= 3 && !port; attempt++) {
+    profile = mkdtempSync(join(tmpdir(), 'binyan-tabs-'));
+    stderr = '';
+    const child = spawn(bin, [
+      '--headless=new', '--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu',
+      '--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check',
+      '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + profile,
+      '--window-size=' + BROWSER_WIDTH + ',' + BROWSER_HEIGHT, 'about:blank'
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+    child.stderr.on('data', (d) => { stderr += d.toString(); });
+    proc = child;
     const portFile = join(profile, 'DevToolsActivePort');
-    let port = 0;
-    for (let i = 0; i < 300 && !port; i++) {
+    for (let i = 0; i < 900 && !port; i++) {
+      if (child.exitCode !== null) break;
       if (existsSync(portFile)) {
         const first = (await import('node:fs')).readFileSync(portFile, 'utf8').split('\n')[0];
         if (first) port = Number(first);
       }
       if (!port) await sleep(50);
     }
-    if (!port) { bad('Chrome did not start (no devtools port): ' + stderr.slice(0, 300)); return; }
+    if (!port) {
+      try { child.kill('SIGKILL'); } catch { /* خلاص */ }
+      if (attempt < 3) await sleep(2000);
+    }
+  }
+
+  const cleanup = () => {
+    try { if (proc) proc.kill('SIGKILL'); } catch { /* خلاص */ }
+    try { if (profile) rmSync(profile, { recursive: true, force: true }); } catch { /* خلاص */ }
+  };
+
+  try {
+    if (!port) { bad('Chrome did not start after 3 attempts (no devtools port): ' + stderr.slice(0, 300)); return; }
 
     const list = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
     const page = list.find((t) => t.type === 'page');
