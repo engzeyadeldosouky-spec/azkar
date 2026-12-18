@@ -120,6 +120,8 @@
   var downloads = read(D_KEY, null) || {};
 
   function saveState() {
+    var rec = reciterOf(state.reciter);
+    var ver = versionOf(rec, state.ver);
     write(S_KEY, {
       reciter: state.reciter,
       ver: state.ver,
@@ -127,7 +129,10 @@
       surah: state.surah,
       pos: Math.round(state.pos || 0),
       playing: !!state.playing,
-      at: Date.now()
+      at: Date.now(),
+      url: state.surah ? audioUrl(state.reciter, state.ver, state.surah) : '',
+      title: state.surah ? surahName(state.surah) : '',
+      sub: state.surah ? (T(rec.name) + (ver ? ' · ' + T(ver.name) : '')) : ''
     });
   }
   function saveDownloads() { write(D_KEY, downloads); }
@@ -569,6 +574,14 @@
         /* AbortError يعني أن طلبًا أحدث تجاوز هذا الطلب، لا أن التشغيل فشل:
            المصدر الجديد هو الذي سيُشغّل، فلا نُظهر خطأً ولا نصفّر الشريط. */
         if (name === 'AbortError') { return; }
+        if (name === 'NotAllowedError') {
+          wantPlay = false;
+          loadingSrc = false;
+          paintPlayButton();
+          paintTime();
+          toast('استكمل من ' + timeText(state.pos));
+          return;
+        }
         wantPlay = false;
         loadingSrc = false;
         state.playing = false;
@@ -760,7 +773,9 @@
     paintPlayButton();
     updateMediaSession();
     startTicker();
+    try { document.dispatchEvent(new Event('binyan-audio-playing')); } catch (e) {}
   });
+  document.addEventListener('binyan-pause-audio', function () { pause(); });
   audio.addEventListener('pause', function () {
     state.playing = false;
     saveState();
