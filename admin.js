@@ -303,7 +303,7 @@
           var country = GEO_COUNTRY[x.k] || x.k || '—';
 
           if (x.pl) { city = x.pl; country = ''; }
-          var seen = x.active ? '<span class="on-now">نشط الآن</span>' : esc(ago(x.l));
+          var seen = x.active ? '<span class="on-now">نشط الآن</span>' : '<span class="seen">' + esc(ago(x.l)) + '</span>';
           return '<tr><td class="ltr">#' + ar(x.n) + '</td><td>' + esc(city) + '</td><td>' + esc(country) + '</td><td>' + seen + '</td><td class="ltr">' + ar(x.pv) + '</td></tr>';
         }).join('');
         if (!devs) { devs = '<tr><td colspan="5" class="empty">مفيش أجهزة مسجّلة بعد.</td></tr>'; }
