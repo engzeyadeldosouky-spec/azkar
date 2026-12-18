@@ -104,7 +104,10 @@
         $('tab-' + name).hidden = name !== btn.dataset.tab;
       });
       if (btn.dataset.tab === 'stats' && !$('stats-body').dataset.loaded) loadStats();
-      if (btn.dataset.tab === 'visitors' && !$('visitors-body').dataset.loaded) loadVisitors();
+      if (btn.dataset.tab === 'visitors') {
+        if (!$('visitors-body').dataset.loaded) loadVisitors();
+        if (!$('geo-body').dataset.loaded) loadGeo();
+      }
       if (btn.dataset.tab === 'lessons' && !$('lessons-body').dataset.loaded) loadLessons();
     });
   });
@@ -287,6 +290,85 @@
       status.textContent = 'الاتصال قطع. جرّب تاني.';
     };
     xhr.send(file);
+  });
+
+  /* ---------- المدن والبلاد ----------
+     نفس مصدر /admin-geo ونفس الحماية: كوكي جلسة HttpOnly على /api/admin/geo.
+     الصفحة ما بتشوفش كلمة السر ولا الهاش؛ الخادم هو اللي بيتحقق. */
+  var GEO = API + '/geo';
+  var GEO_COUNTRY = { EG:'مصر', SA:'السعودية', AE:'الإمارات', KW:'الكويت', QA:'قطر', BH:'البحرين', OM:'عمان', JO:'الأردن', LB:'لبنان', SY:'سوريا', PS:'فلسطين', IQ:'العراق', YE:'اليمن', SD:'السودان', LY:'ليبيا', TN:'تونس', DZ:'الجزائر', MA:'المغرب', US:'أمريكا', GB:'بريطانيا', DE:'ألمانيا', FR:'فرنسا', CA:'كندا', NL:'هولندا', SE:'السويد', TR:'تركيا', IN:'الهند', PK:'باكستان', ID:'إندونيسيا', MY:'ماليزيا', AU:'أستراليا' };
+  var GEO_CITY = { 'Cairo':'القاهرة','Alexandria':'الإسكندرية','Giza':'الجيزة','Ismailia':'الإسماعيلية','Idku':'إدكو','Idkū':'إدكو','Damanhur':'دمنهور','Damanhūr':'دمنهور','Ad Dilinjat':'الدلنجات','Ad Dilinjāt':'الدلنجات','Tanta':'طنطا','Al Khusus':'الخصوص','Al Khuşūş':'الخصوص','Chicago':'شيكاغو','Des Moines':'دي موين','San Jose':'سان خوسيه','Ashburn':'أشبورن','New York':'نيويورك','London':'لندن','Frankfurt am Main':'فرانكفورت','Amsterdam':'أمستردام','Singapore':'سنغافورة' };
+  var AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; }); }
+  function ago(ts) {
+    if (!ts) { return '—'; }
+    var s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (s < 60) { return 'الآن'; }
+    if (s < 3600) { return 'قبل ' + ar(Math.round(s / 60)) + ' دقيقة'; }
+    if (s < 86400) { return 'قبل ' + ar(Math.round(s / 3600)) + ' ساعة'; }
+    return 'قبل ' + ar(Math.round(s / 86400)) + ' يوم';
+  }
+  function geoMsg(text, bad) {
+    var m = $('geo-msg');
+    m.textContent = text || '';
+    m.hidden = !text;
+    m.className = 'err' + (bad ? '' : ' ok');
+  }
+  function loadGeo(force) {
+    var box = $('geo-body');
+    if (force) { box.dataset.loaded = ''; }
+    fetch(GEO, { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.s === 401) {
+          $('geo-form').hidden = false;
+          box.innerHTML = '<div class="loading">محتاجة كلمة سر الإحصاءات، تكتبها مرة واحدة وبعدها بتفضل داخلة.</div>';
+          return;
+        }
+        if (!res.d || !res.d.ok) {
+          box.innerHTML = '<div class="loading">مش عارفين نجيب المدن دلوقتي. جرّب تحديث.</div>';
+          return;
+        }
+        $('geo-form').hidden = true;
+        box.dataset.loaded = '1';
+        var rows = (res.d.cities || []).map(function (x) {
+          var city = GEO_CITY[x.c] || x.c || '—';
+          var country = GEO_COUNTRY[x.k] || x.k || '—';
+          return '<tr><td>' + esc(city) + '</td><td>' + esc(country) + '</td><td class="ltr">' + ar(x.n) + '</td><td>' + esc(ago(x.last)) + '</td></tr>';
+        }).join('');
+        if (!rows) { rows = '<tr><td colspan="4" class="empty">مفيش زوّار في آخر ٥ دقايق.</td></tr>'; }
+        box.innerHTML =
+          '<div class="geo__nums">' +
+            '<div class="geo__num"><b>' + ar(res.d.now) + '</b><span>يتصفحون الآن</span></div>' +
+            '<div class="geo__num"><b>' + ar(res.d.visits) + '</b><span>إجمالي الزيارات</span></div>' +
+          '</div>' +
+          '<button class="ghost" type="button" id="geo-refresh">تحديث</button>' +
+          '<table><thead><tr><th>المدينة</th><th>البلد</th><th>عدد</th><th>آخر ظهور</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<p class="geo__foot">المدينة تقدير من مزوّد الإنترنت حسب العنوان، فممكن تطلع مدينة تانية أو مدينة المزوّد. العدّاد بيمسح الزائر بعد ٥ دقايق سكون.</p>';
+        $('geo-refresh').addEventListener('click', function () { loadGeo(true); });
+      })
+      .catch(function () {
+        box.innerHTML = '<div class="loading">الاتصال قطع. جرّب تحديث الصفحة.</div>';
+      });
+  }
+  $('geo-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('geo-code').value.trim();
+    if (!code) { return; }
+    geoMsg('بنفحص…', false);
+    fetch(GEO + '/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code })
+    }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.d && res.d.ok) {
+          $('geo-code').value = '';
+          geoMsg('', false);
+          loadGeo(true);
+        } else {
+          geoMsg('كلمة السر غلط.', true);
+        }
+      })
+      .catch(function () { geoMsg('مشكلة في الشبكة.', true); });
   });
 
   /* ---------- البداية ---------- */

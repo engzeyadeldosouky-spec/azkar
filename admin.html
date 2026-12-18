@@ -64,6 +64,16 @@
   .chips button { padding: 5px 14px; border-radius: 999px; border: 1px solid var(--slate); background: transparent; color: var(--ivory); font: inherit; font-size: .8rem; }
   .chips button.on { background: var(--gold); border-color: var(--gold); color: var(--navy); font-weight: 600; }
 
+  .geo { border: 1px solid var(--slate); border-radius: 14px; padding: 12px 12px 14px; margin: 0 0 22px; background: var(--card); }
+  .geo h2 { margin: 0 0 6px; font-size: 1rem; color: var(--gold); }
+  .geo__gate { display: flex; gap: 8px; margin: 8px 0 4px; }
+  .geo__gate input { flex: 1 1 auto; min-width: 0; }
+  .geo__nums { display: flex; gap: 8px; margin: 10px 0 6px; flex-wrap: wrap; }
+  .geo__num { flex: 1 1 7rem; border: 1px solid var(--slate); border-radius: 10px; padding: 8px 10px; }
+  .geo__num b { display: block; font-size: 1.35rem; color: var(--gold); }
+  .geo__num span { font-size: .72rem; opacity: .8; }
+  .geo__foot { margin: 10px 0 0; font-size: .7rem; opacity: .7; line-height: 1.8; }
+  .err.ok { color: var(--gold); }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
   .card { background: var(--card); border: 1px solid var(--slate); border-radius: 14px; padding: 11px 10px; }
   .card b { display: block; font-size: 1.45rem; color: var(--gold); font-weight: 600; line-height: 1.2; }
@@ -165,6 +175,16 @@
   </section>
 
   <section id="tab-visitors" hidden>
+    <div class="geo" id="geo-card">
+      <h2>المدن والبلاد</h2>
+      <p class="sub">أرقام الزيارات وتوزيع الزوّار على المدن والبلاد من كلاودفلير. مفيش عنوان IP متخزّن، ولا بيانات بتخص زائر واحد.</p>
+      <form class="geo__gate" id="geo-form" autocomplete="off" hidden>
+        <input id="geo-code" type="password" placeholder="كلمة سر الإحصاءات" aria-label="كلمة سر الإحصاءات" required>
+        <button type="submit" class="ghost">دخول</button>
+      </form>
+      <p class="err" id="geo-msg" hidden></p>
+      <div id="geo-body"><div class="loading">بنجيب المدن…</div></div>
+    </div>
     <p class="sub">كل زائر بمعرّف عشوائي في متصفحه، من غير كوكيز ولا أسماء. الأحدث الأول، واضغط على أي زائر تشوف مساره كامل.</p>
     <div id="visitors-body"><div class="loading">بنجيب الزوّار…</div></div>
   </section>
