@@ -3342,6 +3342,12 @@ body.has-tl .np { bottom: 9.5rem; }
   color: var(--ink-soft);
 }
 
+/* العربية ما بتحتملش تباعد الحروف: التباعد بيقطّع اتصال الحروف ويبان كنصّ مكسّر.
+   العناوين الصغيرة دي عربية، فنصفّر التباعد فيها؛ الإنجليزية بتحتفظ بيه. */
+html[lang="ar"] .kicker,
+html[lang="ar"] .progress__title,
+html[lang="ar"] .sections__divider { letter-spacing: 0; }
+
 /* فاصل بين المواقف اللي طلبها زياد الأول وباقي المواقف */
 .sections__divider {
   grid-column: 1 / -1;
