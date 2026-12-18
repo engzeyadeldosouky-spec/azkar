@@ -336,15 +336,28 @@
           var country = GEO_COUNTRY[x.k] || x.k || '—';
           return '<tr><td>' + esc(city) + '</td><td>' + esc(country) + '</td><td class="ltr">' + ar(x.n) + '</td><td>' + esc(ago(x.last)) + '</td></tr>';
         }).join('');
-        if (!rows) { rows = '<tr><td colspan="4" class="empty">مفيش زوّار في آخر ٥ دقايق.</td></tr>'; }
+        if (!rows) { rows = '<tr><td colspan="4" class="empty">مفيش أجهزة في آخر دقيقتين.</td></tr>'; }
+        /* الأجهزة: رقم ثابت لكل اتصال (هاش العنوان، مش المتصفح)، ومكانه،
+           وآخر ظهور، ونشط دلوقتي ولا لأ. */
+        var devs = (res.d.devices || []).map(function (x) {
+          var city = GEO_CITY[x.c] || x.c || '—';
+          var country = GEO_COUNTRY[x.k] || x.k || '—';
+          var seen = x.active ? '<span class="on-now">نشط الآن</span>' : esc(ago(x.l));
+          return '<tr><td class="ltr">#' + ar(x.n) + '</td><td>' + esc(city) + '</td><td>' + esc(country) + '</td><td>' + seen + '</td><td class="ltr">' + ar(x.pv) + '</td></tr>';
+        }).join('');
+        if (!devs) { devs = '<tr><td colspan="5" class="empty">مفيش أجهزة مسجّلة بعد.</td></tr>'; }
         box.innerHTML =
           '<div class="geo__nums">' +
             '<div class="geo__num"><b>' + ar(res.d.now) + '</b><span>يتصفحون الآن</span></div>' +
             '<div class="geo__num"><b>' + ar(res.d.visits) + '</b><span>إجمالي الزيارات</span></div>' +
+            '<div class="geo__num"><b>' + ar((res.d.devices || []).length) + '</b><span>الأجهزة</span></div>' +
           '</div>' +
           '<button class="ghost" type="button" id="geo-refresh">تحديث</button>' +
-          '<table><thead><tr><th>المدينة</th><th>البلد</th><th>عدد</th><th>آخر ظهور</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-          '<p class="geo__foot">المدينة تقدير من مزوّد الإنترنت حسب العنوان، فممكن تطلع مدينة تانية أو مدينة المزوّد. العدّاد بيمسح الزائر بعد ٥ دقايق سكون.</p>';
+          '<h3 class="geo__h">الأجهزة</h3>' +
+          '<table><thead><tr><th>#</th><th>المدينة</th><th>البلد</th><th>آخر ظهور</th><th>زيارات</th></tr></thead><tbody>' + devs + '</tbody></table>' +
+          '<h3 class="geo__h">المدن</h3>' +
+          '<table><thead><tr><th>المدينة</th><th>البلد</th><th>أجهزة</th><th>آخر ظهور</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<p class="geo__foot">الرقم بيتحسب من عنوان الاتصال (هاش على الخادم، والعنوان نفسه ما بيتخزّنش)، فمتصفحين على نفس الاتصال ليهم نفس الرقم. «نشط الآن» = ظهر في آخر دقيقتين، والنبضة كل ٤٥ ثانية والصفحة مفتوحة. المدينة تقدير من مزوّد الإنترنت، فممكن تطلع مدينة تانية أو مدينة المزوّد.</p>';
         $('geo-refresh').addEventListener('click', function () { loadGeo(true); });
       })
       .catch(function () {

@@ -112,4 +112,21 @@
   document.addEventListener('play', function (ev) {
     try { reportPlay(ev.target); } catch (e) { /* تجاهل */ }
   }, true);
+
+  /* نبضة كل ٤٥ ثانية والصفحة ظاهرة، فلوحة الإدارة تعرف الجهاز نشط ولا لأ.
+     لما التاب يتقفل أو يتخبّى النبض بيقف، والخادم بيعتبر الجهاز مش نشط بعد
+     دقيقتين سكون من غير ما حد يعمل حاجة. */
+  var beat = null;
+  function ping() { send({ t: 'ping', p: pageName(), v: vid, k: TOKEN }); }
+  function startBeat() {
+    if (beat) { return; }
+    beat = setInterval(function () {
+      if (document.visibilityState === 'visible') { ping(); }
+    }, 45000);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { ping(); startBeat(); }
+    else if (beat) { clearInterval(beat); beat = null; }
+  });
+  startBeat();
 })();
