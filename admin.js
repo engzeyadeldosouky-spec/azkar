@@ -40,11 +40,6 @@
     if (b < 1048576) return Math.max(1, Math.round(b / 1024)) + ' KB';
     return (b / 1048576).toFixed(1) + ' MB';
   }
-  var TIME = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' });
-  var DAYTIME = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  function hhmm(ts) { try { return TIME.format(new Date(ts)); } catch (e) { return ''; } }
-  function dayTime(ts) { try { return DAYTIME.format(new Date(ts)); } catch (e) { return ''; } }
-
   /* ---------- البوابة ---------- */
   function unlock() {
     $('gate').hidden = true;
@@ -105,7 +100,6 @@
       });
       if (btn.dataset.tab === 'stats' && !$('stats-body').dataset.loaded) loadStats();
       if (btn.dataset.tab === 'visitors') {
-        if (!$('visitors-body').dataset.loaded) loadVisitors();
         if (!$('geo-body').dataset.loaded) loadGeo();
       }
       if (btn.dataset.tab === 'lessons' && !$('lessons-body').dataset.loaded) loadLessons();
@@ -118,7 +112,6 @@
       Array.prototype.forEach.call(periods, function (b) { b.classList.toggle('on', b === btn); });
       days = Number(btn.dataset.days) || 30;
       loadStats(true);
-      loadVisitors(true);
     });
   });
 
@@ -154,39 +147,6 @@
       })
       .catch(function () {
         box.innerHTML = '<div class="loading">مش عارفين نجيب الأرقام دلوقتي. جرّب تحديث الصفحة.</div>';
-      });
-  }
-
-  /* ---------- الزوّار ---------- */
-  function loadVisitors(force) {
-    var box = $('visitors-body');
-    if (!force) box.innerHTML = '<div class="loading">بنجيب الزوّار…</div>';
-    fetch(API + '/visitors?days=' + days, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (data) {
-        box.dataset.loaded = '1';
-        if (!data.visitors.length) {
-          box.innerHTML = '<div class="loading">مفيش زوّار مسجّلين في المدة دي.</div>';
-          return;
-        }
-        var html = '<p class="sub">' + n(data.count) + ' زائر في آخر ' + days + ' يوم.</p>';
-        data.visitors.forEach(function (v, i) {
-          var trail = v.trail.map(function (e) {
-            var what = e.t === 'play'
-              ? '<span class="play">شغّل: ' + esc(e.l || 'درس') + (e.c ? ' · ' + esc(COURSES[e.c] || e.c) : '') + '</span>'
-              : esc(pageLabel(e.p)) + '<span class="tag">صفحة</span>';
-            return '<li><span class="t">' + esc(hhmm(e.ts)) + '</span><span class="p">' + what + '</span></li>';
-          }).join('');
-          html += '<details class="visitor">' +
-            '<summary><div class="row1"><span class="who">زائر ' + (i + 1) + '</span><span class="when">آخر زيارة ' + esc(dayTime(v.last)) + '</span></div>' +
-            '<div class="meta">' + n(v.pages) + ' صفحة · ' + n(v.plays) + ' تشغيل · أول زيارة ' + esc(dayTime(v.first)) + '</div></summary>' +
-            '<ul class="trail">' + trail + '</ul>' +
-          '</details>';
-        });
-        box.innerHTML = html;
-      })
-      .catch(function () {
-        box.innerHTML = '<div class="loading">مش عارفين نجيب الزوّار دلوقتي. جرّب تحديث الصفحة.</div>';
       });
   }
 
