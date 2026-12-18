@@ -239,10 +239,11 @@
   var latIn = document.getElementById('salah-lat');
   var lonIn = document.getElementById('salah-lon');
   var applyBtn = document.getElementById('salah-apply');
+  var hour12Sel = document.getElementById('salah-hour12');
 
   var state = {
     place: { kind: 'city', city: 'cairo', lat: 30.0444, lon: 31.2357 },
-    opts: { method: 'egypt', asr: 1 },
+    opts: { method: 'egypt', asr: 1, hour12: true },
     today: null,
     tomorrow: null,
     next: null,
@@ -257,7 +258,22 @@
   }
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function clock(dt) { return num(dt.getHours()) + ':' + num(pad2(dt.getMinutes())); }
+
+  /* الوقت المعروض: ١٢ ساعة بعلامة ص/م افتراضيًا، أو ٢٤ ساعة إن اختارها القارئ.
+     الحساب والتخزين على ٢٤ ساعة كما هي، وهذا عرض فقط. */
+  function meridiem(h) {
+    if (I18N.isAr()) { return h < 12 ? '\u0635' : '\u0645'; }
+    return h < 12 ? 'AM' : 'PM';
+  }
+
+  function clock(dt) {
+    var h = dt.getHours();
+    var m = num(pad2(dt.getMinutes()));
+    if (state.opts.hour12 === false) { return num(h) + ':' + m; }
+    var h12 = h % 12;
+    if (h12 === 0) { h12 = 12; }
+    return num(h12) + ':' + m + ' ' + meridiem(h);
+  }
 
   function dateLine() {
     var now = new Date();
@@ -380,6 +396,7 @@
     if (sel) { sel.value = state.place.kind === 'city' ? state.place.city : ''; }
     if (methodSel) { methodSel.value = state.opts.method; }
     if (asrSel) { asrSel.value = String(state.opts.asr); }
+    if (hour12Sel) { hour12Sel.value = state.opts.hour12 === false ? '24' : '12'; }
   }
 
   var ticking = false;
@@ -499,6 +516,9 @@
     if (savedOpts && (savedOpts.asr === 1 || savedOpts.asr === 2)) {
       state.opts.asr = savedOpts.asr;
     }
+    if (savedOpts && typeof savedOpts.hour12 === 'boolean') {
+      state.opts.hour12 = savedOpts.hour12;
+    }
     recompute();
 
     if (sel) {
@@ -522,6 +542,14 @@
         save(OPTS_KEY, state.opts);
         state.day = '';
         recompute();
+      });
+    }
+
+    if (hour12Sel) {
+      hour12Sel.addEventListener('change', function () {
+        state.opts.hour12 = hour12Sel.value !== '24';
+        save(OPTS_KEY, state.opts);
+        paint();
       });
     }
 
