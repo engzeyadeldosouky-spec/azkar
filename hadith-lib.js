@@ -147,6 +147,7 @@
   var countEl = document.getElementById('lib-count');
   var listEl = document.getElementById('lib-list');
   var moreEl = document.getElementById('lib-more');
+  var hintEl = document.getElementById('lib-dorar-hint');
   var formEl = document.getElementById('lib-form');
 
   function matches(i) {
@@ -314,6 +315,8 @@
     var msg = T('{n} حديثًا', { n: fmt(state.results.length) });
     if (state.q && !SMAP) { msg = T('جارٍ التحميل…'); }
     countEl.textContent = msg;
+    /* صفر نتيجة: نظهر تلميح الدرر بدل ما نسيب مكان فاضي من غير تفسير */
+    if (hintEl) { hintEl.hidden = !(state.results.length === 0 && !(state.q && !SMAP)); }
     listEl.textContent = '';
     state.shown = PAGE;
     render(true);
