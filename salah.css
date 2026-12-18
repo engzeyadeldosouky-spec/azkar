@@ -107,8 +107,8 @@
 .panel--salah .manual { text-align: start; }
 
 @media (max-width: 34rem) {
-  /* خيار نظام الوقت يأخذ صفًّا كاملًا على الهاتف، فلا تُقصّ أسماء الهيئات */
-  #salah-opts .field--hour12 { flex: 1 1 100%; }
+  /* حقول طريقة الحساب صفًّا صفًّا على الهاتف، فلا تُقصّ أسماء الهيئات */
+  #salah-opts .field { flex: 1 1 100%; }
   .salah__next { padding: 0.85rem 0.9rem; }
   .salah__row { padding: 0.55rem 0.7rem; }
   .salah__row-name { font-size: 0.9rem; }
