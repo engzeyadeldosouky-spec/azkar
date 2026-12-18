@@ -80,12 +80,13 @@
     }
     return null;
   }
-  var FIX = placeFix();
+
 
   function send(payload) {
     try {
       payload.o = DEV.o; payload.s = DEV.s; payload.z = DEV.z;
-      if (FIX) { payload.la = FIX.la; payload.lo = FIX.lo; }
+      var fix = placeFix();
+      if (fix) { payload.la = fix.la; payload.lo = fix.lo; }
     } catch (e) { /* تجاهل */ }
     try {
       var body = JSON.stringify(payload);
