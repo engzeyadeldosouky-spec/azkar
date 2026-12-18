@@ -31,7 +31,7 @@
    */
 'use strict';
 
-var VERSION = '10';
+var VERSION = '11';
 /* نواة الموقع بتتغيّر مع النسخة؛ أما اللي الزائر حفظه بنفسه فمش مربوط
    بالنسخة: ترقية العامل ما ينفعش تمسح كتبه المحفوظة. */
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -75,6 +75,13 @@ var CORE_ALL = [
   'ward.css',
   'ward.js',
   'tilawa.min.js',
+  /* المنشاوي بقت الصفحة الرئيسية اللي المقدّمة بتودّي عليها، فلازم تفتح
+     من غير نت زي صفحة الأذكار. الفهرس ١٤٢ ك.ب ومحسوب. */
+  'minshawi.html',
+  'minshawi.js',
+  'minshawi.css',
+  'minshawi-data.js',
+  'mnsh-keep.js',
   'site.webmanifest'
 ];
 

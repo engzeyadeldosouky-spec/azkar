@@ -36,6 +36,9 @@
     window.setTimeout(function () {
       root.classList.remove('intro-on');
       if (el.parentNode) { el.parentNode.removeChild(el); }
+      /* المقدّمة بتودّي على المنشاوي، وهي الصفحة الرئيسية دلوقتي.
+         اللي بيدوس على لينك جوّه المقدّمة بيروح بنفسه (onClick بيرجع قبل close). */
+      window.location.assign('minshawi');
     }, FADE);
   }
 
