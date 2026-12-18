@@ -24,7 +24,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const SITE = (process.env.SITE_URL || 'https://binyan.pages.dev').replace(/\/+$/, '');
-const PAGE_URL = SITE + '/?tabcheck=' + Date.now();
+/* صفحة الأذكار بقت تُطلب بعنوانها ومعاها هاش: الجذر «/» بقى بيودّي الزائر
+   اللي شاف المقدمة على صفحة المنشاوي (اللي بقت الصفحة الرئيسية)، فالجذر ما
+   بقاش بيوري تبويبات الأذكار. الهاش بيمنع التحويل ويفتح صفحة الأذكار زي ما
+   هي، والفحص بيفضل بيحرس نفس العطل اللي اتعمل عشانه. */
+const AZKAR = SITE + '/index.html?tabcheck=' + Date.now();
+const PAGE_URL = AZKAR + '#morning';
 const BROWSER_WIDTH = 390;
 const BROWSER_HEIGHT = 844;
 
@@ -294,7 +299,7 @@ async function main() {
       if (s.cards < 5) bad(label + ': the adhkar list is empty (' + s.cards + ' cards)');
     };
     await evaluate(STALE);
-    await afterStaleLoad(PAGE_URL + '&stale=1', 'a saved "today" view in the browser');
+    await afterStaleLoad(AZKAR + '&stale=1#morning', 'a saved "today" view in the browser');
     await afterStaleLoad(SITE + '/#today', 'the URL hash #today');
     if (problems.length === before) ok('a saved "today" view and #today both open on the adhkar');
 
