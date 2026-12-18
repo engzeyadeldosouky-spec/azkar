@@ -67,8 +67,30 @@
   }
   var DEV = { o: osFamily(), s: screenKey(), z: tzKey() };
 
+  /* الموضع اللي الزائر إداه بنفسه لمواقيت الصلاة أو القبلة (لو إداه). ما
+     بنسألش حد عن موقعه عشان الإحصاءات؛ بنقرا اللي محفوظ أصلًا، وبنقرّبه
+     لكيلومتر (رقمين عشريين) قبل ما يتبعت. */
+  function placeFix() {
+    var keys = ['salah.place.v1', 'qibla.place.v1'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = window.localStorage.getItem(keys[i]);
+        if (!raw) { continue; }
+        var p = JSON.parse(raw);
+        if (!p || typeof p.lat !== 'number' || typeof p.lon !== 'number') { continue; }
+        if (p.kind !== 'geo' && p.kind !== 'manual') { continue; }
+        return { la: p.lat.toFixed(2), lo: p.lon.toFixed(2) };
+      } catch (e) { /* تجاهل */ }
+    }
+    return null;
+  }
+  var FIX = placeFix();
+
   function send(payload) {
-    try { payload.o = DEV.o; payload.s = DEV.s; payload.z = DEV.z; } catch (e) { /* تجاهل */ }
+    try {
+      payload.o = DEV.o; payload.s = DEV.s; payload.z = DEV.z;
+      if (FIX) { payload.la = FIX.la; payload.lo = FIX.lo; }
+    } catch (e) { /* تجاهل */ }
     try {
       var body = JSON.stringify(payload);
       if (navigator.sendBeacon && navigator.sendBeacon(EP, body)) { return; }

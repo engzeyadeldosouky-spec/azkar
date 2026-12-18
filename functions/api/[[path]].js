@@ -377,11 +377,28 @@ function geoRelay(hash) {
           };
         }).filter(function (x) { return x.n > 0; });
       }
+      /* الأجهزة: رقم ومكان وآخر ظهور وحالة، من غير أي إحداثيات ولا IP. */
+      var devices = [];
+      if (Array.isArray(d.devices)) {
+        devices = d.devices.slice(0, 500).map(function (x) {
+          return {
+            n: Math.max(0, Math.round(Number(x && x.n) || 0)),
+            c: String((x && x.c) || '').slice(0, 60),
+            k: String((x && x.k) || '').slice(0, 4),
+            pl: String((x && x.pl) || '').slice(0, 80),
+            f: Math.max(0, Math.round(Number(x && x.f) || 0)),
+            l: Math.max(0, Math.round(Number(x && x.l) || 0)),
+            pv: Math.max(0, Math.round(Number(x && x.pv) || 0)),
+            active: !!(x && x.active)
+          };
+        }).filter(function (x) { return x.n > 0; });
+      }
       return json({
         ok: true,
         visits: Math.round(Number(d.visits) || 0),
         now: Math.round(Number(d.now) || 0),
-        cities: cities
+        cities: cities,
+        devices: devices
       }, 200, { 'Cache-Control': 'no-store' });
     });
   });
