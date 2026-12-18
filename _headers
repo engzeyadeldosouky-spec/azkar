@@ -27,3 +27,18 @@
 # لمدّة تصل إلى ٢٤ ساعة، فبنمنع الكاش هنا ونسيبه يتأكّد من الشبكة في كل مرة.
 /sw.js
   Cache-Control: no-cache
+
+# كاش الصفحات: ١٨ ديسمبر ٢٠٢٦ المستخدم شاف ناڤ قديم بعد النشر لأن الـHTML
+# كان بيتخزّن في المتصفح. من هنا ورايح أي طلب لصفحة بيسأل السيرفر (والسيرفر
+# بيرجّع ٣٠٤ لو مفيش تغيير، فالتكلفة صفر)، والملفات الثابتة بس هي اللي بتتكاش.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/fonts/*
+  Cache-Control: public, max-age=604800
+
+/media/*
+  Cache-Control: public, max-age=604800
+
+/vendor/*
+  Cache-Control: public, max-age=604800
