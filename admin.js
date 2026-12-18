@@ -337,13 +337,11 @@
           return '<tr><td>' + esc(city) + '</td><td>' + esc(country) + '</td><td class="ltr">' + ar(x.n) + '</td><td>' + esc(ago(x.last)) + '</td></tr>';
         }).join('');
         if (!rows) { rows = '<tr><td colspan="4" class="empty">مفيش أجهزة في آخر دقيقتين.</td></tr>'; }
-        /* الأجهزة: رقم ثابت لكل اتصال (هاش العنوان، مش المتصفح)، ومكانه،
-           وآخر ظهور، ونشط دلوقتي ولا لأ. */
+
         var devs = (res.d.devices || []).map(function (x) {
           var city = GEO_CITY[x.c] || x.c || '—';
           var country = GEO_COUNTRY[x.k] || x.k || '—';
-          /* لو الزائر إدا موقعه للصلاة/القبلة، بنعرض اسم المكان اللي اتحدّد
-             من إحداثيات مقرّبة. غير كده مدينة العنوان. */
+
           if (x.pl) { city = x.pl; country = ''; }
           var seen = x.active ? '<span class="on-now">نشط الآن</span>' : esc(ago(x.l));
           return '<tr><td class="ltr">#' + ar(x.n) + '</td><td>' + esc(city) + '</td><td>' + esc(country) + '</td><td>' + seen + '</td><td class="ltr">' + ar(x.pv) + '</td></tr>';

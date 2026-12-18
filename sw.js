@@ -75,8 +75,7 @@ var CORE_ALL = [
   'ward.css',
   'ward.js',
   'tilawa.min.js',
-  /* المنشاوي بقت الصفحة الرئيسية اللي المقدّمة بتودّي عليها، فلازم تفتح
-     من غير نت زي صفحة الأذكار. الفهرس ١٤٢ ك.ب ومحسوب. */
+
   'minshawi.html',
   'minshawi.js',
   'minshawi.css',

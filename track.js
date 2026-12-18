@@ -42,9 +42,7 @@
     } catch (e) { return ''; }
   }
 
-  /* مواصفات ثابتة للجهاز (مش بصمة): عائلة نظام التشغيل، مقاس الشاشة
-     الفيزيائي مرتب (فالدوران ما يغيّرش حاجة)، والمنطقة الزمنية. الخادم
-     بيهاشها مع العنوان، فمتصفحين على نفس الجهاز = نفس الرقم. */
+
   function osFamily() {
     var p = '';
     try { p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ''; } catch (e) { p = ''; }
@@ -67,9 +65,7 @@
   }
   var DEV = { o: osFamily(), s: screenKey(), z: tzKey() };
 
-  /* الموضع اللي الزائر إداه بنفسه لمواقيت الصلاة أو القبلة (لو إداه). ما
-     بنسألش حد عن موقعه عشان الإحصاءات؛ بنقرا اللي محفوظ أصلًا، وبنقرّبه
-     لكيلومتر (رقمين عشريين) قبل ما يتبعت. */
+
   function placeFix() {
     var keys = ['salah.place.v1', 'qibla.place.v1'];
     for (var i = 0; i < keys.length; i++) {
@@ -161,9 +157,7 @@
     try { reportPlay(ev.target); } catch (e) { /* تجاهل */ }
   }, true);
 
-  /* نبضة كل ٤٥ ثانية والصفحة ظاهرة، فلوحة الإدارة تعرف الجهاز نشط ولا لأ.
-     لما التاب يتقفل أو يتخبّى النبض بيقف، والخادم بيعتبر الجهاز مش نشط بعد
-     دقيقتين سكون من غير ما حد يعمل حاجة. */
+
   var beat = null;
   function ping() { send({ t: 'ping', p: pageName(), v: vid, k: TOKEN }); }
   function startBeat() {

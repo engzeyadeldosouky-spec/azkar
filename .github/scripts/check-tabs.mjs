@@ -24,10 +24,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const SITE = (process.env.SITE_URL || 'https://binyan.pages.dev').replace(/\/+$/, '');
-/* صفحة الأذكار بقت تُطلب بعنوانها ومعاها هاش: الجذر «/» بقى بيودّي الزائر
-   اللي شاف المقدمة على صفحة المنشاوي (اللي بقت الصفحة الرئيسية)، فالجذر ما
-   بقاش بيوري تبويبات الأذكار. الهاش بيمنع التحويل ويفتح صفحة الأذكار زي ما
-   هي، والفحص بيفضل بيحرس نفس العطل اللي اتعمل عشانه. */
+
 const AZKAR = SITE + '/index.html?tabcheck=' + Date.now();
 const PAGE_URL = AZKAR + '#morning';
 const BROWSER_WIDTH = 390;
@@ -97,10 +94,7 @@ async function main() {
     return;
   }
 
-  /* تشغيل Chrome بمحاولات: على الـrunner ساعات بيتأخر أو يموت في أول مرة
-     (شوفناه أكتر من مرة: «no devtools port» وبعدين يشتغل عادي في إعادة
-     التشغيل). بنجرّب تلات مرات بمهلة ٤٥ ثانية للمرة، بدل ما الفحص كله
-     يفشل بسبب إن المتصفح اتأخر. */
+
   let profile = '';
   let proc = null;
   let stderr = '';

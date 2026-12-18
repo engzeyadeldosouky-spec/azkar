@@ -377,7 +377,7 @@ function geoRelay(hash) {
           };
         }).filter(function (x) { return x.n > 0; });
       }
-      /* الأجهزة: رقم ومكان وآخر ظهور وحالة، من غير أي إحداثيات ولا IP. */
+
       var devices = [];
       if (Array.isArray(d.devices)) {
         devices = d.devices.slice(0, 500).map(function (x) {
@@ -456,7 +456,6 @@ function geoPassChange(request) {
 
    الأمان: المدخل مفتاح تلاوة بس (حروف وأرقام وشرطة)، مش رابط. مفيش تمرير حرّ
    لأي عنوان، فالدالة دي مش بروكسي مفتوح. */
-
 
 function analytics(request, url, endpoint) {
   var code = adminCode(request);
