@@ -178,8 +178,7 @@
           '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
             '<path d="M3.6 17.4 9 11.7l3.4 3.2 7.9-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
             '<path d="M15.6 6.9h4.8v4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '</svg><b>—</b> إجمالي الزيارات</span>' +
-        '<span class="mnsh-stat mnsh-stat--cities" id="mnsh-stat-cities" hidden></span>';
+          '</svg><b>—</b> إجمالي الزيارات</span>';
       el.stats.appendChild(row);
       return row;
     }
@@ -203,18 +202,6 @@
       }
       if (visEl && typeof d.visits === 'number' && d.visits >= 0) {
         visEl.querySelector('b').textContent = ar(d.visits);
-      }
-      var cityEl = document.getElementById('mnsh-stat-cities');
-      if (cityEl) {
-        var list = (d.cities || []).filter(function (x) { return x && (x.c || x.k) && x.n > 0; });
-        if (list.length) {
-          var parts = list.map(function (x) { return ar(x.n) + ' ' + placeName(x.c, x.k); });
-          cityEl.innerHTML = '<b class="mnsh-stat__citylbl">' + parts.join(' · ') + '</b>' +
-            '<span class="mnsh-stat__caveat">تقدير تقريبي من مزوّد الإنترنت</span>';
-          cityEl.hidden = false;
-        } else {
-          cityEl.hidden = true;
-        }
       }
       return true;
     }

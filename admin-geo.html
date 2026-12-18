@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>إحصاءات الزوار — بنيان</title>
+<link rel="stylesheet" href="styles.min.css">
+<style>
+  :root { color-scheme: dark; }
+  body { background: #0f1720; color: #e9eef4; font-family: var(--ui, system-ui), sans-serif; margin: 0; padding: 1.2rem; }
+  .geo { max-width: 46rem; margin: 0 auto; }
+  h1 { font-size: 1.15rem; margin: 0 0 .3rem; color: #e6c987; }
+  p.sub { margin: 0 0 1.2rem; color: #9fb0c2; font-size: .8rem; line-height: 1.7; }
+  .card { border: 1px solid rgba(200,164,92,.28); background: rgba(18,27,36,.92); border-radius: .9rem; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  input { flex: 1 1 12rem; min-width: 0; background: #0d151d; color: #e9eef4; border: 1px solid rgba(200,164,92,.35); border-radius: .5rem; padding: .6rem .7rem; font: inherit; }
+  button { background: #1b2836; color: #e6c987; border: 1px solid rgba(200,164,92,.45); border-radius: .5rem; padding: .6rem 1rem; font: inherit; cursor: pointer; }
+  button.main { background: rgba(200,164,92,.18); }
+  button:disabled { opacity: .5; cursor: default; }
+  .nums { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .num { flex: 1 1 8rem; border: 1px solid rgba(200,164,92,.2); border-radius: .7rem; padding: .7rem .8rem; }
+  .num b { display: block; font-size: 1.5rem; color: #e6c987; font-variant-numeric: tabular-nums; }
+  .num span { font-size: .72rem; color: #9fb0c2; }
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  th, td { text-align: right; padding: .45rem .3rem; border-bottom: 1px solid rgba(200,164,92,.14); }
+  th { color: #9fb0c2; font-weight: 600; font-size: .72rem; }
+  td.n { font-variant-numeric: tabular-nums; color: #e6c987; }
+  .msg { font-size: .78rem; min-height: 1.2rem; margin-top: .5rem; color: #f0a4a4; }
+  .msg.ok { color: #8fd3a8; }
+  [hidden] { display: none !important; }
+  .foot { color: #7d8ea0; font-size: .72rem; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="geo">
+  <h1>إحصاءات الزوار</h1>
+  <p class="sub">صفحة إدارية. الأرقام اللي بتشوفها هنا هي نفسها اللي في الموقع، ومعاها توزيع الزوار على المدن والبلاد من كلاودفلير. مفيش أي عنوان IP متخزّن، ولا بيانات بتخص زائر واحد.</p>
+
+  <section class="card" id="login">
+    <form id="login-form" class="row" autocomplete="off">
+      <input id="code" type="password" placeholder="كلمة السر" aria-label="كلمة السر" required>
+      <button class="main" type="submit">دخول</button>
+    </form>
+    <p class="msg" id="login-msg"></p>
+  </section>
+
+  <section id="dash" hidden>
+    <section class="card">
+      <div class="nums">
+        <div class="num"><b id="n-now">—</b><span>يتصفحون الآن</span></div>
+        <div class="num"><b id="n-visits">—</b><span>إجمالي الزيارات</span></div>
+      </div>
+      <p class="msg" id="dash-msg"></p>
+      <div class="row" style="margin-top:.7rem">
+        <button id="refresh" type="button">تحديث</button>
+        <button id="logout" type="button">خروج</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:.95rem;margin:0 0 .6rem;color:#e6c987">المدن والبلاد</h2>
+      <table>
+        <thead><tr><th>المدينة</th><th>البلد</th><th>عدد</th><th>آخر ظهور</th></tr></thead>
+        <tbody id="geo-body"><tr><td colspan="4" style="color:#7d8ea0">—</td></tr></tbody>
+      </table>
+      <p class="foot">المدينة تقدير من مزوّد الإنترنت حسب الـIP، فممكن تطلع مدينة تانية أو مدينة المزوّد. العدّاد بيمسح الزائر بعد ٥ دقايق سكون.</p>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:.95rem;margin:0 0 .6rem;color:#e6c987">تغيير كلمة السر</h2>
+      <form id="pass-form" class="row" autocomplete="off">
+        <input id="next" type="password" placeholder="كلمة السر الجديدة (٦ حروف على الأقل)" aria-label="كلمة السر الجديدة" required>
+        <button type="submit">حفظ</button>
+      </form>
+      <p class="msg" id="pass-msg"></p>
+    </section>
+  </section>
+</div>
+<script>
+(function () {
+  'use strict';
+  var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  var COUNTRY = { EG:'مصر', SA:'السعودية', AE:'الإمارات', KW:'الكويت', QA:'قطر', BH:'البحرين', OM:'عمان', JO:'الأردن', LB:'لبنان', SY:'سوريا', PS:'فلسطين', IQ:'العراق', YE:'اليمن', SD:'السودان', LY:'ليبيا', TN:'تونس', DZ:'الجزائر', MA:'المغرب', US:'أمريكا', GB:'بريطانيا', DE:'ألمانيا', FR:'فرنسا', CA:'كندا', NL:'هولندا', SE:'السويد', TR:'تركيا', IN:'الهند', PK:'باكستان', ID:'إندونيسيا', MY:'ماليزيا', AU:'أستراليا' };
+  var CITY = { 'Cairo':'القاهرة','Alexandria':'الإسكندرية','Giza':'الجيزة','Ismailia':'الإسماعيلية','Idku':'إدكو','Idkū':'إدكو','Damanhur':'دمنهور','Damanhūr':'دمنهور','Ad Dilinjat':'الدلنجات','Ad Dilinjāt':'الدلنجات','Tanta':'طنطا','Al Khusus':'الخصوص','Al Khuşūş':'الخصوص','Chicago':'شيكاغو','Des Moines':'دي موين','San Jose':'سان خوسيه','Ashburn':'أشبورن','New York':'نيويورك','London':'لندن','Frankfurt am Main':'فرانكفورت','Amsterdam':'أمستردام','Singapore':'سنغافورة' };
+
+  var el = {
+    login: document.getElementById('login'), loginForm: document.getElementById('login-form'),
+    code: document.getElementById('code'), loginMsg: document.getElementById('login-msg'),
+    dash: document.getElementById('dash'), now: document.getElementById('n-now'), visits: document.getElementById('n-visits'),
+    body: document.getElementById('geo-body'), dashMsg: document.getElementById('dash-msg'),
+    refresh: document.getElementById('refresh'), logout: document.getElementById('logout'),
+    passForm: document.getElementById('pass-form'), next: document.getElementById('next'), passMsg: document.getElementById('pass-msg')
+  };
+
+  function say(node, text, ok) { node.textContent = text || ''; node.className = 'msg' + (ok ? ' ok' : ''); }
+  function ago(ts) {
+    if (!ts) { return '—'; }
+    var s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (s < 60) { return 'الآن'; }
+    if (s < 3600) { return 'قبل ' + ar(Math.round(s / 60)) + ' دقيقة'; }
+    if (s < 86400) { return 'قبل ' + ar(Math.round(s / 3600)) + ' ساعة'; }
+    return 'قبل ' + ar(Math.round(s / 86400)) + ' يوم';
+  }
+
+  function load() {
+    el.dashMsg.textContent = 'بنقرا…';
+    return fetch('/api/admin/geo', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.s === 401) { showLogin(); return; }
+        if (!res.d || !res.d.ok) { say(el.dashMsg, 'تعذّر القراءة. جرّب تحديث.'); return; }
+        el.login.hidden = true; el.dash.hidden = false;
+        el.now.textContent = ar(res.d.now);
+        el.visits.textContent = ar(res.d.visits);
+        say(el.dashMsg, 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG'), true);
+        var rows = (res.d.cities || []).map(function (x) {
+          var city = CITY[x.c] || x.c || '—';
+          var country = COUNTRY[x.k] || x.k || '—';
+          return '<tr><td>' + city + '</td><td>' + country + '</td><td class="n">' + ar(x.n) + '</td><td>' + ago(x.last) + '</td></tr>';
+        });
+        el.body.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="4" style="color:#7d8ea0">مفيش زوار في آخر ٥ دقايق.</td></tr>';
+      })
+      .catch(function () { say(el.dashMsg, 'مشكلة في الشبكة.'); });
+  }
+
+  function showLogin() { el.login.hidden = false; el.dash.hidden = true; }
+
+  el.loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = el.code.value.trim();
+    if (!code) { return; }
+    say(el.loginMsg, 'بنفحص…', true);
+    fetch('/api/admin/geo/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code })
+    }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.d && res.d.ok) { el.code.value = ''; say(el.loginMsg, ''); load(); }
+        else { say(el.loginMsg, 'كلمة السر غلط.'); }
+      })
+      .catch(function () { say(el.loginMsg, 'مشكلة في الشبكة.'); });
+  });
+
+  el.refresh.addEventListener('click', load);
+
+  el.logout.addEventListener('click', function () {
+    fetch('/api/admin/geo/session', { method: 'DELETE' }).then(function () { showLogin(); });
+  });
+
+  el.passForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var next = el.next.value.trim();
+    if (next.length < 6) { say(el.passMsg, '٦ حروف على الأقل.'); return; }
+    say(el.passMsg, 'بنحفظ…', true);
+    fetch('/api/admin/geo/pass', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ next: next })
+    }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.d && res.d.ok) { el.next.value = ''; say(el.passMsg, 'اتغيّرت.', true); }
+        else { say(el.passMsg, 'مش اتحفظت. جرّب تاني.'); }
+      })
+      .catch(function () { say(el.passMsg, 'مشكلة في الشبكة.'); });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

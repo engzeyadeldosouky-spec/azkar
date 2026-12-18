@@ -342,6 +342,135 @@ function publicStats(context) {
       if (!isFinite(visits) || !isFinite(now) || visits < 0 || now < 0) {
         return json({ ok: false, error: 'bad_upstream' }, 502);
       }
+      /* العلني: رقمين وبس. جغرافيا الزوار مش بتخرج من هنا خالص. */
+      return json({ ok: true, visits: Math.round(visits), now: Math.round(now) }, 200,
+        { 'Cache-Control': 'public, max-age=20' });
+    });
+  });
+}
+
+/* ---------- جغرافيا الزوار: للإدارة بس ----------
+
+   الصفحة /admin-geo بتسأل نفس النطاق، والدالة دي هي اللي بتحطّ الكوكي
+   وتكلّم العامل على الخادم. الجغرافيا نفسها ما بترجعش من أي مسار علني.
+
+   كلمة السر متخزّنة **هاش SHA-256** في KV (admin:pass)، والكوكي بيحمل نفس
+   الهاش كتوكن جلسة HttpOnly، فالصفحة ما بتشوفش كلمة السر ولا الهاش. */
+
+var GEO_COOKIE = 'bn_geo';
+var GEO_PATH = '/api/admin/geo';
+
+function geoRelay(hash) {
+  return fetch(ANALYTICS_WORKER + '/api/geo?t=' + encodeURIComponent(hash), {
+    headers: { 'Accept': 'application/json' }
+  }).then(function (res) {
+    if (!res || !res.ok) { return json({ ok: false, error: 'bad_pass' }, res && res.status === 403 ? 403 : 502); }
+    return res.json().then(function (d) {
+      var cities = [];
+      if (Array.isArray(d.cities)) {
+        cities = d.cities.slice(0, 40).map(function (x) {
+          return {
+            c: String((x && x.c) || '').slice(0, 60),
+            k: String((x && x.k) || '').slice(0, 4),
+            n: Math.max(0, Math.round(Number(x && x.n) || 0)),
+            last: Math.max(0, Math.round(Number(x && x.last) || 0))
+          };
+        }).filter(function (x) { return x.n > 0; });
+      }
+      return json({
+        ok: true,
+        visits: Math.round(Number(d.visits) || 0),
+        now: Math.round(Number(d.now) || 0),
+        cities: cities
+      }, 200, { 'Cache-Control': 'no-store' });
+    });
+  });
+}
+
+async function sha256hex(s) {
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s)));
+  var out = '';
+  new Uint8Array(buf).forEach(function (b) { out += b.toString(16).padStart(2, '0'); });
+  return out;
+}
+
+function geoLogin(request) {
+  return request.json().then(function (body) {
+    var code = String((body && body.code) || '');
+    if (code.length < 6 || code.length > 64) { return json({ ok: false, error: 'bad_code' }, 400); }
+    return sha256hex(code).then(function (hash) {
+      return fetch(ANALYTICS_WORKER + '/api/geo?t=' + encodeURIComponent(hash), { headers: { 'Accept': 'application/json' } })
+        .then(function (res) {
+          if (!res || !res.ok) { return json({ ok: false, error: 'bad_code' }, 403); }
+          return json({ ok: true }, 200, {
+            'Set-Cookie': cookieLine(GEO_COOKIE, hash, GEO_PATH, 60 * 60 * 24 * 30, 'Strict')
+          });
+        });
+    });
+  });
+}
+
+function geoPassChange(request) {
+  var hash = cookieValue(request, GEO_COOKIE);
+  if (!hash) { return Promise.resolve(json({ ok: false, error: 'login_required' }, 401)); }
+  return request.json().then(function (body) {
+    var next = String((body && body.next) || '');
+    if (next.length < 6 || next.length > 64) { return json({ ok: false, error: 'bad_next' }, 400); }
+    var target = ANALYTICS_WORKER + '/api/geo/pass?t=' + encodeURIComponent(hash) + '&next=' + encodeURIComponent(next);
+    return fetch(target, { method: 'POST' }).then(function (res) {
+      if (!res || !res.ok) { return json({ ok: false, error: 'bad_pass' }, 403); }
+      return res.json().then(function (d) {
+        if (!d || !d.ok) { return json({ ok: false, error: 'failed' }, 502); }
+        return json({ ok: true }, 200, {
+          'Set-Cookie': cookieLine(GEO_COOKIE, d.t, GEO_PATH, 60 * 60 * 24 * 30, 'Strict')
+        });
+      });
+    });
+  });
+}
+
+/* ---------- تحميل التلاوة ----------
+
+   الصوت بيتشغّل من موقع الشيخ (نطاق تاني)، والمتصفح ما بيحترمش خاصية download
+   عبر النطاقات — بيفتحه في تاب جديد بدل ما ينزّله. فبنمرّره من هنا: نفس أصل
+   الموقع، وترويسة Content-Disposition: attachment.
+
+   الأمان: المدخل مفتاح تلاوة بس (حروف وأرقام وشرطة)، مش رابط. مفيش تمرير حرّ
+   لأي عنوان، فالدالة دي مش بروكسي مفتوح. */
+function tilawaDownload(url) {
+  var k = String(url.searchParams.get('k') || '');
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(k)) {
+    return Promise.resolve(json({ ok: false, error: 'bad_key' }, 400));
+  }
+  var name = String(url.searchParams.get('n') || 'tilawa.mp3').replace(/[\r\n"\\]/g, ' ').trim().slice(0, 110);
+  if (!name) { name = 'tilawa.mp3'; }
+  if (!/\.mp3$/i.test(name)) { name += '.mp3'; }
+  var target = 'https://www.alminshawi.com/media/index.php?k=' + encodeURIComponent(k);
+  return fetch(target).then(function (res) {
+    if (!res || !res.ok) { return json({ ok: false, error: 'upstream_' + (res ? res.status : 'none') }, 502); }
+    var h = new Headers();
+    h.set('Content-Type', 'audio/mpeg');
+    h.set('Content-Disposition', 'attachment; filename="tilawa.mp3"; filename*=UTF-8\'\'' + encodeURIComponent(name));
+    h.set('Cache-Control', 'public, max-age=3600');
+    return new Response(res.body, { status: 200, headers: h });
+  });
+}
+
+function publicStats(context) {
+  var env = (context && context.env) || {};
+  if (String(env.PUBLIC_STATS || '') !== 'on') {
+    return Promise.resolve(json({ ok: false, disabled: true, error: 'public_stats_off' }, 503));
+  }
+  return fetch(ANALYTICS_WORKER + '/api/public', {
+    headers: { 'Accept': 'application/json' },
+    cf: { cacheTtl: 20 }
+  }).then(function (res) {
+    if (!res || !res.ok) { return json({ ok: false, error: 'upstream_' + (res ? res.status : 'none') }, 502); }
+    return res.json().then(function (d) {
+      var visits = Number(d && d.visits), now = Number(d && d.now);
+      if (!isFinite(visits) || !isFinite(now) || visits < 0 || now < 0) {
+        return json({ ok: false, error: 'bad_upstream' }, 502);
+      }
       /* المدن: أعداد مجمّعة بس. بنمرّر اسم المدينة وكود البلد والعدد، وبنسقّط
          أي حقل تاني جاي من العامل، فمفيش أي معرّف زائر بيوصل للصفحة. */
       var cities = [];
@@ -421,6 +550,16 @@ export function onRequest(context) {
   } else if (path === MNSH_TIMINGS_PATH && method === 'GET') { run = mnshTimings(url); }
   else if (path === ADMIN_PATH + '/lessons') { run = adminLessons(request, url); }
   else if (path === '/api/public-stats' && method === 'GET') { run = publicStats(context); }
+  else if (path === GEO_PATH && method === 'GET') {
+    var geoHash = cookieValue(request, GEO_COOKIE);
+    if (!geoHash) { return json({ ok: false, error: 'login_required' }, 401); }
+    run = geoRelay(geoHash);
+  }
+  else if (path === GEO_PATH + '/session' && method === 'POST') { run = geoLogin(request); }
+  else if (path === GEO_PATH + '/session' && method === 'DELETE') {
+    return json({ ok: true }, 200, { 'Set-Cookie': clearLine(GEO_COOKIE, GEO_PATH, 'Strict') });
+  }
+  else if (path === GEO_PATH + '/pass' && method === 'POST') { run = geoPassChange(request); }
   else if (path === '/api/tilawa-download' && method === 'GET') { run = tilawaDownload(url); }
   else if (path === ADMIN_PATH + '/stats' && method === 'GET') { run = analytics(request, url, '/api/summary'); }
   else if (path === ADMIN_PATH + '/visitors' && method === 'GET') { run = analytics(request, url, '/api/visitors'); }
