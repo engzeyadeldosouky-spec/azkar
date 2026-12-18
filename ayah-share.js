@@ -164,13 +164,13 @@
       arch(ctx);
       ayahCenter = 818;
       maxSize = 118;
-      maxWidth = 560;
+      maxWidth = 470;
       surahY = 1165;
     } else if (style === 'card') {
       liftedCard(ctx);
       ayahCenter = 802;
       maxSize = 128;
-      maxWidth = W - 260;
+      maxWidth = W - 320;
       surahY = 1184;
     } else {
       ayahCenter = 894;
