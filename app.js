@@ -219,13 +219,37 @@
   }
 
   /* النصّ كما هو؛ فقط يُعرض المرجع [..] في سطر أخفّ */
+  function ayahEndNode(digits) {
+    var wrap = document.createElement('span');
+    wrap.className = 'ayah-end';
+    wrap.appendChild(document.createTextNode('\u06dd'));
+    var num = document.createElement('b');
+    num.textContent = digits;
+    wrap.appendChild(num);
+    return wrap;
+  }
+
+  function markerNodes(str) {
+    var frag = document.createDocumentFragment();
+    var re = /\u06dd\s*([\u0660-\u0669]+)/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) { frag.appendChild(document.createTextNode(str.slice(last, m.index))); }
+      frag.appendChild(ayahEndNode(m[1]));
+      last = re.lastIndex;
+    }
+    if (last < str.length) { frag.appendChild(document.createTextNode(str.slice(last))); }
+    return frag;
+  }
+
   function fillText(el, str) {
     var m = str.match(/^(.*?)\s*(\[[^\[\]]*\]\.?)\s*$/);
     if (!m) {
-      el.textContent = str;
+      el.appendChild(markerNodes(str));
       return;
     }
-    el.appendChild(document.createTextNode(m[1] + ' '));
+    el.appendChild(markerNodes(m[1] + ' '));
     var ref = document.createElement('span');
     ref.className = 'card__ref';
     ref.textContent = m[2];

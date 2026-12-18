@@ -825,6 +825,27 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.ayah-end {
+  position: relative;
+  display: inline-block;
+  min-width: 1.1em;
+  min-height: 1.1em;
+  white-space: nowrap;
+}
+.ayah-end > b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ui);
+  font-size: 0.4em;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--gold);
+  pointer-events: none;
+}
+
 .portion__foot {
   display: flex;
   align-items: center;
