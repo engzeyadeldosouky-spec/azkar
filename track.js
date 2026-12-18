@@ -42,7 +42,33 @@
     } catch (e) { return ''; }
   }
 
+  /* مواصفات ثابتة للجهاز (مش بصمة): عائلة نظام التشغيل، مقاس الشاشة
+     الفيزيائي مرتب (فالدوران ما يغيّرش حاجة)، والمنطقة الزمنية. الخادم
+     بيهاشها مع العنوان، فمتصفحين على نفس الجهاز = نفس الرقم. */
+  function osFamily() {
+    var p = '';
+    try { p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ''; } catch (e) { p = ''; }
+    var v = String(p).toLowerCase();
+    if (v.indexOf('android') >= 0) { return 'android'; }
+    if (v.indexOf('iphone') >= 0 || v.indexOf('ipad') >= 0 || v.indexOf('ipod') >= 0) { return 'ios'; }
+    if (v.indexOf('win') >= 0) { return 'win'; }
+    if (v.indexOf('mac') >= 0) { return 'mac'; }
+    if (v.indexOf('linux') >= 0 || v.indexOf('x11') >= 0) { return 'linux'; }
+    return v.slice(0, 12);
+  }
+  function screenKey() {
+    try {
+      var w = Math.round(window.screen.width), h = Math.round(window.screen.height);
+      return Math.min(w, h) + 'x' + Math.max(w, h);
+    } catch (e) { return ''; }
+  }
+  function tzKey() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
+  }
+  var DEV = { o: osFamily(), s: screenKey(), z: tzKey() };
+
   function send(payload) {
+    try { payload.o = DEV.o; payload.s = DEV.s; payload.z = DEV.z; } catch (e) { /* تجاهل */ }
     try {
       var body = JSON.stringify(payload);
       if (navigator.sendBeacon && navigator.sendBeacon(EP, body)) { return; }
