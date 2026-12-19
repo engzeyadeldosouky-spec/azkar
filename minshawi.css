@@ -390,6 +390,7 @@ body { font-size: 1rem; }
 }
 .mnsh-row__dl {
   flex: 0 0 auto;
+  position: relative;
   display: grid;
   place-items: center;
   width: 1.7rem;
@@ -400,6 +401,16 @@ body { font-size: 1rem; }
   text-decoration: none;
 }
 .mnsh-row__dl:hover { color: var(--gold); background: rgba(255, 255, 255, 0.06); }
+.mnsh-row__dl::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  transform: translate(-50%, -50%);
+  border-radius: 0.5rem;
+}
 
 .mnsh-empty {
   margin: 1rem 0;
@@ -458,6 +469,7 @@ body { font-size: 1rem; }
   -webkit-appearance: none;
   appearance: none;
   flex: 0 0 auto;
+  position: relative;
   width: 1.9rem;
   height: 1.9rem;
   display: grid;
@@ -478,6 +490,16 @@ body { font-size: 1rem; }
   font-size: 0.9rem;
 }
 .mnsh-player__btn:hover { color: var(--ivory); }
+.mnsh-player__btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
 .mnsh-player__time {
   flex: 0 0 auto;
   font-family: var(--ui);

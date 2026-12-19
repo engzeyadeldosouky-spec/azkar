@@ -89,6 +89,7 @@ header{position:sticky;top:0;z-index:6;background:var(--hdr);border-bottom:1px s
 .sw[data-t="ivory"]{background:#E8D6AE;border-color:#8A6F45}
 .sw[data-t="editorial"]{background:#FFFFFF;border:2px solid #111}
 .sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--brand)}
+.sw::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:40px;transform:translate(-50%,-50%);border-radius:50%}
 main{max-width:640px;margin:0 auto;padding:12px 12px 8px}
 
 .langs{display:flex;gap:8px;margin-bottom:10px}
@@ -299,7 +300,9 @@ button.pill.mem{opacity:.75;border-style:dashed}
 [data-theme="ivory"] .why dt{letter-spacing:.02em}
 
 .setbtn{flex:0 0 auto;width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--rule2);border-radius:50%;background:transparent;color:var(--muted);font:inherit;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.setbtn{position:relative}
 .setbtn:active{background:var(--accent-soft)}
+.setbtn::after{content:"";position:absolute;top:50%;left:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%}
 .setbody{padding:12px 14px 20px;display:flex;flex-direction:column;gap:14px}
 .setrow{display:flex;align-items:center;gap:10px;min-height:40px}
 .setlab{flex:0 0 58px;font-size:12px;color:var(--muted)}
