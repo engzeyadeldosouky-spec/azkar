@@ -1,5 +1,5 @@
-/* حلية طالب العلم: نصّ الكتاب كما هو في الطبعة.
-   لا يُولَّد نصّ ولا يُختصر: كلّ فقرة منقولة من ملفّ البيانات حرفيًا. */
+
+ 
 (function () {
   'use strict';
 
@@ -38,7 +38,7 @@
     return e;
   }
 
-  /* ---------- بطاقة الكتاب ---------- */
+   
   (function paintMeta() {
     var rows = [
       ['المؤلف', D.author],
@@ -52,7 +52,7 @@
     }
   })();
 
-  /* ---------- اختيار الفصل ---------- */
+   
   (function paintChapters() {
     var all = el('option', null, 'كل الفصول');
     all.value = '';
@@ -64,7 +64,7 @@
     }
   })();
 
-  /* ---------- بناء الفصول ---------- */
+   
   var SECTIONS = [];
 
   function build() {
@@ -81,9 +81,9 @@
       for (var i = 0; i < ch.blocks.length; i++) {
         var b = ch.blocks[i];
         var node = b.h ? el('h3', 'hl__sub', b.h) : el('p', 'hl__p', b.t);
-        if (b.p) { node.setAttribute('data-page', String(b.p)); }   /* صفحة الطبعة */
+        if (b.p) { node.setAttribute('data-page', String(b.p)); }    
 
-        /* تعليق الشيخ ابن عثيمين على هذه الفقرة، إن كان لها تعليق في الشرح */
+         
         var cm = SH && SH.blocks ? SH.blocks[c + ':' + i] : null;
         var key = normalize(b.h || b.t);
         if (!cm) {
@@ -130,7 +130,7 @@
     }
   }
 
-  /* ---------- العرض والتصفية ---------- */
+   
   function paint() {
     var q = normalize(qEl.value || '');
     var want = chapEl.value === '' ? -1 : Number(chapEl.value);

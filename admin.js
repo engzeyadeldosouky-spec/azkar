@@ -2,8 +2,8 @@
 (function () {
   'use strict';
 
-  /* لوحة التحكم بتكلّم نفس نطاق الموقع (/api/admin)، والخادم هو اللي بيعرف
-     الكود ويحطه في كوكي HttpOnly. الصفحة ما بتحتفظش بالكود ولا بتقراه. */
+  
+ 
   var API = '/api/admin';
   var days = 30;
 
@@ -40,7 +40,7 @@
     if (b < 1048576) return Math.max(1, Math.round(b / 1024)) + ' KB';
     return (b / 1048576).toFixed(1) + ' MB';
   }
-  /* ---------- البوابة ---------- */
+   
   function unlock() {
     $('gate').hidden = true;
     $('app').hidden = false;
@@ -55,15 +55,15 @@
   }
 
   function lock() {
-    /* الخروج بيمسح كوكي الجلسة عند الخادم؛ الصفحة نفسها ما عندها كود تمسحه.
-       ولو الطلب ما وصلش، ما نقولش للمستخدم إنه خرج: الكوكي لسه شغالة. */
+    
+ 
     fetch(API + '/session', { method: 'DELETE' })
       .then(function (res) { if (!res.ok) { throw new Error('http ' + res.status); } closePanel(); })
       .catch(function () { alert('مش عارفين نخرج من غير نت. جرّب تاني والنت شغال.'); });
   }
   $('lock').addEventListener('click', lock);
 
-  /* الدخول: الكود بيروح للخادم مرة واحدة، وهو اللي بيتأكد منه ويحطّ الكوكي */
+   
   function checkCode(candidate) {
     return fetch(API + '/session', {
       method: 'POST',
@@ -90,7 +90,7 @@
     });
   });
 
-  /* ---------- التبويبات ---------- */
+   
   var tabs = $('tabs').querySelectorAll('button');
   Array.prototype.forEach.call(tabs, function (btn) {
     btn.addEventListener('click', function () {
@@ -115,7 +115,7 @@
     });
   });
 
-  /* ---------- الأرقام ---------- */
+   
   function loadStats(force) {
     var box = $('stats-body');
     if (!force) box.innerHTML = '<div class="loading">بنجيب الأرقام…</div>';
@@ -150,7 +150,7 @@
       });
   }
 
-  /* ---------- الدروس ---------- */
+   
   function loadLessons() {
     var box = $('lessons-body');
     box.innerHTML = '<div class="loading">بنجيب الدروس…</div>';
@@ -252,9 +252,9 @@
     xhr.send(file);
   });
 
-  /* ---------- المدن والبلاد ----------
-     نفس مصدر /admin-geo ونفس الحماية: كوكي جلسة HttpOnly على /api/admin/geo.
-     الصفحة ما بتشوفش كلمة السر ولا الهاش؛ الخادم هو اللي بيتحقق. */
+  
+
+ 
   var GEO = API + '/geo';
   var GEO_COUNTRY = { EG:'مصر', SA:'السعودية', AE:'الإمارات', KW:'الكويت', QA:'قطر', BH:'البحرين', OM:'عمان', JO:'الأردن', LB:'لبنان', SY:'سوريا', PS:'فلسطين', IQ:'العراق', YE:'اليمن', SD:'السودان', LY:'ليبيا', TN:'تونس', DZ:'الجزائر', MA:'المغرب', US:'أمريكا', GB:'بريطانيا', DE:'ألمانيا', FR:'فرنسا', CA:'كندا', NL:'هولندا', SE:'السويد', TR:'تركيا', IN:'الهند', PK:'باكستان', ID:'إندونيسيا', MY:'ماليزيا', AU:'أستراليا' };
   var GEO_CITY = { 'Cairo':'القاهرة','Alexandria':'الإسكندرية','Giza':'الجيزة','Ismailia':'الإسماعيلية','Idku':'إدكو','Idkū':'إدكو','Damanhur':'دمنهور','Damanhūr':'دمنهور','Ad Dilinjat':'الدلنجات','Ad Dilinjāt':'الدلنجات','Tanta':'طنطا','Al Khusus':'الخصوص','Al Khuşūş':'الخصوص','Chicago':'شيكاغو','Des Moines':'دي موين','San Jose':'سان خوسيه','Ashburn':'أشبورن','New York':'نيويورك','London':'لندن','Frankfurt am Main':'فرانكفورت','Amsterdam':'أمستردام','Singapore':'سنغافورة' };
@@ -345,11 +345,11 @@
       .catch(function () { geoMsg('مشكلة في الشبكة.', true); });
   });
 
-  /* ---------- البداية ---------- */
-  /* النسخة القديمة كانت بتحفظ الكود في localStorage؛ بنمسحه دلوقتي */
-  try { localStorage.removeItem('bn_admin_code'); } catch (e) { /* تجاهل */ }
+   
+   
+  try { localStorage.removeItem('bn_admin_code'); } catch (e) {   }
 
-  /* لو الكوكي لسه شغالة الصفحة بتفتح على طول، والخادم هو اللي بيتأكد */
+   
   fetch(API + '/session', { cache: 'no-store' })
     .then(function (res) { if (res.ok) { unlock(); } else { $('code').focus(); } })
     .catch(function () { $('code').focus(); });

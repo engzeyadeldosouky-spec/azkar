@@ -1,5 +1,5 @@
-/* ورد — صفحة الحفظ اليومي.
-   تعتمد على متغيّرات styles.css (كحلي/أردوازي/ذهبي/عاجي) ولا تعرّف ألوانًا جديدة. */
+
+ 
 
 .panel--ward { max-width: 40rem; }
 
@@ -38,7 +38,7 @@
   color: var(--ink-faint);
 }
 
-/* شريط التقدّم: خطّ رفيع، بلا أرقام مزعجة */
+ 
 .ward__bar {
   margin: 0.85rem 0 0.2rem;
   height: 3px;
@@ -62,7 +62,7 @@
   min-height: 1.2em;
 }
 
-/* ---------- البطاقة ---------- */
+ 
 
 .ward__card { margin-top: 1.1rem; }
 .ward__tagrow {
@@ -103,8 +103,8 @@
 }
 .ward__text--sm { font-size: 1.15rem; line-height: 2; color: var(--ink-soft); }
 
-/* النصّ بيتعرض بين علامتَي تنصيص، من غير ما يدخلوا في تقسيم الكلمات
-   (خطوة «أخفي الكلمات» بتقسّم النصّ بالمسافات، فالعلامات هنا زخرفة CSS). */
+
+ 
 .ward__text::before { content: "«"; }
 .ward__text::after { content: "»"; }
 
@@ -115,7 +115,7 @@
 }
 .ward__more .ward__btn { font-size: 0.9rem; }
 
-/* الوضع الثاني: الكلمات أزرار */
+ 
 .ward__words {
   margin: 0;
   font-family: var(--dhikr);
@@ -123,7 +123,7 @@
   line-height: 2.15;
   color: var(--ink);
 }
-/* الكلمة زرّ سطري، فالسطر يلفّ طبيعي زي النصّ، والمخفي يبان كشرطة تحته بس */
+ 
 .ward__word {
   appearance: none;
   -webkit-appearance: none;
@@ -149,7 +149,7 @@
 }
 .ward__word.is-hidden:hover { background: rgba(245, 240, 230, 0.14); }
 
-/* الوضع الثالث: النص كله مغطّى */
+ 
 .ward__veil {
   position: relative;
   border: 1px dashed var(--line);
@@ -175,7 +175,7 @@
 }
 .ward__source b { color: var(--ink-soft); font-weight: 500; }
 
-/* ---------- اشرح ---------- */
+ 
 
 .ward__explain {
   margin: 1rem 0 0;
@@ -244,7 +244,7 @@
 }
 .ward__explain-src a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line); }
 
-/* ---------- الأزرار ---------- */
+ 
 
 .ward__actions {
   display: flex;
@@ -279,7 +279,7 @@
 .ward__btn--ghost:hover { color: var(--ink); border-color: var(--line); }
 .ward__btn--wide { flex: 1 1 6rem; text-align: center; }
 
-/* التقييم: ثلاثة أزرار متساوية على الهاتف */
+ 
 .ward__grades { display: flex; gap: 0.5rem; margin-top: 1.15rem; }
 .ward__grades .ward__btn { flex: 1 1 0; padding: 0.7rem 0.4rem; text-align: center; }
 .ward__grades .ward__btn small {
@@ -299,7 +299,7 @@
   min-height: 1.2em;
 }
 
-/* ---------- الشاشة الأخيرة ---------- */
+ 
 
 .ward__done { text-align: center; padding: 1.6rem 0.4rem; }
 .ward__done h2 {

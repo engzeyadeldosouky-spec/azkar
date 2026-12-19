@@ -1,20 +1,20 @@
-/* تحميل نصّ الكتاب على أجزاء، على طريقة he/chunk في مكتبة الحديث.
-   ---------------------------------------------------------------------
-   كانت صفحة الكتاب تحمّل ملفّ بيانات كاملًا (٢ م.ب لكتاب العبادات) قبل أن
-   يظهر أوّل حرف. الآن تُحمَّل أوّلًا بطاقة الكتاب (books/<id>/index.js: العناوين
-   وأرقام صفحات الطبعة وحجم كلّ جزء، بلا نصّ)، ثم يُطلب نصّ الباب المفتوح وحده.
 
-   الصفحة تقول ما تريد بهذه الواجهة:
-     BOOK.data                 بطاقة الكتاب وأبوابها (بلا نصّ)
-     BOOK.head(i)              أوّل جزء من الباب i، أسرع ما يمكن (وعد)
-     BOOK.blocks(i)            ما وصل من فقرات الباب i حتّى الآن
-     BOOK.hasHead(i)           هل أوّل جزء من الباب في الذاكرة؟
-     BOOK.load(i, cb)          يُكمل بقيّة الأجزاء، وينادي cb(فقرات، آخرُ جزء؟)
-     BOOK.prefetch(i)          تحميل صامت في الخلفية
-     BOOK.warm(center)         بقيّة الكتاب في الخلفية، بدءًا من الباب المفتوح
-     BOOK.isLoaded(i)          هل الباب كامل؟
-   ولا تُرمى أخطاء الشبكة في وجه القارئ: كلّ تحميل يُرجع وعدًا يفشل، والصفحة
-   تقرّر ما تعرض. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
 (function () {
   'use strict';
 
@@ -22,10 +22,10 @@
   if (!S || !S.chapters) { return; }
 
   var BASE = S.base || ('books/' + S.id + '/');
-  var got = {};                 /* "باب-جزء" ← الفقرات، تملؤها ملفّات الأجزاء */
-  var state = [];               /* لكلّ باب: {blocks, parts, done, promise, failed, cbs} */
+  var got = {};                  
+  var state = [];                
 
-  /* ملفّ الجزء ينادي هذه الدالّة عند وصوله */
+   
   window.BOOK_CHUNK = function (id, key, blocks) {
     if (id !== S.id) { return; }
     got[key] = blocks;
@@ -39,8 +39,8 @@
     });
   }
 
-  /* إدخال ملفّ جزء كوسم سكربت: يعمل على file:// داخل تطبيق أندرويد، بخلاف
-     fetch الذي يحتاج أصلًا من نوع http. وهو نفس ما تفعله he/chunk. */
+  
+ 
   function inject(url) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
@@ -60,7 +60,7 @@
 
     if (onProgress) {
       st.cbs.push(onProgress);
-      /* ما وصل قبل الآن يُبلَّغ به فورًا، فلا تفوت الصفحة أوّل جزء */
+       
       if (st.parts > 0) { try { onProgress(st.blocks.slice(), st.done); } catch (e) { } }
     }
 
@@ -102,7 +102,7 @@
     return st.promise;
   }
 
-  /* أوّل جزء وحده: هذا ما ينتظره القارئ عند تغيير الباب، والباقي يجري بعده */
+   
   function head(i) {
     var st = fresh(i);
     if (st.parts > 0) { return Promise.resolve(st.blocks.slice()); }
@@ -135,9 +135,9 @@
     return load(i).catch(function () { });
   }
 
-  /* تدفئة بقية الكتاب: البابان المجاوران أوّلًا، فالذي يليهما، حتى يجد
-     القارئ الباب التالي جاهزًا إن أراد أن ينتقل. تُحترم «توفير البيانات»
-     والشبكات البطيئة جدًّا. */
+  
+
+ 
   function order(center) {
     var n = S.chapters.length;
     var out = [];

@@ -1,6 +1,6 @@
-/* تلاوة القرآن — ثلاثة قرّاء: محمد صديق المنشاوي، مصطفى إسماعيل (مجوّد)،
-   عبد الباسط عبد الصمد. الصوت يُبثّ من mp3quran.net (لا شيء منه داخل التطبيق)،
-   وكل سورة يحمّلها المستخدم تُخزَّن في المتصفح فتُشغَّل بلا إنترنت. */
+
+
+ 
 (function () {
   'use strict';
 
@@ -12,8 +12,8 @@
   var S_KEY = 'quran.tilawa.v1';
   var D_KEY = 'quran.tilawa.dl.v1';
 
-  /* المصادر من واجهة mp3quran.net/api/v3/reciters: لكل قارئ مجلد، ولكل نسخة مجلد فرعي،
-     والملف اسمه رقم السورة بثلاث خانات. النسخ تختلف من قارئ لآخر، فلا تُفترض مشتركة. */
+  
+ 
   var RECITERS = [
     {
       id: 'minshawi',
@@ -61,7 +61,7 @@
     } catch (e) { return fallback; }
   }
   function write(key, value) {
-    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* التخزين غير متاح */ }
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {   }
   }
 
   function pad3(n) { return ('00' + n).slice(-3); }
@@ -100,7 +100,7 @@
     return fmtPlain(Math.max(1, Math.round(bytes / 1024))) + ' ' + T('ك.ب');
   }
 
-  /* ---------- الحالة ---------- */
+   
 
   var state = read(S_KEY, null) || {};
   if (!state.vers || typeof state.vers !== 'object' || Object.prototype.toString.call(state.vers) === '[object Array]') {
@@ -139,7 +139,7 @@
   function dlKey(recId, ver, n) { return recId + '|' + ver + ':' + n; }
   function dlReciter(d) { return (d && d.reciter) ? d.reciter : RECITERS[0].id; }
 
-  /* ---------- العنصر الصوتي ---------- */
+   
 
   var audio = new Audio();
   audio.preload = 'metadata';
@@ -150,7 +150,7 @@
 
   function releaseBlob() {
     if (blobUrl) {
-      try { URL.revokeObjectURL(blobUrl); } catch (e) { /* تجاهل */ }
+      try { URL.revokeObjectURL(blobUrl); } catch (e) {   }
       blobUrl = null;
     }
   }
@@ -172,7 +172,7 @@
     });
   }
 
-  /* ---------- الواجهة ---------- */
+   
 
   var bar = document.createElement('div');
   bar.className = 'tl';
@@ -225,7 +225,7 @@
   var elClose = document.getElementById('tl-close');
   var toastEl = document.getElementById('toast');
 
-  /* مبدّل القارئ في رأس القارئ: ظاهر قبل التشغيل حتى يختار المستخدم من يسمع */
+   
   var pickerEl = null;
   (function buildPicker() {
     var reader = document.getElementById('reader');
@@ -403,7 +403,7 @@
     document.body.classList.remove('has-tl');
   }
 
-  /* ---------- التشغيل ---------- */
+   
 
   function updateMediaSession() {
     if (!('mediaSession' in navigator)) { return; }
@@ -417,14 +417,14 @@
       navigator.mediaSession.setActionHandler('pause', function () { pause(); });
       navigator.mediaSession.setActionHandler('previoustrack', function () { step(-1); });
       navigator.mediaSession.setActionHandler('nexttrack', function () { step(1); });
-    } catch (e) { /* غير مدعوم */ }
+    } catch (e) {   }
   }
 
-  /* ---------- المدة والموضع ----------
-     على بعض الهواتف يرجع duration أو currentTime قيمة غير صالحة (NaN أو Infinity)
-     أثناء البثّ، وكان الشريط يتوقّف عند الصفر لأن كل تحديث مشروط بالمدة.
-     فنتذكّر آخر مدة صالحة، ونرسم الوقت دائمًا، ونشغّل مؤقّتًا أثناء التشغيل
-     حتى لا يعتمد الشريط على حدث timeupdate وحده. */
+  
+
+
+
+ 
   var lastDur = 0;
   var ticker = 0;
   var rescuedSrc = '';
@@ -463,7 +463,7 @@
   function startTicker() { if (!ticker) { tick(); } }
   function stopTicker() { if (ticker) { window.clearTimeout(ticker); ticker = 0; } }
 
-  /* duration = Infinity: المتصفح لا يحسب المدة حتى يُطلب موضع بعيد. نطلبه مرة ثم نرجع. */
+   
   function rescueDuration() {
     if (audio.duration !== Infinity || !currentSrc || rescuedSrc === currentSrc) { return; }
     rescuedSrc = currentSrc;
@@ -472,18 +472,18 @@
     var undo = function () {
       audio.removeEventListener('durationchange', undo);
       audio.removeEventListener('timeupdate', undo);
-      try { audio.currentTime = back; } catch (e) { /* تجاهل */ }
+      try { audio.currentTime = back; } catch (e) {   }
     };
     audio.addEventListener('durationchange', undo);
     audio.addEventListener('timeupdate', undo);
   }
 
-  /* currentTime = NaN: نُعيد المؤشّر إلى موضعه المحفوظ بدل أن يتوقّف الشريط */
+   
   function rescueTimeline() {
     if (isFinite(audio.currentTime)) { return; }
     var d = knownDuration();
     var back = currentSec();
-    try { audio.currentTime = d > 0 ? Math.min(back, d - 1) : back; } catch (e) { /* تجاهل */ }
+    try { audio.currentTime = d > 0 ? Math.min(back, d - 1) : back; } catch (e) {   }
   }
 
   function resetTimes() {
@@ -493,12 +493,12 @@
     elRange.value = '0';
   }
 
-  /* نيّة التشغيل: هل يريد المستخدم أن يعمل الصوت الآن؟ تُغيّر عند التشغيل والإيقاف
-     وعند كل تبديل مصدر، فتُقرأ عند لحظة الجاهزية بدل الاعتماد على اللحظة الحالية. */
+  
+ 
   var wantPlay = false;
-  /* رقم كل تحميل: تبديلٌ جديد يرفع الرقم، فلا يُشغّل طلبٌ قديم مصدرًا استُبدل. */
+   
   var loadSeq = 0;
-  /* هل المصدر الجديد ما زال يُحمَّل ولم يصبح جاهزًا بعد؟ */
+   
   var loadingSrc = false;
 
   function load(recId, ver, n, startAt, autoplay) {
@@ -531,9 +531,9 @@
     });
   }
 
-  /* التشغيل لا يُطلب في نفس اللحظة التي يُستبدل فيها المصدر (audio.load)،
-     لأن المتصفح يرفض الطلب القديم بـ AbortError ويبقى الشريط عند الصفر.
-     فننتظر جاهزية المصدر الجديد ثم نُشغّل، ولا نُشغّل إن جاء تحميل أحدث. */
+  
+
+ 
   function playWhenReady(seq) {
     if (audio.readyState >= 2 && !audio.error) { loadingSrc = false; startPlayback(); return; }
     var done = false;
@@ -563,7 +563,7 @@
     audio.addEventListener('loadeddata', finish);
     audio.addEventListener('loadedmetadata', finish);
     audio.addEventListener('error', onError);
-    timer = window.setTimeout(finish, 10000); /* شبكة بطيئة: نجرّب التشغيل على أي حال */
+    timer = window.setTimeout(finish, 10000);  
   }
 
   function startPlayback() {
@@ -571,8 +571,8 @@
     if (p && p.catch) {
       p.catch(function (err) {
         var name = err && err.name;
-        /* AbortError يعني أن طلبًا أحدث تجاوز هذا الطلب، لا أن التشغيل فشل:
-           المصدر الجديد هو الذي سيُشغّل، فلا نُظهر خطأً ولا نصفّر الشريط. */
+        
+ 
         if (name === 'AbortError') { return; }
         if (name === 'NotAllowedError') {
           wantPlay = false;
@@ -597,7 +597,7 @@
     if (!state.surah) { return; }
     wantPlay = true;
     if (!currentSrc) { load(state.reciter, state.ver, state.surah, state.pos, true); return; }
-    if (loadingSrc) { return; } /* المصدر الجديد في الطريق وسيُشغّل نفسه عند جاهزيته */
+    if (loadingSrc) { return; }  
     startPlayback();
   }
   function pause() {
@@ -619,8 +619,8 @@
   function setReciter(recId) {
     var rec = reciterOf(recId);
     if (!rec || rec.id === state.reciter) { elSheet.hidden = true; return; }
-    /* نيّة التشغيل أهمّ من audio.paused: أثناء تحميل المصدر يكون العنصر موقوفًا
-       رغم أن المستخدم طلب التشغيل، فكان التبديل يظنّ أنه موقوف ولا يُشغّل الجديد. */
+    
+ 
     var wasPlaying = wantPlay || (!audio.paused && !audio.ended);
     state.vers[state.reciter] = state.ver;
     state.reciter = rec.id;
@@ -660,7 +660,7 @@
     toast(T('النسخة: {v}', { v: T(versionOf(rec, ver).name) }));
   }
 
-  /* ---------- التحميل ---------- */
+   
 
   function setProgress(key, value) {
     downloading[key] = value;
@@ -737,7 +737,7 @@
     }).then(done).catch(done);
   }
 
-  /* ---------- الأحداث ---------- */
+   
 
   elPlay.addEventListener('click', function () {
     if (audio.paused) { play(); } else { pause(); }
@@ -855,7 +855,7 @@
     paintTime();
   });
 
-  /* زرّ «تلاوة السورة» في رأس القارئ */
+   
   var startBtn = document.getElementById('tilawa-start');
   function openSurahNumber() {
     var m = (location.hash || '').match(/^#s(\d{1,3})/);
@@ -882,7 +882,7 @@
       saveState();
       return;
     }
-    /* العودة إلى الصفحة: نُحدّث المدة والموضع فورًا ثم نُكمل المؤقّت */
+     
     paintDuration();
     paintTime();
     if (!audio.paused) { startTicker(); }
@@ -893,7 +893,7 @@
     if (!audio.paused) { startTicker(); }
   });
 
-  /* تبديل اللغة: نعيد نصوص المشغّل */
+   
   var langBtns = document.querySelectorAll('.lang__btn');
   for (var i = 0; i < langBtns.length; i++) {
     langBtns[i].addEventListener('click', function () {
@@ -907,7 +907,7 @@
     });
   }
 
-  /* ---------- البداية ---------- */
+   
 
   paintPlayButton();
   paintReciters();

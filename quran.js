@@ -5,7 +5,7 @@
   var I18N = window.I18N;
   if (!QURAN) { return; }
 
-  /* كل نصّ واجهة يمرّ من هنا؛ والمفتاح هو النصّ العربي نفسه */
+   
   function T(key, params) { return I18N.t(key, params); }
 
   var CURSOR_KEY = 'quran.cursor.v1';
@@ -23,7 +23,7 @@
   }
 
   function write(key, value) {
-    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* التخزين غير متاح */ }
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {   }
   }
 
   var surahStart = [];
@@ -91,7 +91,7 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('is-shown'); }, 2600);
   }
 
-  /* ---------- قائمة السور ---------- */
+   
 
   function buildList() {
     var frag = document.createDocumentFragment();
@@ -161,7 +161,7 @@
     resumeBtn.setAttribute('href', '#s' + c.s + ':' + c.a);
   }
 
-  /* ---------- قراءة سورة ---------- */
+   
 
   var current = 0;
 
@@ -302,7 +302,7 @@
     if (current < QURAN.surahs.length) { location.hash = '#s' + (current + 1); }
   });
 
-  /* ---------- التوجيه ---------- */
+   
 
   function route() {
     var hash = (location.hash || '').replace(/^#/, '');
@@ -324,7 +324,7 @@
 
   window.addEventListener('hashchange', route);
 
-  /* تبديل اللغة: يعيد بناء القائمة أو السورة المفتوحة */
+   
   function applyLang() {
     buildList();
     if (!readerEl.hidden && current) {

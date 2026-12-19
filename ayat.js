@@ -1,5 +1,5 @@
-/* مكان الآيات: يعرض سورة البقرة من النصّ المحفوظ كما ورد، آية آية،
-   بعلامة وردة مصحفية ورقم عربي-هندي، ويتحقّق من الترقيم قبل العرض. */
+
+ 
 (function () {
   'use strict';
 
@@ -13,8 +13,8 @@
   var jumpInput = document.getElementById('ay-jump-n');
   var listEl = document.getElementById('surahs');
 
-  /* النصّ كما ورد: التقسيم على علامة الآية (۝) والأرقام اللي بعدها،
-     من غير أي تغيير في حروف الآية نفسها. */
+  
+ 
   function splitVerses(raw) {
     var parts = String(raw || '').split(/\u06dd([\u0660-\u0669]+)/);
     var out = [];
@@ -98,7 +98,7 @@
     });
   }
 
-  /* فهرس السور: المتاح للقراءة الآن هو البقرة، والباقي بيبان باهت. */
+   
   if (listEl && window.AYAT_SURAHS) {
     var frag2 = document.createDocumentFragment();
     for (var j = 0; j < window.AYAT_SURAHS.length; j++) {

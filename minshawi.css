@@ -1,6 +1,6 @@
-/* خطّ العرض: Cairo 900 (رخصة OFL) للعناوين فقط — مش لنصّ القرآن. */
-/* ---------- تكبير متناسب للصفحة كلها ---------- */
-/* كل المقاسات rem بتتحرك مع الجذر، فالخط والمسافات والأقطار بتكبر مع بعض. */
+ 
+ 
+ 
 html { font-size: 110%; }
 body { font-size: 1rem; }
 
@@ -29,9 +29,9 @@ body { font-size: 1rem; }
   font-display: block;
 }
 
-/* المنشاوي — تبويب تلاوات الشيخ محمد صديق المنشاوي على بنيان.
-   الفهرس والتوقيتات من موقع الشيخ، والصوت بيتشبّك منه بالبثّ (ما فيش صوت مستضاف).
-   الشكل من هوية بنيان: كحلي وسليت وذهبي وعاجي. */
+
+
+ 
 
 .masthead--mnsh { padding-bottom: 0.4rem; }
 
@@ -43,7 +43,7 @@ body { font-size: 1rem; }
   gap: 1rem;
 }
 
-/* ---------- العمود الجانبي ---------- */
+ 
 
 .mnsh-side {
   display: grid;
@@ -91,7 +91,7 @@ body { font-size: 1rem; }
 
 .mnsh-links { display: grid; gap: 0.15rem; }
 
-/* عنوان «الأقسام» بيبان في الموبايل بس، لما الكروت تنزل تحت صورة الشيخ. */
+ 
 .mnsh-links__title { display: none; }
 .mnsh-link {
   -webkit-appearance: none;
@@ -141,7 +141,7 @@ body { font-size: 1rem; }
   color: var(--ink-faint);
 }
 
-/* صف الأرقام: أيقونة صغيرة بلون ذهبي هادي، والرقم أوضح من النص حواليه. */
+ 
 .mnsh-stat {
   display: inline-flex;
   align-items: center;
@@ -184,7 +184,7 @@ body { font-size: 1rem; }
 }
 
 
-/* ---------- العمود الرئيسي ---------- */
+ 
 
 .mnsh-main { min-width: 0; }
 
@@ -245,7 +245,7 @@ body { font-size: 1rem; }
 .mnsh-intro__text p:last-child { margin-bottom: 0; }
 .mnsh-intro__text a { color: var(--gold); }
 
-/* ---------- لوحة نصّ الآيات ---------- */
+ 
 
 .mnsh-quran {
   margin: 0 0 1rem;
@@ -274,8 +274,8 @@ body { font-size: 1rem; }
   overflow-y: auto;
   padding: 0.9rem clamp(0.6rem, 2vw, 1.1rem) 1rem;
   scroll-padding-block: 0.6rem;
-  /* نصّ مصحفي: الخط لازم يكون خط مصحف كامل (KFGQPC) عشان العلامات تترسم صح،
-     وما فيش تباعد حروف ولا كشيدة ولا justify بيبهدل الوصل. */
+  
+ 
   font-family: "Binyan Quran", "KFGQPC Hafs", var(--dhikr);
   font-size: clamp(1.08rem, 3.2vw, 1.4rem);
   line-height: 2.35;
@@ -294,8 +294,8 @@ body { font-size: 1rem; }
   border-radius: 0.3rem;
   padding: 0 0.1rem;
 }
-/* علامة الآية: وردة مصحفية مرسومة (SVG) والرقم جوّاها، ماشية في سطر النص
-   من غير ما تلمس الكلمات اللي حواليها. */
+
+ 
 .mnsh-quran__body .ayah {
   display: inline-block;
   position: relative;
@@ -335,7 +335,7 @@ body { font-size: 1rem; }
   text-align: center;
 }
 
-/* ---------- قائمة التلاوات ---------- */
+ 
 
 .mnsh-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
 
@@ -420,7 +420,7 @@ body { font-size: 1rem; }
   text-align: center;
 }
 
-/* ---------- شريط التشغيل ---------- */
+ 
 
 .mnsh-player {
   position: fixed;
@@ -524,8 +524,8 @@ body { font-size: 1rem; }
   color: var(--gold);
 }
 
-/* على الشاشات الضيّقة: الاسم في سطر لوحده والأزرار كلها في سطر تحته،
-   بحجم لمس ٤٠px، فمافيش زرار يطلع برّه الشريط ولا برّه الشاشة. */
+
+ 
 @media (max-width: 34rem) {
   .mnsh-player { gap: 0.35rem; padding-inline: 0.55rem; }
   .mnsh-player__row { flex-wrap: wrap; row-gap: 0.3rem; gap: 0.28rem; }
@@ -536,19 +536,19 @@ body { font-size: 1rem; }
   .mnsh-player__time { font-size: 0.7rem; }
 }
 
-/* ٣٦٠px وأقل: نضيّق المسافات شويّة كمان عشان الخمس أزرار يفضلوا في سطر واحد */
+ 
 @media (max-width: 24rem) {
   .mnsh-player__row { gap: 0.22rem; }
   .mnsh-player__btn { width: 2.3rem; height: 2.3rem; }
   .mnsh-player__btn--main { width: 2.5rem; height: 2.5rem; }
 }
 
-/* ---------- الموبايل: العمود الجانبي بيتقلّص لصفّ أفقي ---------- */
+ 
 
 @media (max-width: 61.99rem) {
   .mnsh-side { padding: 0.7rem 0.6rem 0.8rem; gap: 0.5rem; }
   .mnsh-side__word { max-width: 9rem; margin-bottom: 0; }
-  /* الأقسام في الموبايل: شبكة كروت ٢×٣ تبان كلها مرة واحدة، مش سطر بيتقصّ. */
+   
   .mnsh-links {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -605,7 +605,7 @@ body { font-size: 1rem; }
   .mnsh-stats { padding-top: 0.4rem; font-size: 0.68rem; }
 }
 
-/* ---------- الشاشات الكبيرة ---------- */
+ 
 
 @media (min-width: 62rem) {
   .mnsh-shell { grid-template-columns: 17.5rem 1fr; }
@@ -616,16 +616,16 @@ body { font-size: 1rem; }
   .mnsh-quran__body { max-height: 26rem; }
 }
 
-/* ---------- لوحة الآيات وقت التشغيل (من غير أي جمرات أو بريق) ---------- */
+ 
 
 .mnsh-quran { position: relative; overflow: hidden; }
 
 .mnsh-quran > * { position: relative; z-index: 1; }
 
-/* المشغّل بيلقط نفس الضوء من غير طبقة تانية. */
+ 
 .mnsh-player.is-playing { box-shadow: inset 0 1px 0 rgba(232, 161, 60, 0.18), 0 0 0 1px rgba(232, 161, 60, 0.08); }
 
-/* ---------- سيرة الشيخ تحت صورته ---------- */
+ 
 
 .mnsh-bio {
   margin-top: 1rem;
@@ -638,7 +638,7 @@ body { font-size: 1rem; }
 
 .mnsh-bio[hidden] { display: none; }
 
-/* تلاوات مختارة: الصورة لصاحب الاختيار، وكلام سيرة المنشاوي مش مكانه هنا. */
+ 
 .mnsh-bio.is-huwayni .mnsh-bio__facts,
 .mnsh-bio.is-huwayni .mnsh-bio__text,
 .mnsh-bio.is-huwayni .mnsh-bio__src { display: none; }
@@ -672,7 +672,7 @@ body { font-size: 1rem; }
 
 .mnsh-bio__src a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
 
-/* ---------- صورة الشيخ وسيرته جنب بعض ---------- */
+ 
 
 .mnsh-intro {
   display: block;
@@ -682,7 +682,7 @@ body { font-size: 1rem; }
   background: none;
 }
 
-/* الصورة بتطفو يمين جوّه كارت السيرة، والنصّ بيلفّ حواليها وبياخد العرض كله تحتها. */
+ 
 .mnsh-intro__media {
   float: right;
   width: 8rem;
@@ -727,7 +727,7 @@ body { font-size: 1rem; }
 }
 
 @media (min-width: 62rem) {
-  /* في الديسكتوب: الصورة في عمود ضيّق يمين، والسيرة كلها جنبها في العمود الواسع. */
+   
   .mnsh-intro__media { width: 9rem; margin: 0 0 0.6rem 0.9rem; }
   .mnsh-intro__text { font-size: 0.78rem; line-height: 1.8; }
   .mnsh-intro__text p { margin-bottom: 0; }
@@ -739,7 +739,7 @@ body { font-size: 1rem; }
   .mnsh-bio__src { font-size: 0.7rem; }
 }
 
-/* ---------- تلاوات مختارة: كلام القسم بيلفّ حوالين صورة الشيخ ---------- */
+ 
 
 .mnsh-intro.is-huwayni { display: block; }
 .mnsh-intro.is-huwayni::after { content: ""; display: block; clear: both; }
@@ -757,7 +757,7 @@ body { font-size: 1rem; }
   border-radius: 0.8rem;
 }
 .mnsh-intro.is-huwayni .mnsh-intro__text { margin-top: 0; }
-/* كارت سيرة المنشاوي مالوش لازمة هنا: الصورة طلعت بره، ونصّه مخفي. */
+ 
 .mnsh-intro.is-huwayni .mnsh-bio { display: none; }
 
 @media (min-width: 62rem) {
@@ -765,10 +765,10 @@ body { font-size: 1rem; }
   .mnsh-intro.is-huwayni .mnsh-intro__text { font-size: 0.86rem; line-height: 1.95; }
 }
 
-/* ---------- عنوان القسم مكرّر: اتشال ----------
-   «المصحف المرتل» مكتوب في القائمة الجانبية وهو العنصر المفتوح أصلًا، فالسطر
-   اللي فوق البايو (العنوان + عدّاد التسجيلات + الشرح) اتشال. العناصر باقية
-   في الـHTML لأن الجافاسكربت بيكتب فيها، بس مش ظاهرة. */
+
+
+
+ 
 .mnsh-sechead { display: none; }
 
 .mnsh-intro { margin-top: 0; }

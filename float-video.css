@@ -1,15 +1,15 @@
-/* مشغّل الصور العائم: صندوق صغير فوق الموقع، بيفضل شغّال وانت بتتنقل.
-   ---------------------------------------------------------------------
-   مش خلفية: صندوق صغير في الركن، شفاف حوافه، بيتكبّر وبيتصغّر وبيتخبّى،
-   وبيتسحب بالإصبع. الألوان من لوحة الموقع (كحلي وذهبي). */
+
+
+
+ 
 
 .fv {
   position: fixed;
   z-index: 60;
-  /* فوق يمين على الشاشات الكبيرة: بعيد عن بانل المصحف (تحت شمال) وعن شريط
-     المشغل (تحت في النص)، فمش بيغطي حاجة. */
-  /* الصفحة RTL، فـ inline-start = يمين الشاشة. الصندوق فوق يمين، تحت الهيدر
-     وفوق بانل المصحف وشريط المشغل. */
+  
+ 
+  
+ 
   inset-block-start: 4.2rem;
   inset-block-end: auto;
   inset-inline-start: 0.9rem;
@@ -30,13 +30,13 @@
 }
 
 .fv[data-size="sm"] { --fv-w: 300px; }
-.fv[data-size="md"] { --fv-w: 370px; }   /* زي عرض بانل المصحف على ١٤٤٠ (٣٧٣px) */
+.fv[data-size="md"] { --fv-w: 370px; }    
 .fv[data-size="lg"] { --fv-w: 460px; }
 
 .fv.is-hidden,
 .fv.is-gone { display: none; }
 
-/* ملء الشاشة: الصندوق نفسه بيتمدد على الشاشة كلها، والفيديو معاه. */
+ 
 .fv:fullscreen,
 .fv:-webkit-full-screen {
   inset: 0;
@@ -94,7 +94,7 @@
 .fv__video.is-on,
 .fv__img.is-on { opacity: 1; }
 
-/* شريط الأدوات: بيختفي لوحده بعد ثانيتين ونص، وبيرجع مع أي حركة. */
+ 
 .fv__bar {
   position: absolute;
   inset-inline: 0;
@@ -133,8 +133,8 @@
 .fv__btn:focus-visible { outline: 1px solid #c8a45c; outline-offset: 1px; }
 .fv__btn[disabled] { opacity: 0.32; cursor: default; }
 
-/* الآية فوق الصورة نفسها، جوه المشهد: تدرّج غامق تحت النصّ عشان تتقرا
-   فوق مشهد متحرك، ومش بتلمس شريط الأزرار تحت ولا لوجو القناة فوق شمال. */
+
+ 
 .fv__cap {
   position: absolute;
   inset-inline: 0;
@@ -192,7 +192,7 @@
 .fv:fullscreen .fv__cap-ref,
 .fv:-webkit-full-screen .fv__cap-ref { font-size: 0.75rem; }
 
-/* المقبض اللي بيرجّع المشغّل بعد ما يتخبّى. */
+ 
 .fv-handle {
   position: fixed;
   z-index: 61;
@@ -217,8 +217,8 @@
 .fv-handle.is-on { display: inline-flex; }
 .fv-handle:hover { border-color: rgba(200, 164, 92, 0.7); }
 
-/* الشاشات الأضيق: الصندوق يرجع تحت شمال بحجم أصغر، وفوق شريط المشغل
-   عشان ما يغطيهوش. */
+
+ 
 @media (max-width: 900px) {
   .fv {
     inset-block-start: auto;
@@ -242,7 +242,7 @@
   .fv, .fv__bar, .fv__img, .fv__video { transition: none; }
 }
 
-/* فوق مشغّل التلاوة في /minshawi عشان ما يغطّيهوش (الموبايل بس). */
+ 
 @media (max-width: 900px) {
   body:has(.mnsh-player:not([hidden])) .fv {
     inset-block-end: calc(8.6rem + env(safe-area-inset-bottom));

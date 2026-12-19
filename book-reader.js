@@ -1,13 +1,13 @@
-/* قارئ الكتاب على StPageFlip (نسخة محفوظة داخل الموقع): ورقة تنقلب بانحناء وظلّ عند الثنية،
-   في الوضع الطولي صفحة واحدة، وفي العرضي صفحتان متقابلتان.
-   لا يولّد نصًّا ولا يختصر: يوزّع فقرات الكتاب كما هي على الصفحات. */
+
+
+ 
 (function () {
   'use strict';
 
   var listEl = document.getElementById('hl-list') || document.getElementById('rd-list');
   if (!listEl) { return; }
   var I18N = window.I18N;
-  /* مفتاح موضع القراءة لكلّ كتاب على حدة: اسم الصفحة، فلا تتزاحم الكتب على مفتاح واحد */
+   
   var PAGE_ID = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '');
   var BOOK = PAGE_ID || (listEl.id === 'hl-list' ? 'halia' : 'riyad');
   var POS_KEY = 'book.pos.' + BOOK;
@@ -20,7 +20,7 @@
       .replace(/[^\u0621-\u064A0-9a-zA-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  /* ---------- ١) تدفّق واحد: عناوين وفقرات وبطاقات ---------- */
+   
   var flow = [];
   function flatten() {
     flow = [];
@@ -44,7 +44,7 @@
   flatten();
   if (!flow.length) { return; }
 
-  /* ---------- ٢) الهيكل ---------- */
+   
   var wrap = document.createElement('div');
   wrap.className = 'bk';
   wrap.innerHTML =
@@ -108,16 +108,16 @@
     return true;
   }
 
-  /* ---------- ٣) التوزيع على الصفحات ---------- */
+   
   function paginate(pageW, pageH) {
-    /* الأصل يبقى مكانه (مخفيًا) وكل صفحة تأخذ نسخة منه: إعادة البناء لا تُفقد شيئًا */
+     
     var pad = 30;
     var probe = document.createElement('div');
     probe.className = 'bk__body bk__probe';
     probe.style.width = (pageW - pad * 2) + 'px';
     document.body.appendChild(probe);
 
-    /* العنوان أو السطر اللي مالهوش رقم صفحة يلحق بأول فقرة بعده */
+     
     (function inheritPages() {
       var next = null;
       for (var i = flow.length - 1; i >= 0; i--) {
@@ -126,8 +126,8 @@
       }
     })();
 
-    /* ارتفاع مقدّمة كلّ باب: العنوان وما قبله من سطور أوّل باب، وأوّل حديث/فقرة كاملة.
-       تُستعمل لتقرير: هل يبدأ الباب في ورقة جديدة أم يتبع ما قبله. */
+    
+ 
     var secPrefix = {};
     (function measurePrefixes() {
       for (var si = 0; si < flow.length; si++) {
@@ -151,16 +151,16 @@
     pages = [];
     var nodes = [], count = 0;
     var budget = pageH - pad * 2 - 22;
-    var pageFrom = null;       /* أوّل صفحة طبعة تبدأ في هذه الورقة */
-    var pageTo = null;         /* آخر صفحة طبعة تنتهي فيها */
-    var curPrinted = null;     /* رقم صفحة الطبعة لآخر فقرة أُضيفت */
+    var pageFrom = null;        
+    var pageTo = null;          
+    var curPrinted = null;      
 
     function closePage() {
       if (count) { pages.push({ nodes: nodes, from: pageFrom, to: pageTo }); }
       probe.textContent = '';
       nodes = []; count = 0; pageFrom = null; pageTo = null;
     }
-    /* تسجيل الفقرة في الورقة الحالية مع صفحة طبعتها */
+     
     function addNode(node, pageNum) {
       node.__page = pageNum || null;
       if (pageNum) {
@@ -170,7 +170,7 @@
       nodes.push(node);
     }
 
-    /* تقسيم فقرة أطول من الصفحة عند نهايات الجمل، بلا حذف حرف */
+     
     function textTarget(node) {
       if (!node.querySelector) { return node; }
       return node.querySelector('.hcard__text') || node.querySelector('p') || node;
@@ -217,14 +217,14 @@
       var f = flow[i];
       if (f.kind === 'sec') { newSec = i; continue; }
       if (!visible(f)) { continue; }
-      /* بداية باب: لا نقطع الورقة إلا إذا لم يبقَ فيها مكان لعنوان الباب وأوّل حديث فيه */
+       
       if (newSec >= 0) {
         if (count > 0 && secPrefix[newSec] && probe.scrollHeight + secPrefix[newSec] > budget) {
           closePage();
         }
         newSec = -1;
       }
-      /* التدفّق متّصل: صفحة الطبعة الجديدة لا تقطع الورقة، تُعلَّم عند أوّل فقرة فيها */
+       
       if (f.page) { curPrinted = f.page; }
       var node = f.node.cloneNode(true);
       node.__flowIdx = i;
@@ -232,8 +232,8 @@
       probe.appendChild(node);
       count++;
       if (probe.scrollHeight > budget) {
-        /* الورقة فيها نصّ سابق: نقسم الفقرة عند نهاية جملة لتملأ ما بقي منها،
-           والباقي يكمل في الورقة التالية بدل ما نترك نصف الورقة فاضيًا */
+        
+ 
         var fillChunks = (count > 1 && room > 56) ? splitLong(node, budget) : null;
         if (fillChunks && fillChunks.length > 1) {
           textTarget(node).textContent = fillChunks[0];
@@ -258,7 +258,7 @@
           probe.appendChild(node);
           count = 1;
         } else {
-          /* فقرة واحدة أطول من الورقة: تُكمَّل في ورقة تالية بنفس رقم صفحة الطبعة */
+           
           var chunks = splitLong(node, budget);
           probe.removeChild(node); count--;
           if (chunks) {
@@ -282,7 +282,7 @@
     closePage();
     document.body.removeChild(probe);
 
-    /* ورقة تبدأ بعنوان بلا صفحة: تأخذ صفحة الطبعة من الورقة التالية (أو السابقة) */
+     
     for (var bI = 0; bI < pages.length; bI++) {
       if (pages[bI].from) { continue; }
       for (var nI2 = bI + 1; nI2 < pages.length; nI2++) {
@@ -291,7 +291,7 @@
       if (!pages[bI].from && bI > 0) { pages[bI].from = pages[bI - 1].to; pages[bI].to = pages[bI - 1].to; }
     }
 
-    /* علامة صفحة الطبعة داخل النصّ: تظهر عند أوّل فقرة تبدأ فيها الصفحة */
+     
     function markAt(node, pageNum) {
       var t = textTarget(node);
       var m = document.createElement('span');
@@ -315,7 +315,7 @@
     return pages.length ? pages : [{ nodes: [], from: null, to: null }];
   }
 
-  /* ---------- ٤) بناء الكتاب ---------- */
+   
   function pageEl(list, idx, pg) {
     var p = document.createElement('div');
     p.className = 'bk__page';
@@ -332,7 +332,7 @@
   }
 
   function build() {
-    /* مضيف جديد في كل بناء: المحرّك لا يعيد الرسم على مضيف أُفرغ */
+     
     var oldHost = host;
     var fresh = document.createElement('div');
     fresh.className = 'bk__flip';
@@ -342,7 +342,7 @@
     if (pf) { try { pf.destroy(); } catch (e) { } pf = null; }
 
     var W = Math.max(280, wrap.clientWidth || host.clientWidth || 360);
-    var portrait = window.innerWidth < 700;      /* طولي: صفحة واحدة، عرضي: صفحتان */
+    var portrait = window.innerWidth < 700;       
     var maxW = full ? Math.min(W, window.innerWidth - 8, 1600) : Math.min(W, 980);
     var pageW = portrait ? Math.min(maxW, window.innerWidth - 24) : Math.floor((maxW - 10) / 2);
     var avail = full ? (window.innerHeight - 104) : Math.round(window.innerHeight * 0.66);
@@ -351,23 +351,23 @@
 
     var lists = paginate(pageW, pageH);
     var els = lists.map(function (l, i) { return pageEl(l.nodes, i, l); });
-    /* نحفظ نصّ كل ورقة مرّة واحدة، ثم نُبقي في الـDOM نصّ الأوراق القريبة فقط */
+     
     winKey = -1;
     leafHTML = els.map(function (e) {
       var b = e.querySelector('.bk__body');
       return { body: b, html: b ? b.innerHTML : '' };
     });
     hasPrinted = lists.some(function (l) { return !!l.from; });
-    /* الكتاب العربي: أول صفحة على اليمين. نعكس ترتيب العناصر حتى يضعها المحرّك
-       بالترتيب الصحيح من اليمين لليسار، وبنقلب اتجاه التقليب معه. */
+    
+ 
     var N = els.length;
     els.reverse();
-    if (N % 2) {                       /* عدد فردي: صفحة بيضاء في آخر الكتاب ليضبط الزوج */
+    if (N % 2) {                        
       var blank = document.createElement('div');
       blank.className = 'bk__page bk__page--blank';
       els.unshift(blank);
     }
-    var M = els.length;                /* عدد العناصر عند المحرّك (زوجي دائمًا) */
+    var M = els.length;                 
 
     host.style.height = pageH + 'px';
     host.style.width = (portrait ? pageW : pageW * 2) + 'px';
@@ -390,7 +390,7 @@
       cur = bookOfSt(pf.getCurrentPageIndex(), M, pf);
       windowLeaves(cur);
       updatePos();
-      /* تحديث واحد بعد استقرار الورقة، بدل قياسات متكرّرة أثناء الحركة */
+       
       clearTimeout(posTimer);
       posTimer = setTimeout(updatePos, 260);
     });
@@ -398,8 +398,8 @@
     windowLeaves(cur);
     setTimeout(updatePos, 80);
     updatePos();
-    /* شريط التنقّل بعرض الكتاب نفسه كما رُسم فعلًا: ورقة في الوضع الطولي،
-       وورقتان في العرضي، فيصير جزءًا من الصفحة لا سطرًا غريبًا عنها. */
+    
+ 
     if (navEl) {
       var bookW = portrait ? (host.clientWidth || pageW) : pageW * 2;
       navEl.style.width = bookW + 'px';
@@ -408,8 +408,8 @@
     buildNav();
   }
 
-  /* المحرّك يعرض العناصر من اليسار؛ والكتاب معكوس فالعنصر j = صفحة M-1-j.
-     في العرضي: اليسار j، واليمين j+1 (أي صفحة M-2-j). */
+  
+ 
   function stOfBook(bookIdx, M) {
     var portrait = window.innerWidth < 700;
     var j = portrait ? (M - 1 - bookIdx) : (M - 2 - bookIdx);
@@ -420,7 +420,7 @@
     return Math.max(0, Math.min(M - 1, portrait ? (M - 1 - j) : (M - 2 - j)));
   }
 
-  /* ---------- نافذة الأوراق: نصّ الأوراق القريبة فقط يبقى في الـDOM ---------- */
+   
   var leafHTML = null;
   var WIN = 5;
   var winKey = -1;
@@ -430,7 +430,7 @@
     var c = Math.max(0, Math.min(n - 1, idx));
     if (c === winKey) { return; }
     winKey = c;
-    var m = n - 1 - c;                     /* الترتيب معكوس للعربية */
+    var m = n - 1 - c;                      
     for (var i = 0; i < n; i++) {
       var L = leafHTML[i];
       if (!L || !L.body) { continue; }
@@ -450,7 +450,7 @@
   var posTimer = 0;
   var posSave = -1;
 
-  /* العدّاد: عدّ القارئ يبدأ من ١، ورقم الطبعة بجانبه صغيرًا. لا قياس عناصر هنا. */
+   
   function updatePos() {
     var total = pages.length;
     if (!total) { return; }
@@ -476,7 +476,7 @@
     syncNav();
   }
 
-  /* ---------- ٤ب) ملء الشاشة ---------- */
+   
   var fsBtn = document.getElementById('bk-fs');
   var full = false;
 
@@ -490,8 +490,8 @@
       var t = fsBtn.querySelector('.bk__fs-txt');
       if (t) { t.textContent = full ? 'إغلاق' : 'ملء الشاشة'; }
     }
-    build();                       /* يقيس المساحة الجديدة ويعيد التوزيع */
-    setTimeout(build, 320);        /* بعد اكتمال انتقال المتصفّح */
+    build();                        
+    setTimeout(build, 320);         
   }
 
   if (fsBtn) {
@@ -514,8 +514,8 @@
     });
   }
 
-  /* ---------- ٥) التحكّم ---------- */
-  function goNext() { if (pf) { pf.turnToPrevPage(); } }     /* للأمام في الكتاب */
+   
+  function goNext() { if (pf) { pf.turnToPrevPage(); } }      
   function goPrev() { if (pf) { pf.turnToNextPage(); } }
   prevBtn.addEventListener('click', goPrev);
   nextBtn.addEventListener('click', goNext);
@@ -525,7 +525,7 @@
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { goPrev(); e.preventDefault(); }
   });
 
-  /* الفصل والبحث ينقلانك إلى أول صفحة فيه */
+   
   var chapEl = document.getElementById('hl-chap') || document.getElementById('rd-chap');
   var qEl = document.getElementById('hl-q') || document.getElementById('rd-q');
 
@@ -538,7 +538,7 @@
     return -1;
   }
 
-  /* ---------- ٤ج) شريط التنقّل: أين أنت في الكتاب، وإلى أين تقفز ---------- */
+   
   var navEl = document.getElementById('bk-nav');
   var ixBtn = document.getElementById('bk-ix');
   var nowEl = document.getElementById('bk-now');
@@ -548,11 +548,11 @@
   var ticksEl = document.getElementById('bk-ticks');
   var thumbEl = document.getElementById('bk-thumb');
 
-  var parts = [];        /* أجزاء الكتاب: عنوانٌ وأوّل صفحةٍ فيه، بالترتيب */
-  var marks = [];        /* علامات الشريط: جزء واحد لكلّ صفحة تبدأ فيها الأجزاء */
-  var curTickEl = null;  /* علامة الجزء الذي أنت فيه */
+  var parts = [];         
+  var marks = [];         
+  var curTickEl = null;   
   var navDrag = false;
-  var navPrev = false;   /* السطر يعرض معاينة سحب الآن */
+  var navPrev = false;    
 
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function headText(node) {
@@ -563,23 +563,23 @@
   function printedOf(i) { return pages[i] && pages[i].from ? pages[i].from : null; }
   function pctOf(i) {
     var total = pages.length;
-    return total > 1 ? ((1 - i / (total - 1)) * 100) : 0;   /* الكتاب يبدأ من اليمين */
+    return total > 1 ? ((1 - i / (total - 1)) * 100) : 0;    
   }
 
-  /* المِقبض لا يخرج عن طرفي المسار: نصف قطره (٨ بكسل) مسافة أمان عند الطرفين */
+   
   var PAD = 8;
   function placeThumb(pct) {
     var w = trackEl.clientWidth || 0;
     if (!w) { return; }
     var inner = Math.max(0, w - PAD * 2);
-    var d = PAD + ((100 - pct) / 100) * inner;   /* بُعد مركز المِقبض عن الحافة اليمنى */
+    var d = PAD + ((100 - pct) / 100) * inner;    
     thumbEl.style.left = (w - d) + 'px';
     fillEl.style.width = Math.max(0, d - PAD) + 'px';
   }
 
-  /* أوّل ورقة فيها شيء من هذا القسم: القسم نفسه ليس في الأوراق، بل ما بعده */
-  /* خريطة: موضع الفقرة في التدفّق ← الورقة التي وقعت فيها. مسحة واحدة على الأوراق،
-     فلا نمرّ على الكتاب كلّه مرّةً لكلّ باب (٣٥٠ بابًا في بعض الكتب). */
+   
+  
+ 
   function pageMap() {
     var map = {};
     for (var i = 0; i < pages.length; i++) {
@@ -613,7 +613,7 @@
       parts.push({ page: p, label: headText(flow[i].node), lvl: 0 });
     }
     if (secs < 2) {
-      /* قسم واحد ظاهر (كتب الفقه: كتابٌ واحد في المرّة): الأبواب داخله هي أجزاء الكتاب */
+       
       for (i = 0; i < flow.length; i++) {
         if (flow[i].kind !== 'sub' || !visible(flow[i])) { continue; }
         p = map[i];
@@ -624,7 +624,7 @@
     }
   }
 
-  /* علامات الشريط: علامة لكلّ جزء، وتُكتَم كثافتها على الشاشات الضيّقة */
+   
   function buildMarks() {
     ticksEl.textContent = '';
     curTickEl = null;
@@ -658,7 +658,7 @@
     return best;
   }
 
-  /* السطر الصغير: اسم الجزء، ويتحول إلى معاينة أثناء السحب */
+   
   function shortLabel(label) {
     if (!label || label.length <= 46) { return label; }
     var cut = label.slice(0, 46);
@@ -684,7 +684,7 @@
     nowEl.title = label ? (label + (extra ? extra : '')) : '';
   }
 
-  /* الشريط يتبع موضع القراءة: المِقبض، وما قُرئ من الطريق، واسم الجزء */
+   
   function syncNav() {
     if (!navEl || !thumbEl) { return; }
     var total = pages.length;
@@ -703,7 +703,7 @@
     if (!popEl.hidden) { markIndexCur(at); }
   }
 
-  /* معاينة أثناء السحب: الجزء ورقم الصفحة في السطر نفسه، بلا طبقة فوق الكتاب */
+   
   function preview(i, moveThumb) {
     var total = pages.length;
     if (total < 2) { return; }
@@ -727,7 +727,7 @@
     var r = trackEl.getBoundingClientRect();
     if (!r.width || pages.length < 2) { return cur; }
     var inner = Math.max(1, r.width - PAD * 2);
-    var p = (r.right - PAD - clientX) / inner;     /* من اليمين إلى اليسار */
+    var p = (r.right - PAD - clientX) / inner;      
     p = Math.max(0, Math.min(1, p));
     return Math.round(p * (pages.length - 1));
   }
@@ -768,7 +768,7 @@
     if (!navDrag) { endPreview(); }
   });
 
-  /* لوحة المفاتيح على الشريط: الأسهم كأسهم الصفحات نفسها */
+   
   trackEl.addEventListener('keydown', function (e) {
     if (!pf || pages.length < 2) { return; }
     var step = 0;
@@ -785,7 +785,7 @@
     if (at !== cur) { pf.turnToPage(stOfBook(at, pages.length)); }
   });
 
-  /* الفهرس: أقسام الكتاب وأبوابه بأرقام صفحاتها */
+   
   function buildIndex() {
     popEl.textContent = '';
     var hd = document.createElement('div');
@@ -800,7 +800,7 @@
     hd.appendChild(hs);
     popEl.appendChild(hd);
 
-    /* أقسام الكتاب: نفس قائمة «الكتاب» في الأعلى، لكن من هنا مباشرة */
+     
     if (chapEl && chapEl.options && chapEl.options.length > 1) {
       var chips = document.createElement('div');
       chips.className = 'bk__pop-chips';
@@ -964,11 +964,11 @@
   } catch (e) { }
   build();
 
-  /* ---------- ٧) خطّاف التحميل على أجزاء ----------
-     صفحة الكتاب تفتح بنصّ باب واحد، وتُكمل بقيّة أجزائه في الخلفية. هذه
-     الواجهة تسمح لها بإعادة توزيع الأوراق بعد كلّ جزء يصل، وبالقفز إلى
-     صفحة من الطبعة. لا تغيّر أيّ سلوك في القارئ نفسه: كلّها تستدعي ما كان
-     موجودًا (flatten وbuild وpageOfIdx). */
+  
+
+
+
+ 
   function pageOfPrinted(p) {
     for (var i = 0; i < pages.length; i++) {
       var a = pages[i].from;

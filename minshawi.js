@@ -1,7 +1,7 @@
-/* المنشاوي — تبويب التلاوات.
-   الفهرس والتوقيتات من minshawi-data.js (من موقع الشيخ)، والصوت بيتشبّك من
-   نفس الموقع بالبثّ. نصّ الآيات من quran-data.js بتاع الموقع، وبيتحمّل أول
-   مرة بس لما حد يشغّل تلاوة. ما فيش صوت مستضاف عندنا. */
+
+
+
+ 
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
   var ITEMS = DATA.items || [];
   var SYNC = DATA.sync || {};
 
-  /* نصّ القسم الطويل: نفس كلام موقع الشيخ في صفحة «تلاوات مختارة» */
+   
   var LONGDESC = {
     mukhtara: '<p>نخبةٌ من أجود تلاوات الشيخ المنشاوي رحمه الله، اختارها المحدِّث الشيخ أبو إسحاق الحويني رحمه الله، الذي كان من أعرف الناس بتلاواته وأشدِّهم تعلُّقًا بها، وكان يحبُّ أن يستمع إليها دون أن يملَّ من تكرارها، حتى بقي أثرُ سماعها ظاهرًا في صوته هو نفسه.</p>' +
       '<p>وللشيخ المنشاوي بابٌ خاص ضمن سيرة الشيخ أبي إسحاق الحويني رحمه الله، على <a href="https://www.alhuwayni.com" target="_blank" rel="noopener noreferrer">alhuwayni.com</a>.</p>'
@@ -73,7 +73,7 @@
     return Q.surahs[n - 1].name;
   }
 
-  /* ---------- القائمة الجانبية ---------- */
+   
 
   function sidebar() {
     var html = '<p class="mnsh-links__title">الأقسام</p>';
@@ -86,9 +86,9 @@
     });
     html += '<a class="mnsh-link mnsh-link--out" href="https://www.alminshawi.com/%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9" target="_blank" rel="noopener noreferrer">اقرأ السيرة</a>';
     el.links.innerHTML = html;
-    /* صف أرقام تحت البحث. الرقم الوحيد اللي بنعرضه دلوقتي هو عدد التسجيلات،
-       ومحسوب من البيانات نفسها (ITEMS) مش مكتوب بالإيد. الزيارات والمتصفحون
-       محتاجين عدّاد عام من العامل، ولسه مش مفعّل، فمش بنحطّ مكانهم رقم وهمي. */
+    
+
+ 
     el.stats.innerHTML =
       '<span class="mnsh-stat">' +
         '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -103,12 +103,12 @@
   }
 
 
-  /* ---------- أرقام العدّاد الحقيقية ----------
-     بتتجاب من /api/public-stats (دالة على نفس النطاق بتكلّم عامل العدّاد على
-     الخادم). لو المسار مقفول أو فشل، الصف بيفضل بعدد التسجيلات وبس — مفيش
-     رقم وهمي ولا خانة فاضية. */
-  /* أسماء المدن بالعربي زي ما كلاودفلير بترجّعها بالإنجليزي، واللي مش في
-     القايمة بيتعرض زي ما هو. المدينة تقدير من مزوّد الإنترنت، مش عنوان. */
+  
+
+
+ 
+  
+ 
   var CITY_AR = {
     'Alexandria': 'الإسكندرية', 'Cairo': 'القاهرة', 'Giza': 'الجيزة', 'Nubaria': 'النوبارية',
     'Al Khuşūş': 'الخصوص', 'Al Khusus': 'الخصوص', 'Idkū': 'إدكو', 'Idku': 'إدكو',
@@ -145,7 +145,7 @@
     if (!k) { return ''; }
     return COUNTRY_AR[String(k).toUpperCase()] || String(k).toUpperCase();
   }
-  /* «المدينة، البلد» — ولو المدينة مش معروفة يبقى البلد لوحده. */
+   
   function placeName(c, k) {
     var city = cityName(c);
     var country = countryName(k);
@@ -185,15 +185,15 @@
 
     function paint(d) {
       if (!d || !d.ok) { return false; }
-      /* العدّاد ما ينقصش قدام الزائر: بنحفظ أعلى رقم شفناه في المتصفح، ولو
-         السيرفر رجّع أقل (توزيع KV) بنعرض الأعلى. */
+      
+ 
       try {
         var mk = 'bn_visits_max';
         var mx = Number(window.localStorage.getItem(mk) || 0);
         if (typeof d.visits === 'number') {
           if (d.visits < mx) { d.visits = mx; } else { window.localStorage.setItem(mk, String(d.visits)); }
         }
-      } catch (e) { /* التخزين مقفول: نعرض اللي جاي */ }
+      } catch (e) {   }
       ensureRow();
       var nowEl = document.getElementById('mnsh-stat-now');
       var visEl = document.getElementById('mnsh-stat-visits');
@@ -210,19 +210,19 @@
       fetch('/api/public-stats', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(paint)
-        .catch(function () { /* العدّاد مش متاح: الصف بيفضل بعدد التسجيلات */ });
+        .catch(function () {   });
     }
 
     pull();
-    /* زيارة الواحد بتتحسب بعد ثواني من فتح الصفحة، فبنعيد السؤال مرة بعد 8 ثواني،
-       وبعد كده كل دقيقة وهي الصفحة ظاهرة قدامه. */
+    
+ 
     setTimeout(pull, 8000);
     setInterval(function () {
       if (document.visibilityState === 'visible') { pull(); }
     }, 60000);
   }
 
-  /* ---------- القائمة الرئيسية ---------- */
+   
 
   function meta(a) {
     var bits = [];
@@ -254,8 +254,8 @@
     var intro = document.querySelector('.mnsh-intro');
     var media = document.querySelector('.mnsh-intro__media');
     if (bio && intro && media) {
-      /* في «تلاوات مختارة» الصورة (الحويني) بتطلع فوق الكارت جوّه .mnsh-intro
-         نفسه، عشان كلام القسم يلفّ حواليها زي سيرة المنشاوي، مش يسيب فراغ. */
+      
+ 
       if (huw) {
         if (media.parentNode !== intro) { intro.insertBefore(media, intro.firstChild); }
       } else if (media.parentNode !== bio) {
@@ -282,7 +282,7 @@
     el.empty.hidden = rows.length > 0;
   }
 
-  /* ---------- نصّ الآيات والتتبّع ---------- */
+   
 
   function loadQuran(cb) {
     if (window.QURAN_DATA) { cb(); return; }
@@ -322,7 +322,7 @@
 
   function loadStamps(sync, asset) {
     state.stamps = [];
-    /* مش كل تسجيل عنده توقيتات: sync ممكن يكون null، فمنقيسش offset قبل ما نتأكد. */
+     
     if (!sync || !sync.rec || !sync.surah) {
       state.timed = false;
       state.offset = 0;
@@ -330,7 +330,7 @@
       announceAyah(0);
       return;
     }
-    /* فيه توقيتات في السكة: الصندوق العائم يقدر يظهر من أول ضغطة تشغيل. */
+     
     state.timed = true;
     state.offset = sync.offset || 0;
     el.quranNote.textContent = '…';
@@ -350,8 +350,8 @@
       });
   }
 
-  /* بنبلّغ الصندوق العائم بالآية اللي بتتلا دلوقتي — نفس الآية اللي عليها
-     is-live. نصّها من نفس بيانات المصحف المرسومة في الصفحة. */
+  
+ 
   function announceAyah(idx) {
     var text = '', name = '', i, v, clone, num;
     if (idx > 0) {
@@ -382,8 +382,8 @@
       var st = state.stamps[i];
       if (t >= st.from && t < st.to) { idx = st.key ? parseInt(String(st.key).split(':')[1], 10) : i + 1; break; }
     }
-    /* أول ثانية أو ثانيتين من التلاوة بتكون قبل أول توقيت، فالصندوق العائم
-       ما كانش يظهر غير بعدها. بنعتبر أول آية هي الحالية من أول لحظة تشغيل. */
+    
+ 
     if (idx < 0 && !el.audio.paused && state.stamps.length) {
       var st0 = state.stamps[0];
       idx = st0 && st0.key ? parseInt(String(st0.key).split(':')[1], 10) : 1;
@@ -399,7 +399,7 @@
     if (live && live.scrollIntoView) { live.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   }
 
-  /* ---------- المشغّل ---------- */
+   
 
   var WAVE_BARS = 64;
   function buildWave(seed) {
@@ -489,8 +489,8 @@
     el.audio.muted = !el.audio.muted;
     el.pMute.textContent = el.audio.muted ? '🔇' : '🔊';
   });
-  /* تحميل التلاوة اللي بتشتغل دلوقتي: بنمرّر على دالة على نفس النطاق، لأن الصوت
-     على موقع الشيخ (نطاق تاني) والمتصفح ما بيحترمش download عبر النطاقات. */
+  
+ 
   if (el.pDl) {
     el.pDl.addEventListener('click', function () {
       var asset = itemById(state.playing);
@@ -526,9 +526,9 @@
   el.audio.addEventListener('play', function () {
     el.pPlay.textContent = '❚❚';
     el.pPlay.setAttribute('aria-label', 'إيقاف مؤقت');
-    /* أول ضغطة تشغيل: الصندوق العائم يظهر فورًا بالآية الأولى، حتى قبل ما
-       توقيتات الآيات توصل من الشبكة (البقرة مثلًا بتتأخر). markVerse بيصحّح
-       الآية بعدين لو التلاوة ماشية في مكان تاني. */
+    
+
+ 
     if (state.timed && !state.stamps.length) { announceAyah(1); }
     markVerse();
   });
@@ -540,8 +540,8 @@
     markVerse();
   });
 
-  /* اللوحة بتظهر من أول ما الصفحة تفتح على السورة اللي في أول التلاوات،
-     من غير تشغيل؛ التتبّع بيبدأ لما حد يشغّل. */
+  
+ 
   function previewVerses() {
     var first = null;
     for (var i = 0; i < ITEMS.length; i++) {
@@ -554,8 +554,8 @@
     });
   }
 
-  /* الأقسام في الموبايل بتيجي بعد كتلة صورة الشيخ ووصفه؛ وعلى الشاشات الكبيرة
-     تفضل في العمود الجانبي زي ما هي. */
+  
+ 
   var narrow = window.matchMedia('(max-width: 61.99rem)');
   function placeLinks() {
     if (!el.links || !el.stats) { return; }
@@ -563,7 +563,7 @@
     var side = document.querySelector('.mnsh-side');
     if (!intro || !side || !intro.parentNode) { return; }
     if (narrow.matches) {
-      /* الكروت وسطر الإحصاء بينزلوا مع بعض تحت كتلة الصورة والسيرة. */
+       
       intro.parentNode.insertBefore(el.links, intro.nextSibling);
       el.links.parentNode.insertBefore(el.stats, el.links.nextSibling);
       el.links.classList.add('mnsh-links--inflow');
@@ -584,9 +584,9 @@
   previewVerses();
 })();
 
-/* ---------- حالة «بيتشغّل» على المشغّل ----------
-   الكانفس القديم (الجمرات الذهبية) اتشال خلاص. اللي فاضل هنا علامة التشغيل
-   اللي المشغّل بيلقط منها الضوء بس. */
+
+
+ 
 (function () {
   var panel = document.getElementById('mnsh-quran');
   var audio = document.getElementById('mnsh-audio');

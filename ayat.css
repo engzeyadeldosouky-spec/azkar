@@ -1,4 +1,4 @@
-/* مكان الآيات — قراءة النصّ بالرسم العثماني، بعلامة آية وردة مصحفية. */
+ 
 
 .ay-reader { max-width: 46rem; }
 
@@ -27,7 +27,7 @@
   background: var(--gold-wash);
 }
 
-/* علامة الآية: وردة عشر بتلات بإطار ذهبي، والرقم في قلبها. */
+ 
 .ayah {
   display: inline-block;
   position: relative;

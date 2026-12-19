@@ -1,5 +1,5 @@
-/* أحاديث السيرة والتاريخ من Hadeethenc داخل صفحة السيرة.
-   لوحة تُفتح من الشريط العلوي، فلا تُغيّر الخط الزمني ولا الخريطة. */
+
+ 
 (function () {
   'use strict';
   var I18N = window.I18N, META = window.HE_META, LIST = window.HE_SLIST;

@@ -1,4 +1,4 @@
-/* القبلة: الحساب داخل الصفحة، لا شبكة ولا إرسال للموضع. والبوصلة إن وُجدت في الجهاز تدير القرص. */
+ 
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
   var KAA = { lat: 21.4225, lon: 39.8262 };
   var PLACE_KEY = 'qibla.place.v1';
 
-  /* 27 عاصمة محافظة مصرية + المدن التي يطلبها القارئ، بإحداثياتها */
+   
   var CITIES = [
     { id: 'cairo', ar: 'القاهرة', en: 'Cairo', lat: 30.0444, lon: 31.2357 },
     { id: 'giza', ar: 'الجيزة', en: 'Giza', lat: 30.0131, lon: 31.2089 },
@@ -80,7 +80,7 @@
 
   function rad(d) { return d * Math.PI / 180; }
 
-  /* زاوية القبلة من الشمال الحقيقي، مع عقارب الساعة */
+   
   function bearing(lat, lon) {
     var p1 = rad(lat), p2 = rad(KAA.lat), dl = rad(KAA.lon - lon);
     var y = Math.sin(dl) * Math.cos(p2);
@@ -88,7 +88,7 @@
     return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
   }
 
-  /* المسافة الكروية بالكيلومترات */
+   
   function distance(lat, lon) {
     var R = 6371;
     var dLat = rad(KAA.lat - lat), dLon = rad(KAA.lon - lon);
@@ -108,7 +108,7 @@
   }
 
   function save(p) {
-    try { window.localStorage.setItem(PLACE_KEY, JSON.stringify(p)); } catch (e) { /* التخزين غير متاح */ }
+    try { window.localStorage.setItem(PLACE_KEY, JSON.stringify(p)); } catch (e) {   }
   }
 
   function cityById(id) {
@@ -130,7 +130,7 @@
 
   var statusKey = null;
 
-  /* الرسالة محفوظة كمفتاح، فتُعاد باللغة الجديدة عند التبديل */
+   
   function setStatus(key) {
     statusKey = key || null;
     renderStatus();
@@ -194,7 +194,7 @@
     }
   }
 
-  /* ---------- الموضع من المتصفح ---------- */
+   
 
   var geoBusy = false;
 
@@ -226,9 +226,9 @@
     }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
   }
 
-  /* ---------- البوصلة الحيّة ---------- */
+   
 
-  /* القرص يدور عكس اتجاه الجهاز بمقدار الزاوية التي يشير إليها أعلاه، فيبقى السهم على القبلة */
+   
   var COMPASS = { state: 'idle', heading: null, smooth: null, raf: 0, listening: false, saw: false, timer: 0 };
 
   var HINT = {
@@ -245,7 +245,7 @@
     if (compBtn) { compBtn.hidden = !(st === 'idle' || st === 'denied'); }
   }
 
-  /* الاتجاه من الشمال الحقيقي: webkitCompassHeading إن وُجد، وإلا alpha مع علامة absolute */
+   
   function headingOf(e) {
     if (e && typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading) && e.webkitCompassHeading >= 0) {
       return e.webkitCompassHeading;
@@ -268,12 +268,12 @@
     COMPASS.saw = true;
     COMPASS.heading = h;
     if (COMPASS.state !== 'live') { setCompassState('live'); }
-    /* أول قراءة تُطبَّق فورًا، ثم يتولّى التنعيم بقية الحركة */
+     
     if (COMPASS.smooth === null) { COMPASS.smooth = h; applyDial(); }
     if (!COMPASS.raf) { COMPASS.raf = requestAnimationFrame(tick); }
   }
 
-  /* تنعيم دائري: أقصر مسار بين الزاويتين، فلا يقفز القرص عند عبور ٠/٣٦٠ */
+   
   function tick() {
     COMPASS.raf = 0;
     if (COMPASS.heading === null) { return; }
@@ -297,11 +297,11 @@
     window.addEventListener('deviceorientation', onOrient, true);
   }
 
-  /* iOS ١٣+ لا يمنح البوصلة إلا من لمسة المستخدم، فلا تُطلب إلا من زر */
+   
   function startCompass() {
     if (COMPASS.state === 'live' || COMPASS.state === 'pending') { return; }
     setCompassState('pending');
-    /* نُصغي أولًا: على iOS لا تصل الأحداث قبل الإذن، وعلى غيره تصل فورًا */
+     
     listenOrient();
     var ask;
     try {
@@ -322,7 +322,7 @@
     }).catch(function () { setCompassState('denied'); });
   }
 
-  /* ---------- التشغيل ---------- */
+   
 
   function onLang() {
     paintCityOptions();
@@ -366,7 +366,7 @@
       });
     }
 
-    /* لا يُطلب الموضع تلقائيًا إن كان المتصفح لا يمنحه هنا، فلا نترك القارئ أمام رسالة خطأ عند كل فتح */
+     
     var canGeo = !!navigator.geolocation && window.isSecureContext && location.protocol !== 'file:';
     if (!canGeo) {
       setStatus('المتصفح لا يمنح الموضع إلا على اتصال آمن (https). اختر مدينتك أو أدخل إحداثياتك.');
@@ -374,7 +374,7 @@
       useGeo(true);
     }
 
-    /* القرص يبدأ ثابتًا ويُدار باليد حتى يصل اتجاه من البوصلة */
+     
     setCompassState('idle');
   }
 

@@ -1,9 +1,9 @@
-/* بحث الموسوعة الحديثية (الدرر السنية) بجوار مكتبتنا المحلية.
-   - النتائج تُعرض كما ترجع من الخدمة: المتن، وحكم المحدث معه، والراوي والمحدث
-     والمصدر، ورابط الحديث في الدرر السنية ظاهرًا وقابلًا للنقر (شروطهم، المادة ١ و٢).
-   - لا يُخزَّن شيء من النتائج: لا في المتصفح ولا في الملفات.
-   - الحديث الموجود أصلًا في مكتبتنا لا يُعرض مرتين: يظهر سطر يقول إنه موجود
-     هنا، وزرّ يفتحه في المكتبة المحلية. */
+
+
+
+
+
+ 
 (function () {
   'use strict';
 
@@ -19,7 +19,7 @@
   var paneDorar = document.getElementById('pane-dorar');
   if (!sw || !paneLocal || !paneDorar) { return; }
 
-  /* ---------- هل الخدمة موصولة؟ ---------- */
+   
   var DEV = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   var devToken = '';
   if (DEV) { try { devToken = window.localStorage.getItem('dorar.dev.token') || ''; } catch (e) { devToken = ''; } }
@@ -41,7 +41,7 @@
   var listEl = document.getElementById('dorar-list');
   var noteEl = document.getElementById('dorar-note');
 
-  /* ---------- التبويبان ---------- */
+   
   var tabs = sw.querySelectorAll('[data-src]');
 
   function show(src) {
@@ -73,7 +73,7 @@
     });
   }
 
-  /* ---------- رسائل ---------- */
+   
   function note(msg, kind) {
     if (!msg) { noteEl.hidden = true; noteEl.textContent = ''; noteEl.removeAttribute('data-set'); return; }
     noteEl.hidden = false;
@@ -83,7 +83,7 @@
   }
   function setCount(msg) { countEl.textContent = msg || ''; }
 
-  /* ---------- تنظيف النصّ القادم ---------- */
+   
   function clean(s) {
     s = String(s == null ? '' : s);
     s = s.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '');
@@ -92,7 +92,7 @@
     return s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  /* ---------- تطبيع للبحث والمقارنة (مثل مكتبتنا) ---------- */
+   
   var DIAC = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200e\u200f]/;
 
   function normalize(s) {
@@ -107,7 +107,7 @@
       .trim();
   }
 
-  /* ---------- تمييز كلمات البحث داخل المتن ---------- */
+   
   function foldCh(ch) {
     if (ch === '\u0623' || ch === '\u0625' || ch === '\u0622' || ch === '\u0671') { return '\u0627'; }
     if (ch === '\u0649') { return '\u064A'; }
@@ -164,7 +164,7 @@
     return frag;
   }
 
-  /* ---------- كشف التكرار مع مكتبتنا ---------- */
+   
   var INDEX = null;
   var STOP = {};
   (function () {
@@ -196,7 +196,7 @@
       var lw = idx[j].w;
       if (lw.length < 4) { continue; }
 
-      /* نافذة من خمس كلمات من عنوان المكتبة، متتالية في متن الدرر */
+       
       var win = 5, hit = false;
       if (lw.length >= win) {
         var step = Math.max(1, Math.floor((lw.length - win) / 3));
@@ -206,7 +206,7 @@
       }
       if (hit) { return LIST[idx[j].i]; }
 
-      /* وإلا: نسبة كلمات العنوان المميّزة الموجودة في المتن */
+       
       var seen = {}, total = 0, common = 0;
       for (var t = 0; t < lw.length; t++) {
         var word = lw[t];
@@ -220,7 +220,7 @@
     return null;
   }
 
-  /* ---------- طلب الخدمة ---------- */
+   
   var st = { q: '', degree: '', match: 'all', id: 0, ctrl: null, busy: false, last: 0 };
 
   function endpoint(q) {
@@ -332,7 +332,7 @@
     }, gap);
   }
 
-  /* ---------- العرض ---------- */
+   
   function el(tag, cls, txt) {
     var e = document.createElement(tag);
     if (cls) { e.className = cls; }
@@ -362,7 +362,7 @@
     return box;
   }
 
-  /* سطر حكم: الدرجة كما رجعت، ومعها محدّثها ومصدرها ورقمها وراويها ورابطها */
+   
   function gradeRow(item) {
     var row = el('div', 'dorar__grade-row');
     row.appendChild(el('span', 'hcard__grade', item.grade));
@@ -425,17 +425,17 @@
     return art;
   }
 
-  /* الخطوة الأولى: الحديث الواحد قد يرد في الموسوعة على أجزاء: نفس الراوي،
-     ونفس المحدث، ونفس المصدر ورقم الحديث، ونفس الحكم. تُضمّ أجزاؤه في متن
-     واحد بترتيب ورودها، ويبقى رابط كل جزء ظاهرًا. وما اختلف في حكمه أو
-     محدّثه لا يُضمّ. */
+  
+
+
+ 
   function collapseParts(data) {
     var out = [], byKey = {};
     for (var i = 0; i < data.length; i++) {
       var rec = data[i] || {};
       var text = clean(rec.text);
       var grade = clean(rec.grade);
-      /* لا يُعرض متن بلا حكم: شرط المادة ٢ من اتفاقيتهم */
+       
       if (!text || !grade) { continue; }
       var ref = clean(rec.page_or_number);
       var key = ref
@@ -460,10 +460,10 @@
     return out;
   }
 
-  /* الخطوة الثانية: بطاقة واحدة لكل متن. المتن نفسه بحكمين أو ثلاثة يصير
-     بطاقة واحدة تحته كل أحكامه، كل حكم بسنده ورابطه. وما اختلف متنه يبقى
-     بطاقة مستقلة. والرواية التي متنها نفس المتن مقطوعًا في نفس الموضع
-     تُعدّ المتن نفسه، فتُضمّ أحكامها إلى البطاقة الأطول. */
+  
+
+
+ 
   function groupByMatn(items) {
     var byKey = {}, out = [];
     for (var i = 0; i < items.length; i++) {
@@ -476,7 +476,7 @@
       out.push(g);
     }
 
-    /* الرواية الأقصر التي هي بادئة حرفية للرواية الأطول: متن واحد، لا اثنان */
+     
     var byLen = out.slice().sort(function (a, b) { return b.n.length - a.n.length; });
     for (var s = 0; s < byLen.length; s++) {
       var short = byLen[s];
@@ -506,7 +506,7 @@
     for (var i = 0; i < groups.length; i++) {
       var g = groups[i];
       gradings += g.rows.length;
-      /* المطابقة مع مكتبتنا تجري على المتن بعد ضمّ أجزائه */
+       
       var local = findDup(g.text);
       if (local) {
         frag.appendChild(dupCard(local, g));
@@ -534,7 +534,7 @@
     }
   }
 
-  /* ---------- فتح الحديث في مكتبتنا ---------- */
+   
   function openLocal(local) {
     show('local');
     var q = document.getElementById('lib-q');
@@ -554,12 +554,12 @@
     }, 650);
   }
 
-  /* ---------- ربط ---------- */
+   
   formEl.addEventListener('submit', function (e) { e.preventDefault(); run(); });
   if (degreeEl) { degreeEl.addEventListener('change', function () { if (st.q) { run(); } }); }
   if (matchEl) { matchEl.addEventListener('change', function () { if (st.q) { run(); } }); }
 
-  /* رابط فتح البحث على موقعهم، يحمل آخر كلمة بحث */
+   
   var openLink = document.getElementById('dorar-open');
   if (openLink) {
     openLink.href = 'https://dorar.net/hadith/search';
@@ -569,7 +569,7 @@
     });
   }
 
-  /* إن خلت مكتبتنا من نتيجة، نعرض طريقًا للبحث في الموسوعة */
+   
   var hint = document.getElementById('lib-dorar-hint');
   var libCount = document.getElementById('lib-count');
   if (hint && libCount && 'MutationObserver' in window) {

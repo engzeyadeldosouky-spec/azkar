@@ -1,8 +1,8 @@
-/* شريط الأقسام: صفّ واحد يمرّ أفقيًا على الهاتف، مع تمركز القسم المفتوح */
+ 
 (function () {
   'use strict';
 
-  /* التلاشي على الطرف اللي فيه محتوى مستخبي بس، فالعنصر المفتوح ما يتقصّش */
+   
   function updateFade(nav) {
     var max = nav.scrollWidth - nav.clientWidth;
     var pos = Math.abs(nav.scrollLeft);
@@ -19,8 +19,8 @@
   function centerActive() {
     var nav = document.querySelector('.switch');
     if (!nav) { return; }
-    /* .is-scroll هي اللي تشغّل تلاشي الطرفين في CSS، وتخلّي الصفّ يبدأ من
-       أوّل عنصر بدل ما يتوسّط فيقصّ الطرفين. */
+    
+ 
     var overflows = nav.scrollWidth > nav.clientWidth + 1;
     nav.classList.toggle('is-scroll', overflows);
     if (!overflows) { return; }
@@ -33,7 +33,7 @@
     var delta = (ar.left - nr.left) - (nr.width - ar.width) / 2;
     var before = nav.scrollLeft;
     nav.scrollLeft = before + delta;
-    /* في RTL تختلف إشارة scrollLeft بين المتصفحات؛ لو ما وصلش، جرّب العكس */
+     
     if (!inView(nav, active)) {
       nav.scrollLeft = before - delta;
     }
@@ -51,7 +51,7 @@
     centerActive();
   }
   window.addEventListener('load', centerActive);
-  /* بعد وصول الخطوط تتغيّر عروض التبويبات، فنعيد التمركز */
+   
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
     document.fonts.ready.then(function () { centerActive(); });
   }

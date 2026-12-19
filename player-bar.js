@@ -1,5 +1,5 @@
-/* شريط «يُشغَّل الآن»: يظهر في صفحات التطبيق حين يكون درسٌ يعمل في الخلفية.
-   لا يفعل شيئًا في المتصفح، لأن الصوت هناك لا يمتدّ بين الصفحات. */
+
+ 
 (function () {
   'use strict';
 
@@ -55,8 +55,8 @@
 
   toggle.addEventListener('click', function () {
     var st = state();
-    if (st && st.playing) { try { Native.pause(); } catch (e) { /* تجاهل */ } }
-    else { try { Native.play(); } catch (e) { /* تجاهل */ } }
+    if (st && st.playing) { try { Native.pause(); } catch (e) {   } }
+    else { try { Native.play(); } catch (e) {   } }
   });
 
   paint(state());

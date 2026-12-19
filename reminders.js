@@ -1,15 +1,15 @@
-/* تذكير الأذكار.
-   ---------------------------------------------------------------------
-   في التطبيق (جسر AzkarAudio) نظام أندرويد هو اللي بيولّد التنبيه، وده
-   ما اتغيّرش.
 
-   في المتصفح مفيش مؤقّت بيصحّي الصفحة وهي مقفولة، فالتنبيه بيتولّد من
-   عامل الخدمة (sw.js) في أقرب لحظة يقدر يشتغل فيها:
-     - أول ما تفتح الموقع،
-     - أو لما المتصفح يسمح بفحص في الخلفية بعد تثبيت الموقع على الشاشة،
-     - أو من مؤقّت الصفحة وهي مفتوحة.
-   عشان كده الحالة المكتوبة تحت المواعيد بتقول الحقيقة للمستخدم، ما بتوعدش
-   بتنبيه مضمون والتطبيق مقفول. */
+
+
+
+
+
+
+
+
+
+
+ 
 (function () {
   'use strict';
 
@@ -41,7 +41,7 @@
   };
   var timer = 0;
 
-  /* ---------- القراءة والحفظ ---------- */
+   
 
   function normalize(raw) {
     var out = {
@@ -62,14 +62,14 @@
 
   function store() {
     if (Native) {
-      try { Native.setReminders(JSON.stringify(settings)); } catch (e) { /* تجاهل */ }
+      try { Native.setReminders(JSON.stringify(settings)); } catch (e) {   }
     }
     if (!window.caches) { return Promise.resolve(); }
     return window.caches.open(STATE_CACHE).then(function (cache) {
       return cache.put(KEY, new Response(JSON.stringify(settings), {
         headers: { 'Content-Type': 'application/json' }
       }));
-    }).catch(function () { /* التخزين مش حرج */ });
+    }).catch(function () {   });
   }
 
   function load() {
@@ -94,7 +94,7 @@
     eOn.checked = settings.evening.on;
   }
 
-  /* ---------- حالة الإشعارات ---------- */
+   
 
   function permission() {
     try { return ('Notification' in window) ? Notification.permission : 'unsupported'; }
@@ -139,13 +139,13 @@
     if (actions) { actions.hidden = !(showEnable || showTest); }
   }
 
-  /* ---------- المؤقّت والصفحة ---------- */
+   
 
   function check(force) {
     if (!('serviceWorker' in navigator)) { return; }
     navigator.serviceWorker.ready.then(function (reg) {
       if (reg.active) { reg.active.postMessage({ type: 'binyan-check', force: !!force }); }
-    }).catch(function () { /* تجاهل */ });
+    }).catch(function () {   });
   }
 
   function askBackground() {
@@ -153,12 +153,12 @@
     navigator.serviceWorker.ready.then(function (reg) {
       if (!('periodicSync' in reg)) { return; }
       reg.periodicSync.register('binyan-check', { minInterval: 6 * 60 * 60 * 1000 })
-        .catch(function () { /* كروم بيرفضها للمواقع اللي ما اتثبّتش: عادي */ });
-    }).catch(function () { /* تجاهل */ });
+        .catch(function () {   });
+    }).catch(function () {   });
   }
 
-  /* مؤقّت للصفحة المفتوحة: بيصحّى العامل في نفس الميعاد بدل ما نستنّى الفحص
-     الدوري. لو الميعاد بعيد بنقف عند ست ساعات ونعيد الحساب. */
+  
+ 
   function schedule() {
     if (timer) { clearTimeout(timer); timer = 0; }
     if (Native || permission() !== 'granted') { return; }
@@ -233,15 +233,15 @@
     });
   }
 
-  /* ---------- الحفظ من الواجهة ---------- */
+   
 
   function save() {
     settings.morning.at = mAt.value || '06:00';
     settings.morning.on = !!mOn.checked;
     settings.evening.at = eAt.value || '18:00';
     settings.evening.on = !!eOn.checked;
-    /* تاريخ آخر تنبيه بيكتبه العامل، فبنقراه من المخزن قبل ما نكتب: صفحة
-       مفتوحة من امبارح معاها نسخة قديمة، ولو كتبناها هنعيد نفس التنبيه. */
+    
+ 
     load().then(function (current) {
       settings.morning.last = current.morning.last;
       settings.evening.last = current.evening.last;
@@ -272,7 +272,7 @@
     if (!Native) { check(false); }
   });
 
-  /* ---------- أول ما الصفحة تفتح ---------- */
+   
 
   load().then(function (saved) {
     settings = saved;
@@ -281,12 +281,12 @@
     paintStatus();
     schedule();
     if (Native) { return; }
-    /* بنكتب المواعيد في المخزن المشترك أول مرة، وإلا العامل مش هيعرف
-       إن فيه تذكير أصلًا قبل ما الزائر يغيّر حاجة بنفسه. */
+    
+ 
     store().then(function () { check(false); });
   });
 
-  /* نصّ أول ذكر من محتوى التطبيق نفسه، للتنبيه في التطبيق */
+   
   try {
     var d = window.ADHKAR_DATA;
     if (Native && d && Native.syncAdhkar) {
@@ -294,5 +294,5 @@
       var ev = (d.evening && d.evening[0] && d.evening[0].text) || '';
       if (m || ev) { Native.syncAdhkar(JSON.stringify({ morning: m, evening: ev })); }
     }
-  } catch (e) { /* تجاهل */ }
+  } catch (e) {   }
 })();

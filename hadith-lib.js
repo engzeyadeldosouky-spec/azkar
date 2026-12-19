@@ -1,5 +1,5 @@
-/* مكتبة الحديث: ٣٥٨٢ حديثًا من Hadeethenc.
-   الفهرس وحده يُحمَّل مع الصفحة، ونصّ كل حديث يُحمَّل في ملفّ صغير عند فتحه. */
+
+ 
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
   function T(k, p) { return I18N.t(k, p); }
   function fmt(n) { return I18N.num(n); }
 
-  /* ---------- تحميل ملفّات الأحاديث عند الطلب ---------- */
+   
   var CHUNKS = {}, waiting = {};
   window.HE_CHUNK = function (name, arr) { CHUNKS[name] = arr; };
   function chunkName(i) { return 'c' + ('000' + i).slice(-3); }
@@ -34,7 +34,7 @@
     document.head.appendChild(s);
   }
 
-  /* ---------- فهرس البحث في المتون، يُحمَّل عند أول بحث ---------- */
+   
   var SMAP = null, sLoading = false, sWaiters = [];
   function loadSearch(cb) {
     if (SMAP) { cb(SMAP); return; }
@@ -59,7 +59,7 @@
     window.HE_SEARCH = null;
   }
 
-  /* ---------- الأقسام ---------- */
+   
   var CAT = {}, KIDS = {}, TOPS = [];
   (function () {
     for (var i = 0; i < META.cats.length; i++) {
@@ -83,7 +83,7 @@
     return out;
   }
 
-  /* ---------- تطبيع للبحث ---------- */
+   
   function normalize(s) {
     return String(s)
       .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200e\u200f]/g, '')
@@ -103,10 +103,10 @@
     }
   })();
 
-  /* ---------- الدرجات ----------
-     نصوص الدرجة في المصدر ٥٠ صيغة خام، أطولها ١٨٨ حرفًا وفيها نقول وأحكام
-     مركّبة. الفلتر بيصنّفها في خمس خانات، والنصّ الكامل بيفضل ظاهر على الحديث
-     نفسه، فما فيش حكم بيتغيّر ولا نصّ بيتقصّ. */
+  
+
+
+ 
   var GRADE_CATS = ['صحيح', 'حسن', 'ضعيف', 'مختلف فيه', 'غير ذلك'];
   function bare(s) {
     return String(s || '')
@@ -118,7 +118,7 @@
     if (s.indexOf('مختلف') >= 0 || s.indexOf('اختلاف') >= 0) { return 'مختلف فيه'; }
     if (/ليس\s*بصحيح|غير\s*صحيح|لا\s*يصح|لم\s*يصح/.test(s)) { return 'ضعيف'; }
     if (/حسن\s*صحيح/.test(s)) { return 'صحيح'; }
-    /* «صححه الحافظ» و«تصحيحه» ما فيهمش لفظ «صحيح»، ومعناها تصحيح. */
+     
     if (/صحح|صحيح/.test(s) && !/ضعي?ف|منكر|شاذ|موضوع/.test(s)) { return 'صحيح'; }
     var words = ['صحيح', 'حسن', 'ضعيف'], at = -1, hit = '';
     for (var i = 0; i < words.length; i++) {
@@ -167,7 +167,7 @@
     return true;
   }
 
-  /* ---------- بطاقة حديث ---------- */
+   
   function el(tag, cls, txt) {
     var e = document.createElement(tag);
     if (cls) { e.className = cls; }
@@ -314,7 +314,7 @@
     var msg = T('{n} حديثًا', { n: fmt(state.results.length) });
     if (state.q && !SMAP) { msg = T('جارٍ التحميل…'); }
     countEl.textContent = msg;
-    /* صفر نتيجة: نظهر تلميح الدرر بدل ما نسيب مكان فاضي من غير تفسير */
+     
     if (hintEl) { hintEl.hidden = !(state.results.length === 0 && !(state.q && !SMAP)); }
     listEl.textContent = '';
     state.shown = PAGE;
@@ -359,7 +359,7 @@
     var all = el('option', null, T('كل الدرجات'));
     all.value = '';
     gradeEl.appendChild(all);
-    /* الخانة اللي مفيش فيها ولا حديث ما تظهرش، عشان مايبقاش فيه اختيار بيرجّع صفر. */
+     
     for (var i = 0; i < GRADE_CATS.length; i++) {
       if (!GRADE_COUNT[GRADE_CATS[i]]) { continue; }
       var o = el('option', null, T(GRADE_CATS[i]));

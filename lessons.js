@@ -1,6 +1,6 @@
-/* الدروس: قائمة الدورات ودروسها ومشغّل صوتي.
-   البيانات تُقرأ من ملف على الموقع وتُحفظ على الجهاز، فتُقرأ بلا إنترنت.
-   في التطبيق يعمل الصوت على مستوى النشاط فيبقى شغّالًا عند التنقّل بين الصفحات. */
+
+
+ 
 (function () {
   'use strict';
 
@@ -11,32 +11,32 @@
   var CODE_KEY = 'lessons.code.v1';
   var DEVICE_KEY = 'lessons.device.v1';
   var SESSION_KEY = 'lessons.session.v1';
-  /* نفس القيم بنكتبها في كوكي كمان: بعض المتصفحات والتطبيقات بتفضّي
-     localStorage، والكوكي بيفضل، فالدخول ما يضيعش. */
+  
+ 
   var COOKIE_NAME = 'lessons_auth';
   var COOKIE_DAYS = 400;
 
-  /* ================= مصدر الدروس — كل اللي يتغيّر مكانه هنا =================
-     فيه وضعين، والفرق بينهم في مكان الكود:
+  
 
-       «api» — الموقع على binyan.pages.dev: الصفحة بتكلّم /api/lessons على
-       نفس النطاق، ودالة على الخادم (functions/api) هي اللي بتحطّ الكوكي
-       HttpOnly. الكود وتوكن الجلسة ما بيوصلوش لجافاسكريبت الصفحة، ولا
-       بيتحفظوا في localStorage ولا في كوكي بتكتبها الصفحة.
 
-       «legacy» — نسخة GitHub Pages والتطبيق اللي بيفتح الصفحات من ملفات
-       محلية: مفيش خادم على نفس النطاق، فالكود بيتحفظ على الجهاز زي الأول.
 
-     اللي بيتغيّر هنا وبس:
-       endpoint  : لينك القائمة (الكود بيتحط في هيدر، مش في اللينك)
-       audioOf   : رابط الصوت للدرس — بنستخدم اللي بيرجّعه المصدر زي ما هو،
-                   ومش بنبنيه بأنفسنا (رابط موقّع بيخلص بعد ٣ ساعات).
-       parseList : تفكيك استجابة القائمة.
-     مفيش أي حاجة تانية في الملف بتعرف شكل المصدر. */
 
-  /* وضع api للموقع الحقيقي بس: هو الوحيد اللي عنده /api. الصفحات اللي
-     بتتفتح من ملفات محلية (التطبيق) أو من github.io نطاقها مختلف، فبترجع
-     للوضع القديم. */
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+  
+
+ 
   function apiHost() {
     try {
       if (location.protocol !== 'https:') { return false; }
@@ -52,7 +52,7 @@
       ? (location.origin + API_BASE)
       : (window.LESSONS_API || 'https://azkar-lessons.engzeyadeldosouky-f17.workers.dev/list'),
 
-    /* في وضع api مفيش كود في الصفحة، فالدوال دي بترجع فاضي وبنتجاهل الكتابة */
+     
     code: function () { return API ? '' : String(savedValue(CODE_KEY, 'code') || '').trim(); },
     setCode: function (v) {
       if (API) { return; }
@@ -61,9 +61,9 @@
       cookiePatch({ code: c });
     },
 
-    /* الجلسة: توكن طويل الأجل بيرجّعه الخادم بعد أول دخول ناجح.
-       بيفتح الدروس من غير كود، وحتى لو معرّف الجهاز اتغيّر.
-       في وضع api التوكن في كوكي HttpOnly، فالصفحة ما بتشوفهوش. */
+    
+
+ 
     session: function () { return API ? '' : String(savedValue(SESSION_KEY, 'session') || ''); },
     setSession: function (v) {
       if (API) { return; }
@@ -72,17 +72,17 @@
       cookiePatch({ session: s });
     },
 
-    /* معرّف الجهاز: Settings.Secure.ANDROID_ID من التطبيق.
-       في المتصفح (الموقع) مفيش جسر، فبنعمل معرّف عشوائي ثابت للمتصفح. */
+    
+ 
     deviceId: function () {
       if (window.LESSONS_DEVICE_ID) { return String(window.LESSONS_DEVICE_ID); }
       try {
         if (window.AzkarAudio && window.AzkarAudio.deviceId) {
           var nid = String(window.AzkarAudio.deviceId() || '');
           if (nid) { return nid; }
-          return '';            /* جسر موجود لكن رجّع فاضي: نبلّغ المستخدم */
+          return '';             
         }
-      } catch (e) { /* تجاهل */ }
+      } catch (e) {   }
       var saved = savedValue(DEVICE_KEY, 'deviceId') || '';
       if (!saved) {
         saved = 'web-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -94,8 +94,8 @@
 
     listUrl: function () { return LESSONS_SOURCE.endpoint; },
 
-    /* الكود ومعرّف الجهاز، في هيدرز، زي ما الـ Worker بيطلب.
-       في وضع api مفيش هيدرز: الكوكي هي اللي بتمشي مع الطلب لوحدها. */
+    
+ 
     headers: function () {
       if (API) { return {}; }
       var h = {
@@ -107,8 +107,8 @@
       return h;
     },
 
-    /* الدخول والخروج في وضع api: الخادم هو اللي بيتعامل مع الكود، والصفحة
-       ما بتشوفش لا الكود بعد كده ولا توكن الجلسة. */
+    
+ 
     login: function (code) {
       return fetch(LESSONS_SOURCE.endpoint + '/session', {
         method: 'POST',
@@ -125,8 +125,8 @@
       });
     },
 
-    /* بيرجّع true لو الخروج تم فعلًا. الكوكي HttpOnly، فمسحها مش في إيد
-       الصفحة: لازم الطلب يوصل للخادم، وإلا الدخول هيفضل شغّال. */
+    
+ 
     logout: function () {
       if (!API) { return Promise.resolve(true); }
       return fetch(LESSONS_SOURCE.endpoint + '/session', { method: 'DELETE' })
@@ -134,7 +134,7 @@
         .catch(function () { return false; });
     },
 
-    /* الصوت: الرابط الموقّع اللي جاي من المصدر، من غير أي تعديل */
+     
     audioOf: function (entry) { return (entry && entry.audio) || ''; },
 
     parseList: function (data) {
@@ -145,12 +145,12 @@
     }
   };
 
-  /* الدورات وبادئة اسم الملف اللي تخصّها */
+   
   var COURSES = [
     { id: 'fiqh', title: 'الفقه الميسر', teacher: 'الشيخ رجب العوضي', prefixes: ['fiqh'] },
     { id: 'aqeeda', title: 'العقيدة', teacher: 'الشيخ مصطفى بلال', prefixes: ['aqeeda', 'aqeedah'] }
   ];
-  /* <بادئة>-<رقم>.mp3 */
+   
   var FILE_RE = /^([a-z]+)-(\d{1,3})\.mp3$/i;
   var STATE_KEY = 'lessons.state.v1';
   var SPEED_KEY = 'lessons.speed.v1';
@@ -169,10 +169,10 @@
       return v === null || typeof v === 'undefined' ? fallback : v;
     } catch (e) { return fallback; }
   }  function write(key, value) {
-    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* التخزين غير متاح */ }
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {   }
   }
 
-  /* كوكي واحد فيه الكود والجهاز والجلسة، كنسخة احتياطية للتخزين المحلي */
+   
   function cookieGet() {
     try {
       var raw = String(document.cookie || '');
@@ -185,7 +185,7 @@
         if (!body) { return null; }
         return JSON.parse(decodeURIComponent(body));
       }
-    } catch (e) { /* كوكي مش مقروء */ }
+    } catch (e) {   }
     return null;
   }
   function cookiePatch(patch) {
@@ -196,9 +196,9 @@
       }
       document.cookie = COOKIE_NAME + '=' + encodeURIComponent(JSON.stringify(cur)) +
         '; Max-Age=' + (COOKIE_DAYS * 86400) + '; Path=/; SameSite=Lax';
-    } catch (e) { /* كوكي مش متاح */ }
+    } catch (e) {   }
   }
-  /* القيمة من التخزين المحلي، ولو مش موجودة من الكوكي */
+   
   function savedValue(key, cookieKey) {
     var v = read(key, null);
     if (v !== null && typeof v !== 'undefined' && v !== '') { return v; }
@@ -207,20 +207,20 @@
     return '';
   }
 
-  /* ---------- انتقال من النسخة القديمة ----------
-     النسخة اللي قبل وضع api كانت بتحفظ الكود والتوكن على الجهاز: localStorage
-     وكوكي بيكتبها الجافاسكريبت. بناخد الكود مرة واحدة، بنفتح بيه جلسة على
-     الخادم، وبعدين بنمسحه من الجهاز، فما يفضلش أي نسخة يقراها الجافاسكريبت. */
+  
+
+
+ 
   function clearLegacy() {
     if (!API) { return; }
     try {
       window.localStorage.removeItem(CODE_KEY);
       window.localStorage.removeItem(SESSION_KEY);
-    } catch (e) { /* التخزين غير متاح */ }
+    } catch (e) {   }
     try {
       document.cookie = COOKIE_NAME + '=; Max-Age=0; Path=/; SameSite=Lax';
       document.cookie = COOKIE_NAME + '=; Max-Age=0; Path=/api; SameSite=Lax';
-    } catch (e) { /* كوكي مش متاح */ }
+    } catch (e) {   }
   }
 
   function migrateLegacy() {
@@ -234,11 +234,11 @@
     }
     clearLegacy();
     if (!legacy) { return Promise.resolve(); }
-    /* فشل الانتقال مش مشكلة: شاشة الكود بتظهر زي أي زائر جديد */
+     
     return LESSONS_SOURCE.login(legacy).then(function () { return null; }, function () { return null; });
   }
 
-  /* ---------- نصوص مساعدة ---------- */
+   
 
   function timeText(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
@@ -260,7 +260,7 @@
     var parts = String(str).split(':');
     for (var i = 0; i < parts.length; i++) {
       var n = Math.max(0, Math.floor(Number(parts[i]) || 0));
-      /* الدروس بتعدّي ٩٩ دقيقة: ما نقصّش الرقم، نكمّل الصفر لو أقل من ١٠ */
+       
       parts[i] = np(n < 10 ? '0' + n : String(n));
     }
     return parts.join(':');
@@ -281,7 +281,7 @@
     } catch (e) { return String(iso); }
   }
 
-  /* ---------- الحالة المحفوظة ---------- */
+   
 
   var positions = read(STATE_KEY, {}) || {};
   var dlMeta = read(DL_KEY, {}) || {};
@@ -303,13 +303,13 @@
     savePositions();
   }
 
-  /* ---------- طبقة الصوت: جسر التطبيق أو عنصر صوت في المتصفح ---------- */
+   
 
   var handlers = {};
   function on(type, fn) { (handlers[type] = handlers[type] || []).push(fn); }
   function fire(type, data) {
     var list = handlers[type] || [];
-    for (var i = 0; i < list.length; i++) { try { list[i](data); } catch (e) { /* تجاهل */ } }
+    for (var i = 0; i < list.length; i++) { try { list[i](data); } catch (e) {   } }
   }
 
   var Native = null;
@@ -330,23 +330,23 @@
     else if (ev.type === 'dl') { fire('dl', ev); }
   };
 
-  /* --- مشغّل التطبيق (يبقى شغّالًا بين الصفحات) --- */
+   
   var nativeAudio = {
     kind: 'native',
     state: function () { try { return JSON.parse(Native.state() || '{}'); } catch (e) { return null; } },
     load: function (url, key, title, course, startMs, autoplay) {
-      try { Native.load(url, key, title, course, Math.max(0, Math.round(startMs || 0)), !!autoplay); } catch (e) { /* تجاهل */ }
+      try { Native.load(url, key, title, course, Math.max(0, Math.round(startMs || 0)), !!autoplay); } catch (e) {   }
     },
-    play: function () { try { Native.play(); } catch (e) { /* تجاهل */ } },
-    pause: function () { try { Native.pause(); } catch (e) { /* تجاهل */ } },
-    seek: function (ms) { try { Native.seek(Math.max(0, Math.round(ms))); } catch (e) { /* تجاهل */ } },
-    setSpeed: function (v) { try { Native.speed(v); } catch (e) { /* تجاهل */ } },
+    play: function () { try { Native.play(); } catch (e) {   } },
+    pause: function () { try { Native.pause(); } catch (e) {   } },
+    seek: function (ms) { try { Native.seek(Math.max(0, Math.round(ms))); } catch (e) {   } },
+    setSpeed: function (v) { try { Native.speed(v); } catch (e) {   } },
     downloads: function () { try { return JSON.parse(Native.downloads() || '{}'); } catch (e) { return {}; } },
-    download: function (url, key) { try { Native.download(url, key); } catch (e) { /* تجاهل */ } },
-    remove: function (url) { try { Native.removeDownload(url); } catch (e) { /* تجاهل */ } }
+    download: function (url, key) { try { Native.download(url, key); } catch (e) {   } },
+    remove: function (url) { try { Native.removeDownload(url); } catch (e) {   } }
   };
 
-  /* --- مشغّل المتصفح (صفحة الدروس وحدها) --- */
+   
   var webEl = null;
   var webKey = '';
   var webSrc = '';
@@ -415,7 +415,7 @@
         if (webKey !== key || webSrc !== src) {
           webKey = key;
           webSrc = src;
-          if (webBlob) { try { URL.revokeObjectURL(webBlob); } catch (e) { /* تجاهل */ } webBlob = null; }
+          if (webBlob) { try { URL.revokeObjectURL(webBlob); } catch (e) {   } webBlob = null; }
           el.src = src;
           el.load();
         }
@@ -423,7 +423,7 @@
         if (start > 0.5) {
           el.addEventListener('loadedmetadata', function once() {
             el.removeEventListener('loadedmetadata', once);
-            try { el.currentTime = Math.min(start, Math.max(0, (el.duration || start) - 1)); } catch (e) { /* تجاهل */ }
+            try { el.currentTime = Math.min(start, Math.max(0, (el.duration || start) - 1)); } catch (e) {   }
           });
         }
         if (autoplay) {
@@ -447,7 +447,7 @@
     },
     play: function () { if (webEl) { var p = webEl.play(); if (p && p.catch) { p.catch(function () { }); } } },
     pause: function () { if (webEl) { webEl.pause(); } },
-    seek: function (ms) { if (webEl) { try { webEl.currentTime = ms / 1000; } catch (e) { /* تجاهل */ } pushWeb(); } },
+    seek: function (ms) { if (webEl) { try { webEl.currentTime = ms / 1000; } catch (e) {   } pushWeb(); } },
     setSpeed: function (v) { if (webEl) { webEl.playbackRate = v; pushWeb(); } },
     downloads: function () { return dlMeta; },
     download: function (url, key) {
@@ -496,16 +496,16 @@
     });
   }
 
-  /* ---------- شاشة القفل (Media Session) ----------
-     من غيرها كروم وسفاري ما بيعرفوش اسم الدرس ولا أزرار التشغيل على شاشة
-     الهاتف المقفولة، فالصوت بيكمّل بس التحكّم بيبقى جوه الصفحة. */
+  
+
+ 
   var MS = (function () {
-    if (Native) { return null; }                 /* التطبيق بيحطّ إشعاره بنفسه */
+    if (Native) { return null; }                  
     if (!('mediaSession' in navigator)) { return null; }
     var session = navigator.mediaSession;
     var lastPosAt = 0;
 
-    function safe(fn) { try { fn(); } catch (e) { /* متصفح ما بيدعمش */ } }
+    function safe(fn) { try { fn(); } catch (e) {   } }
 
     return {
       meta: function (title, course) {
@@ -524,8 +524,8 @@
       playing: function (on) {
         safe(function () { session.playbackState = on ? 'playing' : 'paused'; });
       },
-      /* الموضع بيتحدّث مرة كل ثانية تقريبًا: setPositionState نداء غالي،
-         وtimeupdate بينده كل ربع ثانية. */
+      
+ 
       pos: function (posMs, durMs, rate) {
         var now = Date.now();
         if (now - lastPosAt < 900) { return; }
@@ -549,7 +549,7 @@
 
   var Engine = Native ? nativeAudio : webAudio;
 
-  /* ---------- قراءة البيانات مع الحفظ ---------- */
+   
 
   function getJson(url, force, headers) {
     var p = window.caches
@@ -569,7 +569,7 @@
             try {
               var j = JSON.parse(body);
               if (j && j.error) { err.code = String(j.error); }
-            } catch (e2) { /* رد مش JSON */ }
+            } catch (e2) {   }
             throw err;
           }, function () {
             var err = new Error('HTTP ' + res.status);
@@ -587,7 +587,7 @@
                   headers: { 'Content-Type': 'application/json', 'x-cached-at': at }
                 }));
               });
-            } catch (e) { /* تجاهل */ }
+            } catch (e) {   }
           }
           return { data: data, fromCache: false, at: at };
         });
@@ -602,7 +602,7 @@
     });
   }
 
-  /* ---------- عناصر ---------- */
+   
 
   var banner = document.getElementById('ls-banner');
   var secCourses = document.getElementById('ls-courses');
@@ -652,7 +652,7 @@
   var indexData = null;
   var courseCache = {};
   var current = { courseId: '', lesson: null, fromCache: false };
-  /* آخر حالة شبكة معروفة، عشان شريط «نسخة محفوظة» يفضل ظاهر مع كل تنقّل */
+   
   var lastNet = { fromCache: false, failed: false, at: '' };
   var downloading = {};
 
@@ -667,7 +667,7 @@
   function setBanner(text) {
     if (!banner) { return; }
     if (!text) {
-      /* لا نمحو شريط «نسخة محفوظة» إلا لمّا ينجح الاتصال من جديد */
+       
       if (netOffline) { return; }
       banner.hidden = true;
       banner.textContent = '';
@@ -705,7 +705,7 @@
     coursesList.textContent = '';
   }
 
-  /* ---------- بناء قائمة الدروس من أسماء الملفات ---------- */
+   
 
   function courseFor(prefix) {
     var p = String(prefix || '').toLowerCase();
@@ -725,13 +725,13 @@
       if (!e) { continue; }
       var m = String(e.filename || e.id || '').match(FILE_RE);
       var course = courseFor(e.course || (m ? m[1] : ''));
-      if (!course) { continue; }                    /* دورة مش معروفة: نتجاهلها بهدوء */
+      if (!course) { continue; }                     
       var n = Number(e.number) || (m ? Number(m[2]) : 0);
       if (!n) { continue; }
       var audio = LESSONS_SOURCE.audioOf(e);
-      if (!audio) { continue; }                     /* من غير رابط صوت مفيش درس */
-      /* المفتاح بيبدأ بمعرّف الدورة، فأرقام الدروس المتكرّرة بين الدورتين
-         ما تتصادمش لا في التحميل ولا في موضع التوقّف */
+      if (!audio) { continue; }                      
+      
+ 
       byCourse[course.id].push({
         key: course.id + ':' + String(e.id || e.filename || n),
         n: n,
@@ -747,13 +747,13 @@
       var c = COURSES[i];
       var list = byCourse[c.id];
       if (!list.length) { continue; }
-      list.sort(function (x, y) { return y.n - x.n; });   /* الأحدث فوق */
+      list.sort(function (x, y) { return y.n - x.n; });    
       out.push({ id: c.id, title: c.title, teacher: c.teacher || '', lessons: list });
     }
     return { courses: out };
   }
 
-  /* يحوّل رد المصدر لكتالوج ويحفظه في الذاكرة */
+   
   function applyCatalog(data) {
     var cat = buildCatalog(data);
     courseCache = {};
@@ -765,9 +765,9 @@
     return cat;
   }
 
-  /* الوضع العام: الزائر اللي معندوش كود مش مسجّل دخول أصلًا. فزرّ «خروج»
-     مالوش معنى، و«تغيير الكود» بيبقى «عندك كود؟» عشان ما يبانش كأن الصفحة
-     بتطلب كود. ولو فتح شاشة الكود، لازم يلاقي طريق رجوع للدروس. */
+  
+
+ 
   var publicMode = false;
   function setPublicMode(on) {
     publicMode = !!on;
@@ -787,8 +787,8 @@
         change.style.display = '';
       }
     }
-    /* دخول كود الدروس بيفضل موجود كزرّ لوحده، عشان اللي معاه كود لدروس
-       لسه مقفولة يلاقي طريقه. «الإدارة» بقت للوحة التحكم. */
+    
+ 
     var entry = document.getElementById('ls-code-entry');
     if (on) {
       if (!entry) {
@@ -824,7 +824,7 @@
     } else if (back) { back.hidden = true; }
   }
 
-  /* يترجم خطأ الشبكة لحالة دخول معروفة، أو يرميه لو مش مشكلة دخول */
+   
   function authError(err) {
     var msg = String(err && err.message);
     var code = (err && err.code) || '';
@@ -840,11 +840,11 @@
     throw err;
   }
 
-  /* يجيب القائمة من المصدر. بيرجّع auth:'missing' أو 'wrong' لو الكود ناقص أو غلط. */
+   
   function loadCatalog() {
     if (LESSONS_SOURCE.mode === 'api') {
-      /* مفيش كود في الصفحة نسأل بيه: بنطلب القائمة، والخادم هو اللي يشوف
-         الكوكي ويرد 401 لو مفيش جلسة. */
+      
+ 
       return getJson(LESSONS_SOURCE.listUrl(), true, {}).then(function (res) {
         setPublicMode(!!(res.data && res.data.public));
         return { data: applyCatalog(res.data), fromCache: res.fromCache, failed: res.failed, at: res.at };
@@ -859,8 +859,8 @@
     }).catch(authError);
   }
 
-  /* الشغل في الخلفية (فحص الدروس الجديدة) محتاج يعرف الكود والرابط
-     وقائمة اللي اتشاف، فبنحفظهم في التطبيق مرة واحدة بعد كل تحديث للقائمة. */
+  
+ 
   function publishToBackground(cat) {
     try {
       if (!window.AzkarAudio || !window.AzkarAudio.saveLessons) { return; }
@@ -875,10 +875,10 @@
         endpoint: LESSONS_SOURCE.endpoint,
         items: items
       }));
-    } catch (e) { /* المتصفح: مفيش جسر */ }
+    } catch (e) {   }
   }
 
-  /* الدرس محتاج رابط جديد؟ (الروابط الموقّعة بتخلص بعد ٣ ساعات) */
+   
   function isStale(l) {
     if (!l) { return true; }
     if (!l.expiresAt) { return false; }
@@ -889,11 +889,11 @@
     return l.title || T('الدرس {n}', { n: fmt(l.n) });
   }
 
-  /* حالة الدرس من الموضع المحفوظ: خلص / وقف في النص / لسه ما بدأش */
+   
   function lessonState(l) {
     var e = l ? positions[l.key] : null;
-    /* مدّة الدرس اللي في القائمة هي المرجع (المدة المقاسة من الملف ممكن تكون
-       أقل لو الملف ناقص أو عيّنة)، والمقاسة بديل لو القائمة مفيهاش مدّة */
+    
+ 
     var declared = l ? parseDuration(l.duration) * 1000 : 0;
     var measured = (e && e.dur) ? e.dur : 0;
     var dur = declared > 0 ? declared : measured;
@@ -919,7 +919,7 @@
     renderResume();
   }
 
-  /* تعليم الدرس خلص أو إلغاء التعليم، بإيده */
+   
   function toggleDone(key, lesson) {
     var e = entryFor(key);
     if (e.finished) {
@@ -936,7 +936,7 @@
     toast(e.finished ? T('اتعلّم كمخلص') : T('اتشال التعليم'));
   }
 
-  /* ---------- الشاشة الأولى ---------- */
+   
 
   function findCourse(id) {
     if (!indexData || !indexData.courses) { return null; }
@@ -963,7 +963,7 @@
     return { total: total, finished: finished, started: started };
   }
 
-  /* آخر درس اتفتح في القسم ده ولسه ما خلصش — نفس قاعدة «كمّل من هنا» */
+   
   function lastTouchedInCourse(courseId) {
     var list = lessonsByNumber(courseId);
     var best = null;
@@ -1039,7 +1039,7 @@
     renderResume();
   }
 
-  /* ---------- الشاشة الثانية ---------- */
+   
 
   function sortedLessons(data) {
     var list = (data.lessons || []).slice();
@@ -1052,7 +1052,7 @@
     return list;
   }
 
-  /* دروس القسم بترتيب أرقامها (١، ٢، ٣) — للعدّ وللموضع جوه القسم */
+   
   function lessonsByNumber(courseId) {
     var data = courseCache[courseId] || { lessons: [] };
     return (data.lessons || []).slice().sort(function (a, b) {
@@ -1098,7 +1098,7 @@
     }
   }
 
-  /* «كمّل من هنا»: آخر درس سمع منه ولسه ما خلصوش */
+   
   function lastTouched() {
     if (!indexData || !indexData.courses) { return null; }
     var best = null;
@@ -1240,7 +1240,7 @@
     paintRowStates();
   }
 
-  /* ---------- الشاشة الثالثة ---------- */
+   
 
   function findLesson(courseId, n) {
     var data = courseCache[courseId];
@@ -1251,7 +1251,7 @@
     return null;
   }
 
-  /* الدرس اللي بعده / اللي قبله بالترتيب، حتى لو الأرقام فيها فجوة */
+   
   function neighborUp(courseId, n) {
     var all = sortedLessons(courseCache[courseId] || { lessons: [] });
     var best = null;
@@ -1308,8 +1308,8 @@
     lpDl.textContent = T('تحميل');
   }
 
-  /* لما «التالي» على شاشة القفل يتضغط، بنروح للدرس اللي بعده ونشغّله.
-     العلم ده بيوصّل الطلب من الراوتر (تغيير الهاش) لحد التشغيل. */
+  
+ 
   var autoplayNext = false;
 
   function renderLesson(courseId, n, fromCache, failed, at) {
@@ -1331,8 +1331,8 @@
 
     backLink.setAttribute('href', '#c/' + encodeURIComponent(courseId));
 
-    /* الترتيب هنا لازم يكون بالرقم (١، ٢، ٣)، مش ترتيب العرض اللي بيبدأ
-       بالأحدث — وإلا «الأول» يطلع «٣ من ٣». */
+    
+ 
     var all = lessonsByNumber(courseId);
     var index = -1;
     for (var i = 0; i < all.length; i++) { if (Number(all[i].n) === Number(lesson.n)) { index = i; } }
@@ -1346,7 +1346,7 @@
     paintSpeeds();
     paintDownloadButton(lesson.key);
 
-    /* التشغيل: إن كان نفس الدرس يعمل الآن، نكمل من حالته */
+     
     var st = Engine.state();
     var same = st && st.url === lesson.key;
     if (!same) {
@@ -1388,7 +1388,7 @@
     return !!map[url];
   }
 
-  /* ---------- الأحداث ---------- */
+   
 
   on('state', function (st) {
     if (secLesson.hidden) { return; }
@@ -1455,7 +1455,7 @@
     }
   });
 
-  /* يشغّل الدرس، ويجيب رابط جديد لو الرابط الموقّع خلص */
+   
   function playCurrent() {
     var l = current.lesson;
     if (!l) { return; }
@@ -1487,7 +1487,7 @@
     Engine.seek(target);
   }
 
-  /* التنقّل بين الدروس من شاشة القفل */
+   
   function stepLesson(dir) {
     if (!current.lesson) { return; }
     var t = dir > 0
@@ -1575,7 +1575,7 @@
     });
   }
 
-  /* ---------- شاشة الكود ---------- */
+   
 
   var secCode = document.getElementById('ls-code');
   var codeInput = document.getElementById('code-input');
@@ -1599,20 +1599,20 @@
           : (wrong === 'nodevice'
             ? T('تعذّر قراءة معرّف الجهاز. اقفل التطبيق وافتحه تاني، ولو المشكلة فضلت كلّم اللي بعتلك التطبيق.')
             : (wrong === 'wrong' ? T('الكود غير صحيح. جرّب تاني.') : ''))));
-    /* سطر التشخيص للفشل الحقيقي بس، مش لزائر لسه ما دخلش */
+     
     var diagWorthy = wrong === 'wrong' || wrong === 'bound' || wrong === 'revoked' || wrong === 'creds' || wrong === 'nodevice';
     showDiag(diagWorthy ? info : null);
     if (!codeInput.value) { codeInput.value = LESSONS_SOURCE.code(); }
-    /* زر الخروج في شاشة الكود يظهر بس لو داخل فعلًا (جاي من «تغيير الكود»)،
-       مش لمّا الشاشة تظهر بسبب كود غلط أو جلسة خلصت. */
+    
+ 
     if (codeOutBtn) { codeOutBtn.hidden = !!wrong || publicMode; }
-    try { codeInput.focus(); } catch (e) { /* تجاهل */ }
+    try { codeInput.focus(); } catch (e) {   }
   }
 
-  /* تفاصيل الفشل: الشاشة تعرض الرسالة العربية وحدها، والتفاصيل الخام
-     (HTTP 401 · invalid_code | device web-…) تروح لوحدة التحكم بس. الطالب ما
-     يقدرش يعمل بيها حاجة، وكانت بتظهر له كأنها عطل في الموقع. اللي محتاج
-     التفاصيل يفتح وحدة التحكم أو يبعت سكرين شوت. */
+  
+
+
+ 
   function showDiag(info) {
     if (diagEl) { diagEl.textContent = ''; diagEl.hidden = true; }
     if (!info) { return; }
@@ -1623,10 +1623,10 @@
     try { dev = String(LESSONS_SOURCE.deviceId() || ''); } catch (e) { dev = ''; }
     if (dev) { parts.push('device ' + dev.slice(0, 8) + '…'); }
     if (!parts.length) { return; }
-    try { console.info('[lessons] ' + parts.join('   |   ')); } catch (e) { /* تجاهل */ }
+    try { console.info('[lessons] ' + parts.join('   |   ')); } catch (e) {   }
   }
 
-  /* الكود ممكن يتكتب بشرطات أو مسافات: لو الخادم رفضه بنحاول تاني من غيرهم */
+   
   function stripCode(v) { return String(v || '').replace(/[\s\-_.]/g, ''); }
 
   function submitCode() {
@@ -1666,8 +1666,8 @@
     });
   }
 
-  /* دخول وضع api: الكود بيروح للخادم مرة واحدة، وهو اللي بيحطّ الكوكي.
-     الصفحة ما بتحتفظش بالكود ولا بتقدر تقراه بعد كده. */
+  
+ 
   function submitCodeApi(attempts, i) {
     return LESSONS_SOURCE.login(attempts[i]).then(function (res) {
       codeSave.disabled = false;
@@ -1698,8 +1698,8 @@
     });
   }
 
-  /* خروج: بيمسح الجلسة من الخادم (الكوكي HttpOnly) ويرجّع شاشة الكود
-     فاضية. الكتالوج المحفوظ بيتشال، والتحميلات اللي المستخدم عملها بتفضل. */
+  
+ 
   function doLogout(btn) {
     if (btn) { btn.disabled = true; }
     function finish() {
@@ -1708,14 +1708,14 @@
         if (window.caches) {
           window.caches.open(CACHE).then(function (c) { return c.delete(LESSONS_SOURCE.listUrl()); }).catch(function () { });
         }
-      } catch (e) { /* تجاهل */ }
+      } catch (e) {   }
       indexData = null;
       courseCache = {};
       lastNet = { fromCache: false, failed: false, at: '' };
       codeInput.value = '';
-      /* بعد الخروج: الزائر اللي مالوش كود ما ينفعش يتساب على شاشة كود.
-         بنسأل الخادم تاني؛ لو الدروس مفتوحة للزوار بنرجّعه للكتالوج،
-         ولو مقفولة بنعرض شاشة الكود زي ما كانت بالظبط. */
+      
+
+ 
       loadCatalog().then(function (res) {
         if (res.auth) { showCode(false); } else { startScreens(res); }
         toast(T('خرجت'));
@@ -1727,16 +1727,16 @@
     if (LESSONS_SOURCE.mode === 'api') {
       LESSONS_SOURCE.logout().then(function (ok) {
         if (ok) { finish(); return; }
-        /* من غير نت الخادم ما يقدرش يمسح الكوكي، فما نقولش للمستخدم إنه خرج */
+         
         if (btn) { btn.disabled = false; }
         toast(T('تعذّر الاتصال. تحقّق من الشبكة وجرّب تاني.'));
       });
       return;
     }
-    /* وضع قديم: الكود على الجهاز نفسه، فالخروج بيمسحه من التخزين والكوكي */
+     
     LESSONS_SOURCE.setCode('');
     LESSONS_SOURCE.setSession('');
-    try { document.cookie = COOKIE_NAME + '=; Max-Age=0; Path=/; SameSite=Lax'; } catch (e) { /* تجاهل */ }
+    try { document.cookie = COOKIE_NAME + '=; Max-Age=0; Path=/; SameSite=Lax'; } catch (e) {   }
     finish();
   }
 
@@ -1746,8 +1746,8 @@
   });
   if (codeChange) {
     codeChange.addEventListener('click', function () {
-      /* في الوضع العام الزرّ بقى «الإدارة» وبيودّي للوحة التحكم.
-         في الوضع المقفول بيرجّع شاشة الكود زي الأول. */
+      
+ 
       if (publicMode) { window.location.href = 'admin'; return; }
       showCode(false);
     });
@@ -1757,7 +1757,7 @@
   if (logoutBtn) { logoutBtn.addEventListener('click', function () { doLogout(logoutBtn); }); }
   if (codeOutBtn) { codeOutBtn.addEventListener('click', function () { doLogout(codeOutBtn); }); }
 
-  /* ---------- التوجيه ---------- */
+   
 
   function route() {
     if (!secCode.hidden) { return; }
@@ -1789,7 +1789,7 @@
 
   window.addEventListener('hashchange', route);
 
-  /* ---------- السحب للتحديث ---------- */
+   
 
   var pullEl = document.getElementById('ls-pull');
   var pullStart = 0;
@@ -1829,7 +1829,7 @@
     }
   }, { passive: true });
 
-  /* ---------- البداية ---------- */
+   
 
   function startScreens(res) {
     lastNet = { fromCache: !!res.fromCache, failed: !!res.failed, at: res.at || '' };
@@ -1838,7 +1838,7 @@
     renderCourses(res.fromCache, res.failed, res.at);
     route();
     if (res.failed) { return; }
-    /* تحديث في الخلفية: الدروس الجديدة تظهر بلا تدخّل */
+     
     loadCatalog().then(function (fresh) {
       if (fresh.auth || fresh.failed) { return; }
       clearOffline();
@@ -1846,13 +1846,13 @@
         route();
         toast(T('وصلت دروس جديدة'));
       }
-    }).catch(function () { /* لا اتصال: نبقى على المحفوظ */ });
+    }).catch(function () {   });
   }
 
   paintSpeeds();
   migrateLegacy().then(function () { return loadCatalog(); }).then(function (res) {
     if (res.auth) {
-      /* كود اتلغى أو بقى غلط: ما ينفعش نفضل نجرّبه كل مرة */
+       
       if (res.auth === 'wrong') { LESSONS_SOURCE.setCode(''); LESSONS_SOURCE.setSession(''); }
       showCode(res.auth, res);
       return;
@@ -1865,13 +1865,13 @@
     clearOffline();
   });
 
-  /* رد غير متوقّع من الخادم (٥٠٠ أو JSON مكسور) مش نفس «مفيش إنترنت» */
+   
   function serverish(err) {
     var m = String(err && err.message);
     return /HTTP 5|JSON|Unexpected|undefined is not|parse/i.test(m);
   }
 
-  /* تبديل اللغة: نعيد رسم الشاشة الحالية */
+   
   var langBtns = document.querySelectorAll('.lang__btn');
   for (var i = 0; i < langBtns.length; i++) {
     langBtns[i].addEventListener('click', function () {

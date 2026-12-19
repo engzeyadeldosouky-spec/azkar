@@ -1,5 +1,5 @@
-/* مقدّمة بنيان: تخرج بالنقرة أو بالتمرير أو بمفتاح Esc، وتمضي من نفسها بعد لحظات.
-   تُحفظ في المتصفّح فلا تعود مع كل زيارة. إعادة عرضها: أضف ?intro=1 إلى الرابط. */
+
+ 
 (function () {
   'use strict';
 
@@ -10,7 +10,7 @@
   window.__bunyanIntro = 1;
 
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  /* الزرّ يستقرّ عند ١٫٨ ثانية تقريبًا؛ نتركه بعده لحظة قصيرة قبل أن نمضي إلى الصفحة */
+   
   var SETTLE = reduce ? 1100 : 2200;
   var DWELL = reduce ? 1300 : 1400;
   var FADE = reduce ? 0 : 520;
@@ -19,7 +19,7 @@
   var timer = null;
 
   function remember() {
-    try { window.localStorage.setItem(KEY, '1'); } catch (e) { /* التخزين غير متاح */ }
+    try { window.localStorage.setItem(KEY, '1'); } catch (e) {   }
   }
 
   function stop() {

@@ -1,14 +1,14 @@
-/* ---------- مقدّمة الصفحة الأولى: بنيان ----------
-   طبقة واحدة فوق الصفحة: قوس ذهبي يُرسم، ثم الاسم، ثم السطر، ثم الزرّ يستقرّ.
-   تُغلق بالنقرة أو بالتمرير أو من نفسها بعد لحظات، ولا تعود مع كل زيارة (intro.js).
-   لا تُعرض إن كان الجافاسكربت معطّلًا: الصنف intro-on يضيفه سكربت الرأس. */
+
+
+
+ 
 
 .intro { display: none; }
 
-/* مساحة شريط التمرير محفوظة دائمًا: إخفاء التمرير أثناء المقدّمة لا يزحزح الصفحة */
+ 
 html { scrollbar-gutter: stable; }
 
-/* لوحة الخلفية كلها بلون الموقع، فلا يبان حدّ الطبقة عند مساحة شريط التمرير */
+ 
 html.intro-on { background-color: #18232d; }
 
 html.intro-on,
@@ -23,7 +23,7 @@ html.intro-on .intro {
   padding: clamp(1.1rem, 5vw, 3rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* تدرّج خفيف ينتهي إلى نفس لون اللوحة، فالحافة غير مرئية */
+   
   background:
     radial-gradient(72% 56% at 50% 44%, rgba(52, 73, 94, 0.62) 0%, rgba(52, 73, 94, 0) 72%),
     #18232d;
@@ -48,7 +48,7 @@ html.intro-on .intro.is-out {
   animation: intro-card 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
-/* القوس: يُرسم خطًّا واحدًا ثم تظهر نقطته */
+ 
 
 .intro__arch {
   display: block;
@@ -148,7 +148,7 @@ html.intro-on .intro.is-out {
   to { opacity: 1; transform: none; }
 }
 
-/* شاشات قصيرة: نقلّل الحشو والقياسات حتى لا يحتاج تمريرًا */
+ 
 @media (max-height: 40rem) {
   .intro__card { padding: 1.5rem 1.25rem; }
   .intro__arch { width: 54px; }

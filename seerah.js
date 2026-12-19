@@ -1,11 +1,11 @@
-/* السيرة النبوية: scrollytelling.
-   المسرح (السنة + خريطة الموضع) يثبت أعلى الصفحة، والبطاقات تمرّ تحته،
-   والخط الزمني الرأسي على جهة البداية يمتلئ مع التمرير.
-   التمرير تمرير الصفحة نفسها، فيعمل على أي مقاس وأي تكبير.
-   الحركة كلها CSS: مفيش GSAP ولا ScrollTrigger. الظهور مربوط بـ
-   IntersectionObserver يضيف كلاس، والانتقالات في seerah-detail.css، فمفيش أي
-   حساب في كل إطار تمرير. التمرير نفسه مقيّد بإطار واحد (rAF) وبيقرأ من
-   قياسات محفوظة، مش من تخطيط حيّ. */
+
+
+
+
+
+
+
+ 
 (function () {
   'use strict';
 
@@ -23,7 +23,7 @@
 
   var EVENTS = (SRC.events || SRC).slice();
 
-  /* رمزان هندسيان: الكعبة لمكّة، والقبّة للمدينة، حين لا يوجد موضع موثّق */
+   
   var GLYPH_CUBE = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M5.6 11.3 L5.6 20.4 L15 20.4 L15 11.3 Z"/>' +
     '<path d="M5.6 11.3 L9.3 7.6 L18.7 7.6 L15 11.3"/>' +
@@ -85,7 +85,7 @@
   }
 
   function phaseOf(ev) { return ev.phase || (ev.yearH < 0 ? 'meccan' : 'medinan'); }
-  /* مدخل من غير سنة (كارت النسب): بنكتب مكان السنة «النسب» بدل رقم كدّاب. */
+   
   function yearText(ev) {
     if (ev.yearH === null || ev.yearH === undefined) { return T('النسب'); }
     return yearLabel(ev.yearH);
@@ -96,7 +96,7 @@
   }
   function ceLabel(y) { return '\u2248 ' + T('{y} م', { y: fmtPlain(y) }); }
 
-  /* ---------- الخريطة ---------- */
+   
 
   var NS = 'http://www.w3.org/2000/svg';
   function proj(lat, lon) {
@@ -159,7 +159,7 @@
     }
   }
 
-  /* ---------- المسرح ---------- */
+   
 
   function showEvent(i) {
     var ev = state.events[i];
@@ -182,7 +182,7 @@
     state.shownOnce = true;
 
     if (ANIM && !first) {
-      /* إعادة تشغيل الحركة: شيل الكلاس، اقرأ التخطيط مرّة، رجّعه */
+       
       yearEl.classList.remove('is-in');
       void yearEl.offsetWidth;
       yearEl.classList.add('is-in');
@@ -200,7 +200,7 @@
     }
   }
 
-  /* ---------- البناء ---------- */
+   
 
   function northMark() {
     var wrap = document.createElement('span');
@@ -231,7 +231,7 @@
     my.textContent = yearText(ev);
     meta.appendChild(ph);
     meta.appendChild(my);
-    /* مدخل من غير سنة ميلادية (كارت النسب) ما بيعرضش «≈ null م» */
+     
     if (ev.yearCE !== null && ev.yearCE !== undefined) {
       var mc = document.createElement('span');
       mc.className = 'sm__meta-ce';
@@ -400,8 +400,8 @@
     state.listBottom = lr.bottom + sp;
   }
 
-  /* الخط الرأسي يمتلئ بنسبة التمرير داخل القائمة: حساب حسابي من الأرقام
-     المحفوظة، بلا أي قراءة تخطيط في كل إطار. */
+  
+ 
   function railProgress() {
     if (!railEl) { return; }
     var sp = scrollPos();
@@ -444,22 +444,22 @@
     showEvent(i);
   }
 
-  /* أول بطاقة لا تزال ظاهرة تحت المسرح = الحدث الحالي.
-     يُقاس من الصفحة مباشرة (لا من أرقام محفوظة) حتى لا تفسد أي إعادة تخطيط الترتيب */
+  
+ 
   function activeIndex() {
     var n = state.nodes.length;
     if (!n) { return 0; }
     var sp = scrollPos();
-    var top = stageH() + 1 + sp;   /* حدّ المسرح بإحداثيات الصفحة */
+    var top = stageH() + 1 + sp;    
     var vh = viewH();
     var vBottom = vh + sp;
-    /* أول بطاقة لم ينتهِ آخرها فوق المسرح: بحث ثنائي على أرقام مقاسة مسبقًا */
+     
     var lo = 0, hi = n - 1, first = n - 1;
     while (lo <= hi) {
       var mid = (lo + hi) >> 1;
       if (state.bottoms[mid] > top) { first = mid; hi = mid - 1; } else { lo = mid + 1; }
     }
-    /* ثم نختار الأكثر ظهورًا بينها وبين التالية، حتى لا تُحسب ذيل البطاقة السابقة */
+     
     var next = Math.min(first + 1, n - 1);
     function overlap(i) {
       var b = Math.min(state.bottoms[i], vBottom);
@@ -482,7 +482,7 @@
     setCurrent(i);
   }
 
-  /* التمرير: إطار واحد لكل دفعة، والقراءة من الأرقام المحفوظة */
+   
   var ticking = false;
   var remeasure = null;
   function onScroll() {
@@ -492,8 +492,8 @@
       ticking = false;
       railProgress();
       setCurrent(activeIndex());
-      /* الأرقام المحفوظة تقديرية للبطاقات اللي لسه ما اترسمتش (content-visibility)،
-         فبنعيد القياس مرة واحدة بعد ما التمرير يهدى */
+      
+ 
       if (remeasure) { clearTimeout(remeasure); }
       remeasure = setTimeout(function () {
         remeasure = null;
@@ -518,8 +518,8 @@
   function buildAnimations() {
     if (revealIO) { revealIO.disconnect(); revealIO = null; }
     if (!ANIM || !('IntersectionObserver' in window)) { return; }
-    /* البطاقات اللي لسه تحت الشاشة تبدأ مخفيّة (كلاس is-anim) وتظهر لمّا
-       القارئ يوصلها (كلاس is-in). اللي فوق الشاشة أصلًا ما يتلمسش. */
+    
+ 
     var vh = viewH();
     var pending = [];
     for (var i = 0; i < state.nodes.length; i++) {
@@ -539,10 +539,10 @@
     for (var j = 0; j < pending.length; j++) { revealIO.observe(pending[j]); }
   }
 
-  /* ---------- علامة الحفظ ----------
-     موضع واحد محفوظ على جهاز الزائر، في نفس أسلوب بقية الموقع (localStorage).
-     بيتحفظ بالمعرّف، فلو تغيّر ترتيب الأحداث أو اتغيّرت البيانات يفضل مربوطًا
-     بالحدث نفسه مش برقمه. */
+  
+
+
+ 
   var MARK_KEY = 'seerah.mark.v1';
   var mark = readMark();
 
@@ -562,17 +562,17 @@
 
   function writeMark(ev) {
     mark = { id: ev.id, title: ev.title, yearH: ev.yearH, at: Date.now() };
-    try { window.localStorage.setItem(MARK_KEY, JSON.stringify(mark)); } catch (e) { /* التخزين محجوب */ }
+    try { window.localStorage.setItem(MARK_KEY, JSON.stringify(mark)); } catch (e) {   }
     paintMark();
   }
 
   function clearMark() {
     mark = null;
-    try { window.localStorage.removeItem(MARK_KEY); } catch (e) { /* تجاهل */ }
+    try { window.localStorage.removeItem(MARK_KEY); } catch (e) {   }
     paintMark();
   }
 
-  /* الزرّ بيقول حالته: «حفظ» أو «محفوظ». والضغط على حدث محفوظ بيرفع العلامة. */
+   
   function paintMark() {
     var known = mark && eventById(mark.id);
     if (mark && !known) { mark = null; try { window.localStorage.removeItem(MARK_KEY); } catch (e) { } }
@@ -612,7 +612,7 @@
       var at = -1;
       for (var i = 0; i < state.events.length; i++) { if (state.events[i].id === mark.id) { at = i; break; } }
       if (at < 0) {
-        /* محفوظ لكنه مش في القائمة المعروضة (مرحلة أو بحث): نرجّع الفلتر */
+         
         state.phase = 'all';
         state.q = '';
         if (qEl) { qEl.value = ''; }
@@ -628,9 +628,9 @@
     });
   }
 
-  /* فهرس الأحداث: زرّ لكل سنة، بعدّد أحداثها، بيتولّد من نفس القائمة المعروضة
-     فالمرحلة والبحث بيتأثّروا فيه. الفهرس مقفول افتراضيًا، والضغط بيقفل
-     اللوحة ويروح لأول حدث في السنة. */
+  
+
+ 
   function buildIndex() {
     if (!indexEl || !indexBody) { return; }
     indexBody.textContent = '';
@@ -654,7 +654,7 @@
       cnt.textContent = n === 1 ? T('حدث واحد') : T('{n} أحداث', { n: fmtPlain(n) });
       btn.appendChild(lab);
       btn.appendChild(cnt);
-      /* الاسم المسموع للقارئ: السنة والعدّد مفصولين، مش ملزوقين. */
+       
       btn.setAttribute('aria-label', lab.textContent + ' — ' + cnt.textContent);
       indexBody.appendChild(btn);
       i = j;

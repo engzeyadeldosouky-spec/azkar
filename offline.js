@@ -1,6 +1,6 @@
-/* صفحة «لا يوجد اتصال»: زر المحاولة بيتفعّل لما الشبكة ترجع.
-   ملاحظة: navigator.onLine بتقول «فيه شبكة» مش «الموقع بيرد»، فمش بنقول
-   للزائر إن الاتصال رجع غير لما المتصفح نفسه يبلّغ بحدث online. */
+
+
+ 
 (function () {
   'use strict';
 
@@ -16,7 +16,7 @@
   retry.addEventListener('click', function (ev) {
     ev.preventDefault();
     if (retry.getAttribute('aria-disabled') === 'true') { return; }
-    /* إعادة تحميل نفس المسار اللي فشل، مش الصفحة الرئيسية. */
+     
     location.reload();
   });
 

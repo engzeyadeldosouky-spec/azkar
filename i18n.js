@@ -1,5 +1,5 @@
-/* طبقة اللغات: عربي (الأصل) / EN / FR
-   كل نصّ واجهة يُطلب بمفتاحه العربي؛ إن غاب ترجمةً رجع إلى العربي. */
+
+ 
 (function () {
   'use strict';
 
@@ -9,9 +9,9 @@
   var KEY = 'adhkar.lang.v1';
   var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
-  /* نصوص أضفتها بعد تغيير المصحف: المفتاح هو نصّ البناء العربي، ومعها ترجمتها */
+   
   var EXTRA = {
-    /* التلاوة (المنشاوي) */
+     
     'مرتّل': { en: 'Murattal', fr: 'Murattal' },
     'مجوّد': { en: 'Mujawwad', fr: 'Mujawwad' },
     'المصحف المعلّم': { en: 'Al-Mu\u2019allim (teaching)', fr: 'Al-Mu\u2019allim (enseignement)' },
@@ -60,7 +60,7 @@
       en: 'The complete Quran: 114 surahs in the Madinah mushaf script, with a saved position the reader can return to.',
       fr: 'Le Coran complet : 114 sourates dans l\u2019écriture du mushaf de Médine, avec une position enregistrée à laquelle le lecteur revient.'
     },
-    /* --- شاشة القبلة --- */
+     
     'القبلة': { en: 'Qibla', fr: 'Qibla' },
     'القبلة — أذكار الصباح والمساء': { en: 'Qibla — Morning and Evening Adhkar', fr: 'La Qibla — Adhkar du matin et du soir' },
     'اتجاه القبلة من موضعك، محسوبًا داخل الصفحة بلا شبكة.': {
@@ -136,7 +136,7 @@
     'غرب': { en: 'West', fr: 'Ouest' },
     'شمال غرب': { en: 'North-west', fr: 'Nord-ouest' },
 
-    /* --- مكتبة الحديث --- */
+     
     'مكتبة الحديث': { en: 'Hadith library', fr: 'Bibliothèque des hadiths' },
     'مكتبة الحديث — أذكار الصباح والمساء': { en: 'Hadith library — Morning and Evening Adhkar', fr: 'Bibliothèque des hadiths — Adhkar du matin et du soir' },
     '١٠٥٠ حديثًا من الكتب السبعة، ببحث في المتون ودرجة كل حديث وشرحه.': {
@@ -165,7 +165,7 @@
       fr: 'Les textes des hadiths proviennent de hadith-api (édition Sunnah.com) ; les explications et les verdicts du fichier de bibliothèque joint. Reproduits sans modification.'
     },
 
-    /* --- السيرة --- */
+     
     'السيرة': { en: 'The Seerah', fr: 'La Sîra' },
     'السيرة النبوية': { en: 'The life of the Prophet', fr: 'La vie du Prophète' },
     'السيرة — أذكار الصباح والمساء': { en: 'The Seerah — Morning and Evening Adhkar', fr: 'La Sîra — Adhkar du matin et du soir' },
@@ -194,7 +194,7 @@
       fr: 'Les événements et leurs textes proviennent du fichier de Sîra joint, et chaque événement nomme ses sources. Pas de carte ici : aucune tuile ne se charge sans réseau, seul le nom du lieu est affiché.'
     },
 
-    /* الدروس */
+     
     "{n} درسًا": { en: "{n} lessons", fr: "{n} leçons" },
     "آخر تحديث {when}": { en: "Updated {when}", fr: "Mis à jour {when}" },
     "اضغط لعرض الدروس": { en: "Tap to open the lessons", fr: "Touchez pour ouvrir les cours" },
@@ -231,7 +231,7 @@
     "نسخة محفوظة": { en: "Saved copy", fr: "Copie enregistrée" },
     "وصلت دروس جديدة": { en: "New lessons arrived", fr: "Nouvelles leçons arrivées" },
 
-    /* اسم التطبيق */
+     
     "بنيان": { en: "Bunyan", fr: "Bunyan" },
     "بنيان — أذكار الصباح والمساء": { en: "Bunyan — Morning and Evening Adhkar", fr: "Bunyan — Adhkar du matin et du soir" },
     "المصحف — بنيان": { en: "Quran — Bunyan", fr: "Coran — Bunyan" },
@@ -240,7 +240,7 @@
     "السيرة — بنيان": { en: "Seerah — Bunyan", fr: "Sîra — Bunyan" },
     "الدروس — بنيان": { en: "Lessons — Bunyan", fr: "Cours — Bunyan" },
 
-    /* كود الدروس */
+     
     "أدخل كود الدروس": { en: "Enter the lessons code", fr: "Saisir le code des cours" },
     "الكود اللي وصلك من اللي بعتلك التطبيق.": { en: "The code you were given with the app.", fr: "Le code qui vous a été remis avec l’application." },
     "دخول": { en: "Enter", fr: "Valider" },
@@ -289,7 +289,7 @@
     try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
   }
   function store(v) {
-    try { window.localStorage.setItem(KEY, v); } catch (e) { /* التخزين غير متاح */ }
+    try { window.localStorage.setItem(KEY, v); } catch (e) {   }
   }
 
   function fill(str, params) {
@@ -309,7 +309,7 @@
     return params ? fill(str, params) : str;
   }
 
-  /* الأرقام: هندية في العربي، لاتينية في EN/FR */
+   
   function num(n) {
     var s = String(n);
     if (lang === 'ar') {
@@ -319,7 +319,7 @@
     return s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
   }
 
-  /* بلا فواصل: للسنوات وما يشبهها */
+   
   function numPlain(n) {
     var s = String(n);
     if (lang === 'ar') {
@@ -328,7 +328,7 @@
     return s;
   }
 
-  /* ---------- مواضع السور في الفهرس المسطّح ---------- */
+   
 
   function buildOffsets() {
     offsets = {};
@@ -371,7 +371,7 @@
     return e.fadl[lang] || '';
   }
 
-  /* ---------- أسطر المصدر ---------- */
+   
 
   var TODAY_FOOTER = 'الأحاديث من Hadeethenc.com (نسخة ١٫٨٫٠)، والقرآن برسم مصحف المدينة النبوية من طبعة مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC Uthmani Hafs). كلّها منقولة كما هي دون تغيير.';
   var QURAN_FOOTER = 'النصّ برسم مصحف المدينة النبوية — طبعة مجمع الملك فهد لطباعة المصحف الشريف، KFGQPC Uthmani Hafs، منقول كما هو دون تغيير. ١١٤ سورة و٦٢٣٦ آية. الخطّ KFGQPC HAFS Uthmanic Script.';
@@ -406,7 +406,7 @@
     return QURAN_FOOTER;
   }
 
-  /* يبني سطرًا فيه روابط/أجزاء لاتينية معزولة، بدل textContent الجافّ */
+   
   function paintSource(el, which) {
     var sentence = t(sourceKey(which));
     var tokens = sourceTokens(which);
@@ -443,7 +443,7 @@
     }
   }
 
-  /* ---------- النصوص الثابتة في الصفحة ---------- */
+   
 
   function applyStatic(root) {
     root = root || document;
@@ -475,7 +475,7 @@
   }
 
   function set(next, silent) {
-    /* الموقع مقفول على العربية: لا تبديل لغة */
+     
     lang = 'ar';
     try { store('ar'); } catch (e) { }
     var html = document.documentElement;

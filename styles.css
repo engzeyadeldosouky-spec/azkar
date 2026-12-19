@@ -1,4 +1,4 @@
-/* أذكار — لوحة أتيليه: كحلي، أردوازي، ذهبي، عاجي */
+ 
 
 @font-face {
   font-family: "Amiri";
@@ -114,7 +114,7 @@ body {
   padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 6vw, 5rem);
 }
 
-/* ---------- الترويسة ---------- */
+ 
 
 .masthead {
   position: relative;
@@ -166,13 +166,13 @@ body {
   line-height: 1.9;
 }
 
-/* ---------- شارة «قريبًا» على عنصر ورد ---------- */
+ 
 
-/* العنصر ده مش لينك ومش التبويب النشط: زرّ مقفول. الشارة صغيرة بحيث ما
-   تغيّرش ارتفاع الصفّ (٥٦px على الموبايل)، والذهبي هو لون التمييز. */
+
+ 
 .switch .switch__soon-btn,
 .switch .switch__soon-btn:hover {
-  /* مفيش hover ولا مؤشّر لينك: العنصر مقفول، والذهبي في الشارة بس */
+   
   cursor: default;
   color: var(--ink-soft);
   background: transparent;
@@ -194,7 +194,7 @@ body {
   white-space: nowrap;
 }
 
-/* ---------- مفتاح القسمين ---------- */
+ 
 
 .switch {
   display: inline-flex;
@@ -218,13 +218,13 @@ body {
 }
 .switch::-webkit-scrollbar { display: none; }
 
-/* لمّا الصفّ يطول عن الشاشة: يبدأ من أوّل عنصر (مش من النصّ) ويتلاشى طرفاه */
+ 
 .switch.is-scroll {
   justify-content: flex-start;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.7rem, #000 calc(100% - 2.7rem), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 2.7rem, #000 calc(100% - 2.7rem), transparent 100%);
 }
-/* آخر الصفّ عند أوّله: مفيش محتوى على اليمين، فالتلاشي على الشمال وحده (والعكس) */
+ 
 .switch.is-scroll.is-start {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.7rem, #000 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 2.7rem, #000 100%);
@@ -269,7 +269,7 @@ body {
   text-decoration: none;
 }
 
-/* ---------- التقدّم ---------- */
+ 
 
 .progress {
   max-width: var(--measure);
@@ -336,7 +336,7 @@ body {
   text-align: center;
 }
 
-/* ---------- قائمة الأذكار ---------- */
+ 
 
 .list {
   max-width: var(--measure);
@@ -418,7 +418,7 @@ body {
   color: var(--ink-faint);
 }
 
-/* الفضل: سطر مطويّ أسفل الذكر، لا يظهر إطلاقًا إذا كان الحقل فارغًا */
+ 
 .card__fadl {
   position: relative;
   z-index: 2;
@@ -488,7 +488,7 @@ body {
   font-size: 0.66rem;
   color: var(--ink-faint);
 }
-/* الضعيف يُقرأ كما هو، بلا تلطيف ولا إخفاء */
+ 
 .card__grade.is-weak {
   border-color: var(--line);
   background: var(--gold-wash);
@@ -587,7 +587,7 @@ body {
 }
 .card.pulse { animation: card-pulse 520ms ease-out; }
 
-/* ---------- التذييل ---------- */
+ 
 
 .footer {
   max-width: var(--measure);
@@ -648,7 +648,7 @@ body {
   border: 0;
 }
 
-/* ---------- الهاتف ---------- */
+ 
 
 @media (max-width: 34rem) {
   .page { padding-inline: 0.95rem; }
@@ -665,9 +665,9 @@ body {
   * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
 
-/* ============================================================
-   النهاردة — حديث اليوم وورد القرآن
-   ============================================================ */
+
+
+ 
 
 .today {
   max-width: var(--measure);
@@ -750,7 +750,7 @@ body {
   unicode-bidi: isolate;
 }
 
-/* ---------- ورد القرآن ---------- */
+ 
 
 .card--portion {
   cursor: default;
@@ -775,13 +775,13 @@ body {
 }
 .gold-name { color: var(--gold); }
 
-/* أسماء السور داخل الورد تبقى بخط الموقع، لا بخط المصحف */
+ 
 .portion__text .gold-name,
 .portion__text .portion__where {
   font-family: var(--dhikr);
 }
 
-/* البسملة سطرًا مستقلًا فوق السورة، كما في المصحف */
+ 
 .basmala {
   display: block;
   margin: 0.15rem 0 0.75rem;
@@ -891,9 +891,9 @@ body {
 
 .card--portion.is-done { border-color: var(--line); background: linear-gradient(180deg, var(--gold-wash), var(--surface)); }
 
-/* ============================================================
-   المصحف
-   ============================================================ */
+
+
+ 
 
 .masthead__back {
   display: inline-flex;
@@ -990,7 +990,7 @@ body {
 }
 .surah.is-current { border-color: var(--line); background: linear-gradient(180deg, var(--gold-wash), var(--surface)); }
 
-/* ---------- قراءة سورة ---------- */
+ 
 
 .reader {
   max-width: var(--measure);
@@ -1117,14 +1117,14 @@ body {
   .verse { padding: 0.45rem 0.35rem; }
 }
 
-/* سطر الحكم صار عربيًا بالكامل */
+ 
 .hadith__grade { font-size: 0.76rem; color: var(--ink-faint); }
 .hadith__grade b { font-weight: 500; color: var(--ink-soft); }
 
 
-/* ---------- طبقة اللغات: لاتيني مضمَّن، مبدّل اللغة، والترجمات ---------- */
+ 
 
-/* Plex Arabic لا يحمل حروفًا لاتينية؛ هذه الحروف تُضمَّن مع البناء */
+ 
 @font-face {
   font-family: "Plex Latin";
   src: url("fonts/plex-latin-400-normal.woff2") format("woff2");
@@ -1176,7 +1176,7 @@ body {
 }
 .lang__btn:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
 
-/* ترجمة الذكر تحت العربي، لا بدلًا منه */
+ 
 .card__tr {
   margin: 0.9rem 0 0;
   padding-inline-start: 0.9rem;
@@ -1189,7 +1189,7 @@ body {
   text-wrap: pretty;
 }
 
-/* الفضل المترجم يبقى بخط الواجهة، والمرجع العربي كما هو */
+ 
 .card__fadl-text[lang="en"],
 .card__fadl-text[lang="fr"] {
   font-family: var(--ui);
@@ -1200,7 +1200,7 @@ body {
 }
 .card__grade--tr { opacity: 0.9; }
 
-/* الورد: الآية العربية ثم ترجمتها */
+ 
 .portion__verse { display: block; margin: 0.7rem 0 0; }
 .portion__verse:first-child { margin-top: 0; }
 .portion__ar { display: block; }
@@ -1225,7 +1225,7 @@ body {
   text-wrap: balance;
 }
 
-/* المصحف: ترجمة المعنى تحت الآية، والاسم اللاتيني للسورة */
+ 
 .verse__tr {
   margin: 0.35rem 0 0;
   font-family: var(--ui);
@@ -1258,12 +1258,12 @@ body {
 }
 .reader__latin[hidden] { display: none; }
 
-/* الاتجاه من اليسار: شريط التقدّم يمتلئ من اليسار */
+ 
 html[dir="ltr"] .progress__fill {
   background: linear-gradient(to right, rgba(197, 164, 109, 0.55), var(--gold));
 }
 html[dir="ltr"] .card__tr { text-align: left; }
-/* في LTR يحاذي الاسم العربي أخويه اللاتينيين، لا العكس */
+ 
 html[dir="ltr"] .reader__title,
 html[dir="ltr"] .surah__name { text-align: left; }
 
@@ -1273,7 +1273,7 @@ html[dir="ltr"] .surah__name { text-align: left; }
   .portion__tr, .verse__tr { font-size: 0.9rem; }
 }
 
-/* ==================== الشاشات الثلاث: القبلة، المكتبة، السيرة ==================== */
+ 
 
 .panel {
   max-width: var(--measure);
@@ -1310,7 +1310,7 @@ select.field__input { padding-inline-end: 0.5rem; cursor: pointer; }
 .field--inline .field__label { white-space: nowrap; }
 .field--inline .field__input { width: auto; min-width: 8rem; }
 
-/* ---------- القبلة ---------- */
+ 
 
 .panel--qibla { text-align: center; }
 .qibla__top {
@@ -1417,7 +1417,7 @@ select.field__input { padding-inline-end: 0.5rem; cursor: pointer; }
 .manual__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem; margin-top: 0.8rem; }
 .manual__row .field { flex: 1 1 6.5rem; }
 
-/* ---------- مكتبة الحديث ---------- */
+ 
 
 .panel--lib { max-width: 46rem; }
 .lib__form { display: flex; flex-direction: column; gap: 0.7rem; }
@@ -1488,7 +1488,7 @@ select.field__input { padding-inline-end: 0.5rem; cursor: pointer; }
 }
 span.hcard__grade { cursor: help; }
 .hcard__grade.is-conflict { border-color: var(--line); color: var(--ink); }
-/* الدرجة اللي نصّها طويل (نقول وأحكام مركّبة): سطر كامل تحت العنوان بدل ما تختفي */
+ 
 .hcard__grade.is-long {
   display: block;
   margin-top: 0.4rem;
@@ -1570,7 +1570,7 @@ span.hcard__grade { cursor: help; }
 }
 .hcard__gharib b { color: var(--gold); font-weight: 600; }
 
-/* ---------- السيرة ---------- */
+ 
 
 .seerah__top {
   display: flex;
@@ -1731,7 +1731,7 @@ html[dir="ltr"] .tl__summary { text-align: left; }
   .tl__year { padding-inline-start: 1.45rem; }
 }
 
-/* شريط الأقسام على الهاتف: صفّ واحد يمرّ أفقيًا بدل صفّين ياكلان أعلى الصفحة */
+ 
 @media (max-width: 34rem) {
   .switch {
     justify-content: flex-start;
@@ -1746,7 +1746,7 @@ html[dir="ltr"] .tl__summary { text-align: left; }
   }
 }
 
-/* ترجمة متن الحديث تحت العربية، وعلامة النص المبتور */
+ 
 .hcard__tr {
   margin: 0.7rem 0 0;
   padding-inline-start: 0.85rem;
@@ -1769,13 +1769,13 @@ html[dir="ltr"] .hcard__tr { text-align: left; }
 }
 
 
-/* ---------- السيرة: خريطة عقد، والتمرير ينتقل إلى العقدة التالية ---------- */
-/* تعمل على أي مقاس وأي تكبير: الصفحة نفسها هي التي تُمرَّر، بلا صندوق تمرير داخلي
-   وبلا اعتماد على ارتفاع نافذة محسوب بالجافاسكربت */
+ 
+
+ 
 
 html.snap-page {
   scroll-snap-type: none;
-  /* لون واحد مسطّح: لا تدرّج ولا خلفية مثبّتة، فلا تتقطّع الخلفية على صفحة طويلة أو تكبير صغير */
+   
   background-color: #18232D;
   background-image: none;
   background-attachment: scroll;
@@ -1784,8 +1784,8 @@ html.snap-page.snap-loose { scroll-snap-type: y proximity; }
 body.page-seerah { background: transparent; }
 
 .page--seerah {
-  /* شريط التنقّل تحت ثابت (٫sm__hud)؛ المسافة دي بتخلي آخر كارت يطلع فوقه
-     بدل ما يتغطّى بيه. */
+  
+ 
   padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }
 .page--seerah .ornament { display: none; }
@@ -1808,11 +1808,11 @@ body.page-seerah { background: transparent; }
 .sm__bar .seg { flex: 0 0 auto; }
 .sm__bar .seerah__q { flex: 1 1 9rem; max-width: none; min-width: 0; }
 
-/* ===== السيرة النبوية: scrollytelling بـ GSAP + ScrollTrigger ===== */
+ 
 
 .sm { display: block; }
 
-/* --- المسرح: يثبت أعلى الصفحة، وفيه السنة وخريطة الموضع --- */
+ 
 
 .sm__stage {
   position: sticky;
@@ -1866,7 +1866,7 @@ body.page-seerah { background: transparent; }
   height: 100%;
 }
 
-/* الإطار: خريطة الموضع */
+ 
 .sm__frame {
   position: relative;
   height: calc(100% - 1.05rem);
@@ -1923,13 +1923,13 @@ body.page-seerah { background: transparent; }
 .sm__pin-ring { fill: none; stroke: var(--gold); stroke-width: 1.1; opacity: 0.8; vector-effect: non-scaling-stroke; }
 .sm__pin-cross { stroke: rgba(197, 164, 109, 0.45); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
-/* رمز بديل حين لا يوجد موضع موثّق */
+ 
 .sm__glyph { display: none; width: 46%; color: var(--gold); }
 .sm__glyph svg { width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .sm__frame.is-symbol .sm__map { display: none; }
 .sm__frame.is-symbol .sm__glyph { display: block; }
 
-/* لمعة تمرّ على الإطار عند تغيير الحدث */
+ 
 .sm__sweep {
   position: absolute;
   inset-block: -30%;
@@ -1953,7 +1953,7 @@ body.page-seerah { background: transparent; }
   white-space: nowrap;
 }
 
-/* --- البطاقات: تمرّ تحت المسرح --- */
+ 
 
 .sm__list {
   list-style: none;
@@ -2021,7 +2021,7 @@ html[dir="ltr"] .sm__summary { text-align: left; }
   color: var(--ink-faint);
 }
 
-/* --- الخط الزمني الرأسي: نقاط السنوات وامتلاؤه مع التمرير --- */
+ 
 
 .sm__rail {
   position: fixed;
@@ -2076,7 +2076,7 @@ html[dir="ltr"] .sm__summary { text-align: left; }
   z-index: 2;
 }
 
-/* --- شريط الأسفل --- */
+ 
 
 .sm__hud {
   position: fixed;
@@ -2112,14 +2112,14 @@ html[dir="ltr"] .sm__summary { text-align: left; }
   .sm__rail-year { display: block; }
   .sm__rail { inset-inline-start: 0.4rem; }
 }
-/* شاشات عريضة جدًّا (زووم صغير مثل 40%) */
+ 
 @media (min-width: 100rem) {
   body.page-seerah { --measure: 68rem; }
   .sm__stage { height: clamp(12rem, 32svh, 22rem); }
   .sm__summary { font-size: 1rem; }
   .sm__card { padding: 1.15rem 1.3rem 1.2rem; }
 }
-/* شاشات منخفضة الارتفاع: لابتوب صغير أو هاتف بالعرض */
+ 
 @media (max-height: 40rem) {
   .page--seerah { padding-top: 0.5rem; padding-bottom: 0.4rem; }
   .page--seerah .masthead__note { display: none; }
@@ -2155,7 +2155,7 @@ html[dir="ltr"] .sm__summary { text-align: left; }
   .sm__summary { font-size: 0.95rem; line-height: 1.8; }
 }
 
-/* ---------- مكتبة الحديث (Hadeethenc) ---------- */
+ 
 .he__card { padding: 0; overflow: hidden; }
 .he__card.is-open { border-color: var(--line-gold); }
 .he__head {
@@ -2179,7 +2179,7 @@ html[dir="ltr"] .sm__summary { text-align: left; }
 .footer__source a { display: inline-flex; align-items: center; min-height: 44px; }
 .footer__ver { margin-inline-start: 0.4rem; color: var(--ink-faint); }
 
-/* ---------- لوحة أحاديث السيرة ---------- */
+ 
 .she__open { font-size: 0.74rem; white-space: nowrap; }
 .she {
   position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
@@ -2201,7 +2201,7 @@ html[dir="ltr"] .sm__summary { text-align: left; }
 .she__list { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.6rem 1rem 4.5rem; display: flex; flex-direction: column; gap: 0.7rem; }
 .she__foot { flex: 0 0 auto; padding: 0 1rem 0.9rem; }
 
-/* إصلاحات عرض: العنصر المخفي لا يُعرض، وعناصر اللوحة لا تتقلّص */
+ 
 [hidden] { display: none !important; }
 .she__list > * { flex: 0 0 auto; }
 
@@ -2211,15 +2211,15 @@ html[dir="ltr"] .sm__summary { text-align: left; }
 .he__card.is-open .he__title { -webkit-line-clamp: unset; overflow: visible; }
 .hadith__src { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-gold); font-size: 0.78rem; }
 
-/* ---------- مشغّل التلاوة (المنشاوي) ---------- */
+ 
 
 body.has-tl { padding-bottom: 9.5rem; }
-/* التنبيه يعلو الشاشة حين يكون المشغّل ظاهرًا، فلا يتعارض مع لوحة النسخ والتحميل */
+ 
 body.has-tl .toast { top: calc(0.9rem + env(safe-area-inset-top)); bottom: auto; }
 body.has-tl .toast.is-shown { transform: translateY(0); }
 
-/* شريط التلاوة: كان ٣ صفوف ≈١٠٠px فوق نصّ المصحف. بقى صفًّا واحدًا للأزرار
-   وخطّ موضع رفيع فوقه، فما بياخدش غير ~٦٥px من الشاشة. */
+
+ 
 .tl {
   position: fixed;
   inset-inline: 0;
@@ -2299,8 +2299,8 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
 }
 
 .tl__row3 { display: flex; align-items: center; justify-content: flex-end; gap: 0.3rem; margin: 0; flex: 0 0 auto; }
-/* على الموبايل «تحميل» موجود في لوحة الخيارات (⋯)، فبيطلع من الشريط
-   عشان اسم السورة والقارئ ياخدوا مساحتهم. */
+
+ 
 @media (max-width: 34rem) {
   .tl #tl-dl { display: none; }
 }
@@ -2383,7 +2383,7 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
 }
 .tl__del:hover { color: var(--gold); border-color: var(--line-gold); }
 
-/* مبدّل القارئ: ظاهر في رأس القارئ قبل التشغيل */
+ 
 .tl-pick {
   display: flex;
   flex-wrap: wrap;
@@ -2414,7 +2414,7 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
   body.has-tl { padding-bottom: 8.5rem; }
 }
 
-/* ---------- الدروس ---------- */
+ 
 
 .ls[hidden] { display: none; }
 
@@ -2561,7 +2561,7 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
 }
 .ls__badge[hidden] { display: none; }
 
-/* --- الدرس --- */
+ 
 
 .lp { margin-top: 0.2rem; }
 .lp__course { margin: 0 0 0.3rem; font-size: 0.74rem; color: var(--gold); }
@@ -2648,7 +2648,7 @@ body.has-tl .toast.is-shown { transform: translateY(0); }
 }
 .lp__pos { font-size: 0.74rem; color: var(--ink-faint); }
 
-/* --- شريط «يُشغَّل الآن» في بقية الصفحات --- */
+ 
 
 .np {
   position: fixed;
@@ -2695,7 +2695,7 @@ body.has-np.has-tl { padding-bottom: 13rem; }
 body.has-np .np { bottom: 0; }
 body.has-tl .np { bottom: 9.5rem; }
 
-/* --- كود الدروس --- */
+ 
 
 .ls__head-actions { display: flex; gap: 0.35rem; }
 
@@ -2755,7 +2755,7 @@ body.has-tl .np { bottom: 9.5rem; }
 }
 .ls__pull[hidden] { display: none; }
 
-/* ---------- تذكير الأذكار (في التطبيق فقط) ---------- */
+ 
 .reminders {
   margin: 1.2rem auto 0;
   max-width: 34rem;
@@ -2783,7 +2783,7 @@ body.has-tl .np { bottom: 9.5rem; }
 .reminders__switch input { accent-color: #C5A46D; width: 1.05rem; height: 1.05rem; }
 .reminders__state { margin: 0.7rem 0 0; font-size: 0.74rem; color: var(--gold, #C5A46D); }
 
-/* ---------- كمّل من هنا ---------- */
+ 
 .resume {
   display: flex;
   align-items: center;
@@ -2801,7 +2801,7 @@ body.has-tl .np { bottom: 9.5rem; }
 .resume__meta { font-size: 0.72rem; color: var(--ink-faint); }
 .resume__chev { flex: none; color: var(--ink-faint); font-size: 1.1rem; }
 
-/* ---------- حالة الدرس ---------- */
+ 
 .lrow__state {
   align-self: flex-start;
   margin-top: 0.15rem;
@@ -2829,23 +2829,23 @@ body.has-tl .np { bottom: 9.5rem; }
 }
 .lrow__done.is-on { color: #18232D; background: #C5A46D; border-color: #C5A46D; }
 
-/* أزرار الإشعارات وسطر الحدود في بطاقة التذكير */
+ 
 .reminders__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
 .reminders__limits { margin: 0.5rem 0 0; font-size: 0.68rem; color: var(--ink-faint); line-height: 1.8; }
 
-/* ==========================================================================
-   معاينة مؤقّتة: عمود العدّ بجانب الذكر — عشرون شكلاً (ديسمبر ٢٠٢٦)
-   --------------------------------------------------------------------------
-   الشكل المختار بيتحدّد في app.js ويوضع على الكارت كـ data-cstyle="1..20"،
-   فالشكل واحد لكل الصفحة وثابت معاها. العمود زخرفة فقط (pointer-events:none
-   وaria-hidden): اللمس بيروح لطبقة الكارت زي ما كان، والرقم معلن في الفوتر.
-   لما يتختار شكل نهائي، القسم ده كله يتشال ويتساب شكل واحد.
-   ========================================================================== */
+
+
+
+
+
+
+
+ 
 
 .preview {
-  /* مثبّتة في الشاشة مش في الهيدر: الزائر اللي بيرجع للصفحة وهو متمرّر
-     (زرّ الرجوع في المتصفح بيرجّع موضع التمرير) كان الزرّ يختفي فوق الشاشة
-     مع الهيدر. دلوقتي العدّاد و«شكل» فاضلين في مكانهم على طول. */
+  
+
+ 
   position: fixed;
   inset-inline-end: 0.55rem;
   top: 0.55rem;
@@ -2853,7 +2853,7 @@ body.has-tl .np { bottom: 9.5rem; }
   align-items: center;
   gap: 0.45rem;
   z-index: 6;
-  /* خلفية خفيفة عشان يفضلوا مقروءين وهم فوق الكروت وقت التمرير */
+   
   padding: 0.14rem;
   border-radius: 999px;
   background: rgba(24, 35, 45, 0.8);
@@ -2907,7 +2907,7 @@ body.has-tl .np { bottom: 9.5rem; }
   stroke-linejoin: round;
 }
 
-/* ---------- صفّ الكارت: النصّ + عمود العدّ ---------- */
+ 
 
 .card__row {
   display: flex;
@@ -2921,8 +2921,8 @@ body.has-tl .np { bottom: 9.5rem; }
 .card__side {
   position: relative;
   flex: 0 0 3.4rem;
-  /* أقلّ ارتفاع: العمود ما يبقاش أصغر من مربّع، وإلا الرقم والأطراف يتزاحموا
-     في الأذكار القصيرة (سطر واحد) */
+  
+ 
   min-height: 3.5rem;
   pointer-events: none;
 }
@@ -2930,8 +2930,8 @@ body.has-tl .np { bottom: 9.5rem; }
   position: absolute;
   inset: 0;
   display: grid;
-  /* الرقم فوق مش في وسط العمود: في الأذكار الطويلة كان العمود بيطول مع الكارت
-     والرقم يهبط لنصّ الصفحة. فوق دايًما، في الطويل والقصير. */
+  
+ 
   place-items: start center;
   padding-block-start: 0.45rem;
   border: 1px solid transparent;
@@ -2958,17 +2958,17 @@ body.has-tl .np { bottom: 9.5rem; }
   height: calc(var(--p, 0) * 100%);
 }
 
-/* ١ — محدَّد */
+ 
 [data-cstyle="1"] .side__col { border-color: var(--line-gold); }
 
-/* ٢ — متوهّج */
+ 
 [data-cstyle="2"] .side__col {
   border-color: rgba(216, 189, 139, 0.85);
   box-shadow: 0 0 14px rgba(197, 164, 109, 0.28), 0 0 26px rgba(197, 164, 109, 0.15),
               inset 0 0 14px rgba(197, 164, 109, 0.16);
 }
 
-/* ٣ — تعبئة من الأسفل */
+ 
 [data-cstyle="3"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="3"] .side__fill {
   background: linear-gradient(to top, rgba(207, 174, 118, 0.7) 0%, rgba(207, 174, 118, 0.7) 86%, rgba(207, 174, 118, 0) 100%);
@@ -2983,7 +2983,7 @@ body.has-tl .np { bottom: 9.5rem; }
   opacity: 0.85;
 }
 
-/* ٤ — تعبئة من الأعلى */
+ 
 [data-cstyle="4"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="4"] .side__fill {
   top: 0;
@@ -3000,7 +3000,7 @@ body.has-tl .np { bottom: 9.5rem; }
   opacity: 0.85;
 }
 
-/* ٥ — تعبئة من الوسط */
+ 
 [data-cstyle="5"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="5"] .side__fill {
   top: calc(50% - var(--p, 0) * 50%);
@@ -3019,7 +3019,7 @@ body.has-tl .np { bottom: 9.5rem; }
 [data-cstyle="5"] .side__fill::before { top: 14%; }
 [data-cstyle="5"] .side__fill::after { bottom: 14%; }
 
-/* ٦ — مقسّم: خلايا بعدد التكرار (بحدّ أقصى ١٠) */
+ 
 [data-cstyle="6"] .side__col {
   border-color: var(--line-gold);
   background-image: repeating-linear-gradient(to top,
@@ -3035,7 +3035,7 @@ body.has-tl .np { bottom: 9.5rem; }
     transparent calc(100% / var(--cells, 3) - 2px) calc(100% / var(--cells, 3)));
 }
 
-/* ٧ — مسطرة */
+ 
 [data-cstyle="7"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="7"] .side__col::before {
   content: "";
@@ -3047,7 +3047,7 @@ body.has-tl .np { bottom: 9.5rem; }
     rgba(197, 164, 109, 0.55) 0 1px, transparent 1px 12px);
 }
 
-/* ٨ — مسبحة */
+ 
 [data-cstyle="8"] .side__col { border-color: rgba(197, 164, 109, 0.22); }
 [data-cstyle="8"] .side__col::before,
 [data-cstyle="8"] .side__col::after {
@@ -3064,13 +3064,13 @@ body.has-tl .np { bottom: 9.5rem; }
 [data-cstyle="8"] .side__col::after { inset-inline-end: 5px; }
 [data-cstyle="8"] .side__fill { background: rgba(197, 164, 109, 0.18); }
 
-/* ٩ — تغيّر اللون */
+ 
 [data-cstyle="9"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="9"] .side__fill {
   background: linear-gradient(to top, var(--slate) 0%, #6d7a68 55%, var(--gold) 100%);
 }
 
-/* ١٠ — طرفان: الباقي فوق والمجموع تحت */
+ 
 [data-cstyle="10"] .side__col {
   border-color: rgba(197, 164, 109, 0.22);
   display: flex;
@@ -3099,14 +3099,14 @@ body.has-tl .np { bottom: 9.5rem; }
   text-shadow: none;
 }
 
-/* ١١ — مشطوف */
+ 
 [data-cstyle="11"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="11"] .side__fill {
   background: repeating-linear-gradient(45deg,
     rgba(197, 164, 109, 0.45) 0 3px, rgba(197, 164, 109, 0.1) 3px 7px);
 }
 
-/* ١٢ — مسار متقطّع */
+ 
 [data-cstyle="12"] .side__col { border: 1px dashed rgba(197, 164, 109, 0.45); }
 [data-cstyle="12"] .side__fill {
   inset-inline: auto;
@@ -3115,7 +3115,7 @@ body.has-tl .np { bottom: 9.5rem; }
   background: var(--gold);
 }
 
-/* ١٣ — سكة مزدوجة */
+ 
 [data-cstyle="13"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="13"] .side__col::before {
   content: "";
@@ -3125,7 +3125,7 @@ body.has-tl .np { bottom: 9.5rem; }
   border-radius: 0.45rem;
 }
 
-/* ١٤ — رقم في كبسولة */
+ 
 [data-cstyle="14"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="14"] .side__fill { background: rgba(197, 164, 109, 0.3); }
 [data-cstyle="14"] .side__n {
@@ -3136,7 +3136,7 @@ body.has-tl .np { bottom: 9.5rem; }
   background: rgba(24, 35, 45, 0.86);
 }
 
-/* ١٥ — إطار متدرّج */
+ 
 [data-cstyle="15"] .side__col {
   border: 1px solid transparent;
   background:
@@ -3144,10 +3144,10 @@ body.has-tl .np { bottom: 9.5rem; }
     linear-gradient(to top, rgba(197, 164, 109, 0.9) 0%, rgba(197, 164, 109, 0.3) 55%, rgba(197, 164, 109, 0.07) 100%) border-box;
 }
 
-/* ١٦ — إطار منقّط */
+ 
 [data-cstyle="16"] .side__col { border: 2px dotted rgba(197, 164, 109, 0.5); }
 
-/* ١٧ — أعمدة داخلية */
+ 
 [data-cstyle="17"] .side__col { border-color: var(--line-gold); }
 [data-cstyle="17"] .side__col::before {
   content: "";
@@ -3160,7 +3160,7 @@ body.has-tl .np { bottom: 9.5rem; }
   mask-image: repeating-linear-gradient(to right, #000 0 4px, transparent 4px 8px);
 }
 
-/* ١٨ — قوسان */
+ 
 [data-cstyle="18"] .side__col { border: 0; }
 [data-cstyle="18"] .side__col::before,
 [data-cstyle="18"] .side__col::after {
@@ -3181,14 +3181,14 @@ body.has-tl .np { bottom: 9.5rem; }
   border-radius: 0 0 0.35rem 0.35rem;
 }
 
-/* ١٩ — عمود مصمت */
+ 
 [data-cstyle="19"] .side__col {
   border-color: rgba(197, 164, 109, 0.35);
   background: rgba(197, 164, 109, 0.24);
 }
 [data-cstyle="19"] .side__n { color: var(--navy); text-shadow: none; }
 
-/* ٢٠ — كسر: الباقي فوق المجموع */
+ 
 [data-cstyle="20"] .side__col {
   border-color: var(--line-gold);
   display: flex;
@@ -3222,7 +3222,7 @@ body.has-tl .np { bottom: 9.5rem; }
   [data-cstyle="20"] .side__n { font-size: 1.15rem; }
 }
 
-/* وصول الكارت اللي بعده بعد إتمام الذكر: لمعة هادئة تبيّن مكان الهبوط */
+ 
 .card--arrive {
   border-color: var(--line-gold);
   box-shadow: 0 0 0 1px rgba(197, 164, 109, 0.32), 0 18px 34px -30px rgba(24, 35, 45, 0.9);
@@ -3231,7 +3231,7 @@ body.has-tl .np { bottom: 9.5rem; }
   .card--arrive { transition: none; }
 }
 
-/* ---------- قوايم الأقسام: أقسام الأذكار، أذكار أخرى، فضائل ---------- */
+ 
 
 .sections {
   max-width: var(--measure);
@@ -3299,7 +3299,7 @@ body.has-tl .np { bottom: 9.5rem; }
 }
 .sections__card--hub .sections__title { color: var(--gold); }
 
-/* رأس القسم المفتوح: عنوانه وزرّ الرجوع لقايمته */
+ 
 .viewhead {
   max-width: var(--measure);
   margin: clamp(1.2rem, 3vw, 1.7rem) auto 0;
@@ -3332,7 +3332,7 @@ body.has-tl .np { bottom: 9.5rem; }
 .viewhead__back:hover { color: var(--ink); border-color: var(--line); }
 .viewhead__back:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
 
-/* عنوان الذكر جوّا موقف فيه أكتر من ذكر */
+ 
 .card__label {
   margin: 0 0 0.5rem;
   font-family: var(--ui);
@@ -3341,8 +3341,8 @@ body.has-tl .np { bottom: 9.5rem; }
   color: var(--gold);
 }
 
-/* سطر التسمية اللي في المصدر (subtitle) — عنوان الذكر في «أذكار متفرقة»
-   و«فضل السور» و«فضل الدعاء» و«فضل القرآن» */
+
+ 
 .card__heading {
   margin: 0 0 0.55rem;
   font-family: var(--ui);
@@ -3354,7 +3354,7 @@ body.has-tl .np { bottom: 9.5rem; }
   text-align: start;
 }
 
-/* عنوان بند المصدر جوّا كارت الذكر */
+ 
 .card__refs-title {
   margin: 0.55rem 0 0;
   font-family: var(--ui);
@@ -3363,13 +3363,13 @@ body.has-tl .np { bottom: 9.5rem; }
   color: var(--ink-soft);
 }
 
-/* العربية ما بتحتملش تباعد الحروف: التباعد بيقطّع اتصال الحروف ويبان كنصّ مكسّر.
-   العناوين الصغيرة دي عربية، فنصفّر التباعد فيها؛ الإنجليزية بتحتفظ بيه. */
+
+ 
 html[lang="ar"] .kicker,
 html[lang="ar"] .progress__title,
 html[lang="ar"] .sections__divider { letter-spacing: 0; }
 
-/* فاصل بين المواقف اللي طلبها زياد الأول وباقي المواقف */
+ 
 .sections__divider {
   grid-column: 1 / -1;
   margin: 0.9rem 0 0.15rem;
@@ -3380,5 +3380,5 @@ html[lang="ar"] .sections__divider { letter-spacing: 0; }
   color: var(--ink-faint);
 }
 
-/* ذكر نصّه في المصدر على أكتر من سطر: السطور تفضل زي ما هي */
+ 
 .card__text--lines { white-space: pre-line; }

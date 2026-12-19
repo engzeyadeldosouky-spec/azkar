@@ -1,5 +1,5 @@
-/* مواقيت الصلاة: كلّ الحساب داخل الصفحة من موضع الجهاز، بلا شبكة ولا إرسال للموضع.
-   الشمس تُحسب بمعادلاتها المعروفة، والوقت المعروض بتوقيت الجهاز نفسه، فيتبع التوقيت الصيفي والفروق النصفية. */
+
+ 
 (function () {
   'use strict';
 
@@ -12,7 +12,7 @@
   var PLACE_KEY = 'salah.place.v1';
   var OPTS_KEY = 'salah.opts.v1';
 
-  /* ٢٧ عاصمة محافظة مصرية والمدن المطلوبة، بإحداثياتها */
+   
   var CITIES = [
     { id: 'cairo', ar: 'القاهرة', lat: 30.0444, lon: 31.2357 },
     { id: 'giza', ar: 'الجيزة', lat: 30.0131, lon: 31.2089 },
@@ -61,8 +61,8 @@
     { id: 'toronto', ar: 'تورونتو', lat: 43.6532, lon: -79.3832 }
   ];
 
-  /* طرائق الحساب: زاوية الفجر، وزاوية العشاء أو دقائق بعد المغرب.
-     الزوايا كما تعتمدها كلّ جهة، وهي المستعملة في الحساب الفلكي المتعارف عليه. */
+  
+ 
   var METHODS = [
     { id: 'egypt', ar: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
     { id: 'mwl', ar: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
@@ -85,7 +85,7 @@
     { id: 'isha', ar: 'العشاء' }
   ];
 
-  /* ---------- حساب الشمس ---------- */
+   
 
   var D2R = Math.PI / 180, R2D = 180 / Math.PI;
 
@@ -99,7 +99,7 @@
   function fixAngle(a) { return fix(a, 360); }
   function fixHour(a) { return fix(a, 24); }
 
-  /* اليوم اليولياني عند منتصف ليل اليوم المدني */
+   
   function julian(y, m, d) {
     if (m <= 2) { y -= 1; m += 12; }
     var A = Math.floor(y / 100);
@@ -107,7 +107,7 @@
     return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
   }
 
-  /* ميل الشمس ومعادلة الزمن عند يوم يولياني */
+   
   function sunPosition(jd) {
     var D = jd - 2451545.0;
     var g = fixAngle(357.529 + 0.98560028 * D);
@@ -118,14 +118,14 @@
     return { decl: asin(sin(e) * sin(L)), eqt: q / 15 - RA };
   }
 
-  /* المواقيت بالساعات العالمية (UT) ليوم مدني معيّن عند خط عرض وخط طول */
+   
   function utcTimes(y, m, d, lat, lon, method, asrFactor) {
     var jDate = julian(y, m, d) - lon / 360;
 
     function sunPos(t) { return sunPosition(jDate + t); }
     function midDay(t) { return fixHour(12 - sunPos(t).eqt); }
 
-    /* وقت بلوغ الشمس زاوية معيّنة تحت الأفق، قبل الظهر أو بعده */
+     
     function angleTime(angle, t, beforeNoon) {
       var decl = sunPos(t).decl;
       var noon = midDay(t);
@@ -135,7 +135,7 @@
       return noon + (beforeNoon ? -T2 : T2);
     }
 
-    /* العصر: حين يصير ظلّ الشيء مثله (الشافعي) أو مثليه (الحنفي) */
+     
     function asrTime(t) {
       var decl = sunPos(t).decl;
       return angleTime(-arccot(asrFactor + tan(Math.abs(lat - decl))), t, false);
@@ -150,14 +150,14 @@
     t.maghrib = method.maghrib ? angleTime(method.maghrib, 18 / 24, false) : t.sunset;
     t.isha = (method.ishaMin != null) ? t.maghrib + method.ishaMin / 60 : angleTime(method.isha, 18 / 24, false);
 
-    /* خطوط العرض العالية: حيث لا تبلغ الشمس زاوية الفجر أو العشاء،
-       تُقدَّر الصلاة بنسبة من الليل بحسب الزاوية، فلا يضيع الوقت كلّه. */
+    
+ 
     var night = fixHour(t.sunrise - t.sunset);
     t.fajr = highLat(t.fajr, t.sunrise, night, method.fajr, true);
     if (method.isha != null) { t.isha = highLat(t.isha, t.sunset, night, method.isha, false); }
     if (method.maghrib) { t.maghrib = highLat(t.maghrib, t.sunset, night, method.maghrib, false); }
 
-    /* الحساب جرى بتوقيت خط الطول المحلّي، فيُردّ إلى التوقيت العالمي بمقدار خط الطول */
+     
     for (var k in t) {
       if (Object.prototype.hasOwnProperty.call(t, k) && isFinite(t[k])) { t[k] -= lon / 15; }
     }
@@ -171,13 +171,13 @@
     return time;
   }
 
-  /* لحظة الصلاة بتوقيت الجهاز: اليوم المدني هو يوم الجهاز، فالتوقيت الصيفي والفروق النصفية تتبع الجهاز */
+   
   function instantOf(y, m, d, hours) {
     var ms = Date.UTC(y, m - 1, d) + Math.round(hours * 3600000);
     var dt = new Date(ms);
     var want = Date.UTC(y, m - 1, d);
     var got = Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());
-    /* يُقرَّب الوقت إلى الدقيقة، كما تُعرض المواقيت في الجداول */
+     
     return new Date(Math.round((ms + (want - got)) / 60000) * 60000);
   }
 
@@ -192,7 +192,7 @@
     return out;
   }
 
-  /* ---------- التخزين ---------- */
+   
 
   function read(key) {
     try {
@@ -202,7 +202,7 @@
   }
 
   function save(key, val) {
-    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* التخزين غير متاح */ }
+    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {   }
   }
 
   function cityById(id) {
@@ -223,7 +223,7 @@
     return T(p.kind === 'geo' ? 'موضعك الحالي' : 'إحداثيات يدوية');
   }
 
-  /* ---------- عناصر الصفحة ---------- */
+   
 
   var sel = document.getElementById('salah-city');
   var geoBtn = document.getElementById('salah-geo');
@@ -308,7 +308,7 @@
     return T('بعد {s} ث', { s: num(sec) });
   }
 
-  /* ---------- الحساب والرسم ---------- */
+   
 
   function recompute() {
     var m = methodById(state.opts.method);
@@ -328,7 +328,7 @@
     paint();
   }
 
-  /* الصلاة القادمة: أقرب وقت لم يمضِ، ويشمل فجر الغد حين تنقضي العشاء */
+   
   function nextOf(now) {
     var i, k, t;
     for (i = 0; i < PRAYERS.length; i++) {
@@ -404,7 +404,7 @@
     if (!nextLeftEl) { return; }
     if (!state.next) { nextLeftEl.textContent = ''; return; }
     var left = state.next.at.getTime() - Date.now();
-    /* انقضى وقت الصلاة القادمة: يُعاد الحساب مرة واحدة، فلا يتكرّر النداء على نفسه */
+     
     if (left <= 0 && !ticking) {
       ticking = true;
       try { recompute(); } finally { ticking = false; }
@@ -413,7 +413,7 @@
     if (left > 0) { nextLeftEl.textContent = countdown(left); }
   }
 
-  /* ---------- الاختيار والحفظ ---------- */
+   
 
   function setPlace(p, quiet) {
     state.place = p;
@@ -459,7 +459,7 @@
     methodSel.value = keep;
   }
 
-  /* ---------- الموضع من المتصفح ---------- */
+   
 
   var geoBusy = false;
 
@@ -489,7 +489,7 @@
     }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
   }
 
-  /* ---------- التشغيل ---------- */
+   
 
   function start() {
     I18N.start(function () {
@@ -567,16 +567,16 @@
       });
     }
 
-    /* لا يُطلب الموضع تلقائيًا إن كان المتصفح لا يمنحه هنا، فلا نترك القارئ أمام رسالة خطأ عند كل فتح */
+     
     var canGeo = !!navigator.geolocation && window.isSecureContext && location.protocol !== 'file:';
     if (!canGeo) {
       setStatus('المتصفح لا يمنح الموضع إلا على اتصال آمن (https). اختر مدينتك أو أدخل إحداثياتك.');
     } else if (!hadSaved) {
-      /* الموضع يُطلب وحده في أول زيارة فقط؛ فإن اختار القارئ مدينته بقي عليها */
+       
       useGeo(true);
     }
 
-    /* العدّ التنازلي كلّ ثانية، وإعادة الحساب عند تغيّر اليوم */
+     
     setInterval(tickCountdown, 1000);
     setInterval(function () {
       var now = new Date();

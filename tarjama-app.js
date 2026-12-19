@@ -1,8 +1,8 @@
 
 'use strict';
 
-/* ================== اللغات ================== */
-/* [كود جوجل, الاسم بالعربي, كود النطق] */
+ 
+ 
 var LANGS = [
   ['ar','عربي','ar-SA'], ['en','إنجليزي','en-US'], ['fr','فرنسي','fr-FR'],
   ['de','ألماني','de-DE'], ['es','إسباني','es-ES'], ['it','إيطالي','it-IT'],
@@ -29,12 +29,12 @@ function bcp(c){ var k = canon(c); if (k === 'ar') return 'ar-EG'; for(var i=0;i
 var RTL = ['ar','he','fa','ur','ps','sd','ug','ku'];
 function isRtl(c){ return RTL.indexOf(canon(c)) !== -1; }
 
-/* ================== الترجمة: دالة واحدة صغيرة ==================
-   كل الترجمة بتحصل هنا وخلاص. عشان تعمل نسخة أوفلاين بعدين، بدّل جسم
-   الدالة دي بمحرك ترجمة على الجهاز (نفس المدخلات ونفس المخرجات) والباقي
-   في الصفحة مايتغيرش. بترجع { text, from } و from هي اللغة اللي اتكشفت.
-   لو فشلت بترمي خطأ فيه .code = 'network' | 'rate' | 'empty'.
------------------------------------------------------------------- */
+
+
+
+
+
+ 
 async function translate(text, from, to) {
   var q = String(text || '').trim();
   if (!q) throw { code: 'empty' };
@@ -50,7 +50,7 @@ async function translate(text, from, to) {
       .catch(function(){ clearTimeout(timer); throw { code: 'network' }; });
   }
 
-  /* 1) محرك جوجل المجاني (بدون مفتاح) — بيكشف اللغة لوحده */
+   
   function engine1() {
     var u = 'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=' +
             enc(src) + '&tl=' + enc(canon(to)) + '&q=' + enc(q);
@@ -78,7 +78,7 @@ async function translate(text, from, to) {
     });
   }
 
-  /* 2) MyMemory — بديل مجاني بدون مفتاح */
+   
   function engine2() {
     var pair = (src === 'auto' ? 'Autodetect' : src) + '|' + canon(to);
     var u = 'https://api.mymemory.translated.net/get?q=' + enc(q) + '&langpair=' + enc(pair);
@@ -95,7 +95,7 @@ async function translate(text, from, to) {
     });
   }
 
-  /* 3) نقطة جوجل التانية */
+   
   function engine3() {
     var u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' +
             enc(src) + '&tl=' + enc(canon(to)) + '&dt=t&q=' + enc(q);
@@ -122,12 +122,12 @@ async function translate(text, from, to) {
   }
   throw last;
 }
-/* ================== نهاية دالة الترجمة ================== */
+ 
 
-/* ================== المحرك الذكي (Worker + Gemini) ==================
-   بينضّف الكلام اللي اتسمع ويترجمه. نفس مدخلات translate، ومخرجاته
-   {corrected, tr, from, engine}. لو فشل بنرجع للمحرك المجاني فوق.
--------------------------------------------------------------------- */
+
+
+
+ 
 var WORKER_URL = 'https://tarjama-llm.engzeyadeldosouky-f17.workers.dev';
 
 async function translateAny(text, from, to) {
@@ -155,7 +155,7 @@ async function translateAny(text, from, to) {
   return { corrected: q, tr: res.text, from: res.from, engine: 'free' };
 }
 
-/* ================== أيقونات خطية ================== */
+ 
 var ICONS = {
   mic: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>',
   stop: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
@@ -172,7 +172,7 @@ var ICONS = {
 function ico(n){ return ICONS[n] || ''; }
 function labelBtn(el, iconName, label){ if (!el) return; el.innerHTML = ico(iconName) + '<span>' + label + '</span>'; }
 
-/* ================== عناصر الصفحة ================== */
+ 
 var $ = function(id){ return document.getElementById(id); };
 var srcSel = $('src'), dstSel = $('dst'), micSel = $('micLang'), inp = $('inp');
 var btnMic = $('btnMic'), btnGo = $('btnGo'), btnClear = $('btnClear');
@@ -254,7 +254,7 @@ function syncTalkLabels() {
   $('talkBLab').textContent = 'الطرف التاني · ' + langName(tBSel.value);
 }
 
-/* ================== الكلمات المحفوظة ================== */
+ 
 function loadWords() {
   try { var w = JSON.parse(localStorage.getItem(KEY_WORDS) || '[]'); return Array.isArray(w) ? w : []; }
   catch (e) { return []; }
@@ -302,7 +302,7 @@ function renderWords() {
   });
 }
 
-/* ================== النطق ================== */
+ 
 var voices = [];
 function loadVoices() { try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
 function pickVoice(code) {
@@ -351,7 +351,7 @@ function speak(text, code, forceAny, onDone) {
     finish();
   };
   u.onend = function(){ finish(); };
-  /* لو المتصفح مابلغش إن النطق خلص، منقفلش المحادثة عليه */
+   
   wd = setTimeout(finish, Math.min(20000, 2500 + t.length * 90));
   window.speechSynthesis.speak(u);
 }
@@ -360,7 +360,7 @@ if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = loadVoices;
 }
 
-/* ================== الاستماع (كلام → نص) ================== */
+ 
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 var rec = null;
 
@@ -375,7 +375,7 @@ function stopListen() {
 }
 
 function listen(opts) {
-  /* opts: {lang, side, onInterim, onFinal, onErr, onDone} */
+   
   if (!SR) { opts.onErr('unsupported'); return; }
   if (state.listening) { stopListen(); return; }
   try { window.speechSynthesis.cancel(); } catch (e) {}
@@ -423,7 +423,7 @@ function listenErrText(code) {
   return m[code] !== undefined ? m[code] : ('حصلت مشكلة في الاستماع: ' + code);
 }
 
-/* ================== الوضع المفرد ================== */
+ 
 function showErr(msg) {
   if (!msg) { errBox.classList.add('hidden'); errBox.textContent = ''; return; }
   errBox.textContent = msg;
@@ -501,11 +501,11 @@ async function doTranslate() {
   }
 }
 
-/* ================== وضع المحادثة (من غير إيدين) ==================
-   الاستماع شغال على طول. لما الشخص يسكت (مفيش نتايج جديدة لمدة SILENCE_MS)
-   بنقفل الجملة، نترجم، ننطق، وبعدها نرجّع الاستماع للطرف التاني.
-   وقت النطق الاستماع مقفول خالص (muted) عشان الصوت مايترجمش لنفسه.
------------------------------------------------------------------- */
+
+
+
+
+ 
 var conv = { on: false, side: 'a', phase: 'idle', muted: false, buf: '', interim: '',
              haveFinal: false, timer: null, finalizing: false, restarts: 0,
              lastActivity: 0, startedAt: 0 };
@@ -572,7 +572,7 @@ function renderTalk() {
   });
 }
 
-/* --- استماع مستمر --- */
+ 
 function armSilence() {
   clearTimeout(conv.timer);
   var elapsed = Date.now() - conv.startedAt;
@@ -585,7 +585,7 @@ function armSilence() {
     if ((conv.haveFinal && quiet >= SILENCE_MS) || hardStop) {
       if (heard) finalizeUtterance(); else armSilence();
     } else if (!conv.haveFinal && conv.interim && quiet >= SILENCE_MS * 2.2) {
-      /* المحرك مابلغش إن الجملة خلصت، بس سكت: منضيّعش الكلام */
+       
       finalizeUtterance();
     } else {
       armSilence();
@@ -704,7 +704,7 @@ async function finalizeUtterance() {
   renderTalk();
   conv.phase = 'speaking';
   setStatus('speaking', langName(other));
-  conv.muted = true;   /* مفتاح منع الصدى: الاستماع مقفول وقت النطق */
+  conv.muted = true;    
   speak(res.text, other, false, function(){
     conv.finalizing = false;
     setTimeout(function(){
@@ -744,7 +744,7 @@ function stopConv(silent) {
   if (!silent) talkNote.textContent = 'وقفت. دوس «ابدأ المحادثة» تاني.';
 }
 
-/* --- الوضع اليدوي (احتياطي) --- */
+ 
 function manualTalk(side) {
   if (!SR) { talkNote.textContent = listenErrText('unsupported'); return; }
   if (state.listening) { stopListen(); return; }
@@ -786,7 +786,7 @@ async function manualTranslate(side, text) {
   }
 }
 
-/* --- تصحيح الكلام اللي اتسمع (شبكة أمان) --- */
+ 
 var editIdx = -1;
 function openEdit(i) {
   var e = state.talk[i];
@@ -834,7 +834,7 @@ async function saveEdit() {
   }
 }
 
-/* --- أدوات فحص للاختبار (مش جزء من الواجهة) --- */
+ 
 window.__conv = {
   state: function(){
     return { on: conv.on, phase: conv.phase, side: conv.side, muted: conv.muted,
@@ -856,7 +856,7 @@ window.__conv = {
   voices: function(){ loadVoices(); return voices.length; }
 };
 
-/* ================== المراجعة ================== */
+ 
 var rv = { list: [], i: 0, known: 0, revealed: false };
 function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function openReview() {
@@ -913,7 +913,7 @@ function finishReview() {
   b.onclick = openReview;
 }
 
-/* ================== الأحداث ================== */
+ 
 $('tabSingle').onclick = function(){ setMode('single'); };
 $('tabTalk').onclick = function(){ setMode('talk'); };
 
@@ -1001,7 +1001,7 @@ inp.addEventListener('keydown', function(e){
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doTranslate(); }
 });
 
-/* ================== البداية ================== */
+ 
 fillLangs();
 prefs(false);
 syncMicLang();

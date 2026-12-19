@@ -2,7 +2,7 @@
 "use strict";
 var WORKER = 'https://tarjama-llm.engzeyadeldosouky-f17.workers.dev';
 
-/* ===== اللغات ===== */
+ 
 var LANG = {
   ar:'عربي', en:'إنجليزي', fr:'فرنسي', de:'ألماني', es:'إسباني', it:'إيطالي', pt:'برتغالي',
   ru:'روسي', tr:'تركي', ur:'أردو', fa:'فارسي', hi:'هندي', id:'إندونيسي', ms:'ماليزي',
@@ -22,7 +22,7 @@ var BCP = { ar:'ar-EG', en:'en-US', fr:'fr-FR', de:'de-DE', es:'es-ES', it:'it-I
   kk:'kk-KZ', uz:'uz-UZ', tl:'fil-PH' };
 var RTL = ['ar','he','fa','ur','ps','ug','ku'];
 
-/* ===== البلدان ولغاتها ===== */
+ 
 var PLACES = [
   ['مصر',['ar']], ['السعودية',['ar']], ['الإمارات',['ar']], ['المغرب',['ar']], ['الجزائر',['ar']],
   ['تونس',['ar']], ['ليبيا',['ar']], ['السودان',['ar']], ['الأردن',['ar']], ['لبنان',['ar']],
@@ -91,7 +91,7 @@ function isRtl(c){ return RTL.indexOf(c) !== -1; }
 function bcp(c){ return BCP[c] || c || 'en-US'; }
 function dirOf(c){ return isRtl(c) ? 'rtl' : 'ltr'; }
 
-/* ===== الحالة ===== */
+ 
 var KEY = 'lingua.v1', TKEY = 'lingua.theme';
 var st = {
   from:'auto', detected:'', to:'en', last:null, busy:false,
@@ -103,7 +103,7 @@ var inp=$('inp'), btnGo=$('btnGo'), btnMic=$('btnMic'), micLabel=$('micLabel'), 
 var msgsEl=$('msgs'), resEl=$('res'), metaEl=$('meta'), srcLine=$('srcLine'), outEl=$('out');
 var whyBox=$('whyBox'), wcard=$('wcard'), srcVal=$('srcVal'), dstVal=$('dstVal');
 
-/* ===== الشكل ===== */
+ 
 var THEMES = ['dark','ivory','editorial'];
 function applyTheme(t){
   if(THEMES.indexOf(t) === -1) t = 'dark';
@@ -120,7 +120,7 @@ $('tsw').addEventListener('click', function(e){
   applyTheme(b.getAttribute('data-t'));
 });
 
-/* ===== الصوت ===== */
+ 
 var VKEY = 'lingua.voice.v1';
 var voiceCfg = { name: '', rate: 1, pitch: 1 };
 (function(){
@@ -276,7 +276,7 @@ function speakLines(lines, lang, opts){
 }
 function speakText(text, lang, done){ speakLines([text], lang, { done: done }); }
 
-/* ===== إعدادات الصوت ===== */
+ 
 var setSheet = $('setSheet');
 function paintVoiceSettings(){
   var sel = $('voiceSel');
@@ -341,7 +341,7 @@ if(setSheet){
 }
 
 
-/* ===== الحفظ ===== */
+ 
 function save(){
   try{
     localStorage.setItem(KEY, JSON.stringify({
@@ -366,7 +366,7 @@ function load(){
   }
 }
 
-/* ===== عرض اللغات ===== */
+ 
 function paintLangs(){
   var srcCode = st.from === 'auto' ? (st.detected || '') : st.from;
   if(st.from === 'auto'){
@@ -383,7 +383,7 @@ function paintLangs(){
   }
 }
 
-/* ===== ورقة اختيار اللغة ===== */
+ 
 var sheet=$('sheet'), sheetList=$('sheetList'), qEl=$('q');
 var picking = 'to';
 
@@ -474,7 +474,7 @@ sheetList.addEventListener('click', function(e){
   }
 });
 
-/* ===== البيئة: متصفح جوه تطبيق ولا لأ ===== */
+ 
 var TRANSPORT = (function(){
   var ua = navigator.userAgent || '';
   var inApp = /(WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Telegram|MicroMessenger|Snapchat)/i.test(ua)
@@ -555,7 +555,7 @@ async function plainTranslate(text, from, to, ms){
   };
 }
 
-/* ===== أدوات ===== */
+ 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function showMsg(kind, text, btnLabel, btnFn){
@@ -617,7 +617,7 @@ function typeOut(el, text, lang, done){
   }, step);
 }
 
-/* ===== النداء ===== */
+ 
 async function callWorker(body, ms){
   var ctl = new AbortController();
   var tm = setTimeout(function(){ ctl.abort(); }, ms || 30000);
@@ -710,7 +710,7 @@ async function streamOne(text, context, onMeta, onToken, from, to, fresh){
     throw { code: (e && e.name === 'AbortError') ? 'timeout' : 'network' };
   }
   clearTimeout(tm);
-  /* لو المتصفح مايعرفش يقرا الستريم، بنرجع لنداء عادي بنفس النتيجة */
+   
   if(res.ok && (!res.body || !res.body.getReader)){
     var plain = await callWorker({ text: text, from: F, to: T }, 45000);
     var txt = (plain && plain.translation) || '';
@@ -1298,7 +1298,7 @@ $('ch').addEventListener('click', function(){
   loadRegs('casual');
 });
 
-/* ===== ليه؟ ===== */
+ 
 $('btnWhy').addEventListener('click', async function(){
   if(!st.last) return;
   if(st.whyCache){ whyBox.classList.remove('hidden'); return; }
@@ -1328,7 +1328,7 @@ $('btnWhy').addEventListener('click', async function(){
   }
 });
 
-/* ===== بطاقة كلمة ===== */
+ 
 function closeWord(){ wcard.classList.add('hidden'); }
 document.addEventListener('click', async function(e){
   var t = e.target.closest ? e.target.closest('.w') : null;
@@ -1397,7 +1397,7 @@ function paintWord(w, lang){
   });
 }
 
-/* ===== نسخ ونطق ===== */
+ 
 $('btnCopy').addEventListener('click', function(){
   if(!st.last) return;
   var txt = st.last.r.translation, b = this;
@@ -1431,7 +1431,7 @@ $('btnSpeak').addEventListener('click', function(){
 });
 
 
-/* ===== المايك ===== */
+ 
 var mrec = null, micBase = '';
 (function(){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1472,7 +1472,7 @@ btnMic.addEventListener('click', function(){
   try{ mrec.start(); }catch(e){ showMsg('warn','المايك ماشتغلش. اكتب النص بداله.',null,null); }
 });
 
-/* ===== التبويبات ===== */
+ 
 var VIEWS = ['translate','talk','words'];
 var currentView = 'translate';
 function setView(v){
@@ -1508,7 +1508,7 @@ $('tabs').addEventListener('click', function(e){
   if(b) setView(b.getAttribute('data-v'));
 });
 
-/* ===== الكلمات ===== */
+ 
 var WORDS = [];
 function loadWords(){ try{ WORDS = JSON.parse(localStorage.getItem('lingua.words')||'[]') || []; }catch(e){ WORDS = []; } }
 function saveWords(){ try{ localStorage.setItem('lingua.words', JSON.stringify(WORDS)); }catch(e){} }
@@ -1575,7 +1575,7 @@ $('wlist').addEventListener('click', function(e){
   }
 });
 
-/* ===== المراجعة ===== */
+ 
 var rv = { q:[], i:0, known:0, again:0 };
 function startReview(){
   if(!WORDS.length) return;
@@ -1638,7 +1638,7 @@ $('rvAgain').addEventListener('click', function(){
   rv.i++; showRv();
 });
 
-/* ===== المحادثة ===== */
+ 
 var talk = { a:'ar', b:'en', side:'a', turns:[], listening:false, speaking:false, busy:false, lastSpoken:'' };
 function paintTalk(){
   $('taVal').textContent = langLabel(talk.a) + (placeOf(talk.a) ? ' · ' + placeOf(talk.a) : '');
@@ -1698,7 +1698,7 @@ var chain = Promise.resolve();
   trec.onstart = function(){ markMic(rec.side, true); };
   trec.onend = function(){
     markMic(rec.side, false);
-    /* لو لسه بيسجل وماوقفش بنفسه، نرجع نشغله — مش بنوقف التسجيل لوحده */
+     
     if(rec.active && !talk.speaking){
       setTimeout(function(){ if(rec.active && !talk.speaking){ try{ trec.start(); }catch(e){} } }, 200);
     }
@@ -1707,8 +1707,8 @@ var chain = Promise.resolve();
     markMic(rec.side, false);
     var e = ev && ev.error;
     if(e === 'not-allowed'){ rec.active = false; endRecBar(); talkHint('المايك مرفوض من المتصفح.'); }
-    else if(e === 'no-speech'){ /* سكوت: بنكمل */ }
-    else if(e === 'aborted'){ /* إحنا اللي وقفنا */ }
+    else if(e === 'no-speech'){   }
+    else if(e === 'aborted'){   }
     else talkHint('المايك وقف. دوس تاني.');
   };
   trec.onresult = function(ev){
@@ -2041,7 +2041,7 @@ $('multi').addEventListener('click', async function(e){
   }
 });
 
-/* ===== البداية ===== */
+ 
 load();
 loadWords();
 (function(){

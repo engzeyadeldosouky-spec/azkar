@@ -1,17 +1,17 @@
-/* عدّاد بنيان — يسجّل فتح الصفحات وتشغيل الدروس.
-   لا يعمل إلا على نسخة Cloudflare (binyan.pages.dev)، فلا يجمع شيئًا من نسخة GitHub ولا من التطبيق. */
+
+ 
 (function () {
   'use strict';
 
-  /* الموقع وحده: binyan.pages.dev أو نطاق معاينة تحته. نسخة GitHub Pages تخرج
-     من هنا قبل أي طلب، فما بتبعتش ولا بتطلّع خطأ في وحدة التحكم. */
+  
+ 
   var host = location.hostname || '';
   if (!/(^|\.)binyan\.pages\.dev$/i.test(host)) { return; }
 
   var EP = 'https://binyan-analytics.engzeyadeldosouky-f17.workers.dev/e';
-  /* توكن مشترك مع العامل. مكتوب في الملف ده، فهو مش سرّ: الغرض منه إن العامل
-     يرفض أي طلب ما جاش من track.js نفسه (سكانر أو سطر أوامر)، فوق شرط الأصل
-     اللي العامل بيتحقّق منه. */
+  
+
+ 
   var TOKEN = '7bf2e86f24993156b547f18324edd19c';
   var vid = '';
   try {
@@ -76,7 +76,7 @@
         if (!p || typeof p.lat !== 'number' || typeof p.lon !== 'number') { continue; }
         if (p.kind !== 'geo' && p.kind !== 'manual') { continue; }
         return { la: p.lat.toFixed(2), lo: p.lon.toFixed(2) };
-      } catch (e) { /* تجاهل */ }
+      } catch (e) {   }
     }
     return null;
   }
@@ -87,20 +87,20 @@
       payload.o = DEV.o; payload.s = DEV.s; payload.z = DEV.z;
       var fix = placeFix();
       if (fix) { payload.la = fix.la; payload.lo = fix.lo; }
-    } catch (e) { /* تجاهل */ }
+    } catch (e) {   }
     try {
       var body = JSON.stringify(payload);
       if (navigator.sendBeacon && navigator.sendBeacon(EP, body)) { return; }
       if (window.fetch) {
         fetch(EP, { method: 'POST', body: body, keepalive: true, mode: 'cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' } });
       }
-    } catch (e) { /* لا نعطّل الصفحة بسبب العدّاد */ }
+    } catch (e) {   }
   }
 
-  /* فتح الصفحة */
+   
   send({ t: 'page', p: pageName(), r: refHost(), v: vid, k: TOKEN });
 
-  /* تشغيل الصوت */
+   
   var lastTitle = '';
   var lastAt = 0;
 
@@ -118,7 +118,7 @@
         try {
           var name = decodeURIComponent(src.split('?')[0].split('#')[0].split('/').pop() || '');
           if (name) { title = name.slice(0, 120); }
-        } catch (e) { /* تجاهل */ }
+        } catch (e) {   }
       }
     }
     return { title: title, course: course };
@@ -128,7 +128,7 @@
     if (!el || !el.tagName) { return; }
     var tag = el.tagName.toUpperCase();
     if (tag !== 'AUDIO' && tag !== 'VIDEO') { return; }
-    /* ننتظر لحظة صغيرة حتى يكون عنوان الدرس قد ظهر في المشغّل، ونتأكد أن التشغيل بدأ فعلًا */
+     
     setTimeout(function () {
       try {
         if (el.paused && !el.ended) { return; }
@@ -139,7 +139,7 @@
         lastTitle = info.title;
         lastAt = now;
         send({ t: 'play', p: pageName(), l: info.title, c: info.course, v: vid, k: TOKEN });
-      } catch (e) { /* تجاهل */ }
+      } catch (e) {   }
     }, 400);
   }
 
@@ -148,14 +148,14 @@
     if (proto && typeof proto.play === 'function') {
       var orig = proto.play;
       proto.play = function () {
-        try { reportPlay(this); } catch (e) { /* تجاهل */ }
+        try { reportPlay(this); } catch (e) {   }
         return orig.apply(this, arguments);
       };
     }
-  } catch (e) { /* تجاهل */ }
+  } catch (e) {   }
 
   document.addEventListener('play', function (ev) {
-    try { reportPlay(ev.target); } catch (e) { /* تجاهل */ }
+    try { reportPlay(ev.target); } catch (e) {   }
   }, true);
 
 

@@ -1,8 +1,8 @@
-/* ---------- التلاوة مستمرة بين صفحات الموقع ----------
-   الصفحات هنا صفحات HTML منفصلة، فالمتصفح بيوقف الصوت لما تتنقّل. السكربت ده
-   بيحفظ التلاوة وموضعها لحظة بلحظة، وأول ما تفتح أي صفحة تانية بيطلّع شريط
-   «التلاوة شغالة» بنفس السورة والموضع ويكمّل من المكان اللي وقف عنده.
-   وكمان بيوصّل Media Session: العنوان والصورة وأزرار التشغيل من شاشة القفل. */
+
+
+
+
+ 
 (function () {
   'use strict';
 
@@ -20,10 +20,10 @@
     try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; }
   }
   function save(k, st) {
-    try { localStorage.setItem(k, JSON.stringify(st)); } catch (e) { /* تجاهل */ }
+    try { localStorage.setItem(k, JSON.stringify(st)); } catch (e) {   }
   }
   function clear(k) {
-    try { localStorage.removeItem(k); } catch (e) { /* تجاهل */ }
+    try { localStorage.removeItem(k); } catch (e) {   }
   }
   function clock(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
@@ -44,7 +44,7 @@
         album: sub || '',
         artwork: [{ src: ART, sizes: '541x567', type: 'image/jpeg' }]
       });
-    } catch (e) { /* تجاهل */ }
+    } catch (e) {   }
   }
 
   function bindSession(audio) {
@@ -55,7 +55,7 @@
       navigator.mediaSession.setActionHandler('stop', function () { audio.pause(); audio.currentTime = 0; });
       navigator.mediaSession.setActionHandler('seekbackward', function () { audio.currentTime = Math.max(0, audio.currentTime - 10); });
       navigator.mediaSession.setActionHandler('seekforward', function () { audio.currentTime = audio.currentTime + 10; });
-    } catch (e) { /* تجاهل */ }
+    } catch (e) {   }
   }
 
   function freshest() {
@@ -74,7 +74,7 @@
     return null;
   }
 
-  /* ---------- على صفحة المنشاوي: نحفظ حالتها ونوصّل شاشة القفل ---------- */
+   
 
   if (isMinshPage) {
     var titleEl = document.getElementById('mnsh-p-title');
@@ -174,7 +174,7 @@
     });
   }
 
-  /* ---------- في باقي الصفحات: شريط يكمّل التلاوة من موضعها ---------- */
+   
 
   function startBar(kind, saved, pageAudioEl) {
     if (!saved.t && saved.pos) { saved.t = saved.pos; }

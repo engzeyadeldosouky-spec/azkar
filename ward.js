@@ -1,12 +1,12 @@
-/* ورد — صفحة حفظ يومية على بنيان.
-   -----------------------------------------------------------------
-   الاسم في مكان واحد: WARD_NAME (العنوان والشارة بيتغيّروا من هنا).
-   الحالة كلها في localStorage تحت مفتاح واحد، مربوطة بالتاريخ المحلي:
-   لكل عنصر موعد مراجعة، ولكل يوم جلسة محفوظة (ترجع زي ما هي لو الصفحة
-   اتعمّلت لها إعادة تحميل، وتتبدّل لوحدها مع يوم جديد).
 
-   القاعدة اللي بتحكم الصفحة: يوم واحد = جديد واحد + مراجعة أو مراجعتين
-   بالكتير. اللي ما دخلش النهاردة بيستنّى بكرة، من غير لستة ولا زنّ. */
+
+
+
+
+
+
+
+ 
 (function () {
   'use strict';
 
@@ -16,9 +16,9 @@
   var MAX_GAP = 120;
   var MAX_EXTRA = 3;
 
-  /* المحتوى: مكتبة الأحاديث في ward-data.js — النصّ والشرح والدرجة من
-     موسوعة الحديث Hadeethenc، والكتاب ورقم الحديث من ترقيم sunnah.com.
-     ما فيش هنا نص ولا شرح مكتوب من غير مصدر. */
+  
+
+ 
   var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
   var RAW = (window.WARD_ITEMS || []);
@@ -42,7 +42,7 @@
   var BY_ID = {};
   ITEMS.forEach(function (it) { BY_ID[it.id] = it; });
 
-  /* ---------- أدوات ---------- */
+   
 
 
   function ar(n) {
@@ -84,16 +84,16 @@
   }
 
   function save(st) {
-    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) { /* التخزين مقفول: الصفحة تشتغل من غير حفظ */ }
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {   }
   }
 
   function byId(id) { return BY_ID[id] || null; }
 
-  /* ---------- الجلسة ---------- */
+   
 
-  /* جديد النهاردة بيتحدّد بالتاريخ، مش بترتيب اللستة:
-     رقم اليوم من أول ٢٠٢٤ على طول، والباقي على عدد الأحاديث. لو الحديث
-     ده اتقرأ قبل كده، بنمشي لأول حديث لسه ما جاش. */
+  
+
+ 
   var EPOCH = new Date(2024, 0, 1);
   function dayNumber() {
     var d = new Date();
@@ -111,8 +111,8 @@
     return null;
   }
 
-  /* حديث إضافي بطلب الزائر: نمشي من رقم النهاردة لقدّام، ونتخطّى اللي اتقرأ
-     واللي في الطابور. الحدّ ٣ في اليوم. */
+  
+ 
   function extraPick(st, session) {
     var n = ITEMS.length;
     if (!n) { return null; }
@@ -181,7 +181,7 @@
       seen: prev && prev.seen ? prev.seen : today
     };
 
-    /* السلسلة: أول تقييم في اليوم يحرّكها */
+     
     var s = st.streak;
     if (s.last !== today) {
       s.count = (s.last && s.last === addDays(today, -1)) ? (s.count || 0) + 1 : 1;
@@ -191,7 +191,7 @@
     return gap;
   }
 
-  /* ---------- الرسم ---------- */
+   
 
   var el = {};
   var ui = { toast: '' };
@@ -353,8 +353,8 @@
     return html;
   }
 
-  /* «المزيد»: لحد ٣ أحاديث زيادة في اليوم. بيختفي لمّا الحدّ يخلص أو لما
-     المكتبة تخلص. */
+  
+ 
   function moreLeft(session) {
     var left = MAX_EXTRA - (session.extras || 0);
     return left > 0 && !!extraPick(load(), session) ? left : 0;
@@ -452,7 +452,7 @@
     });
   }
 
-  /* ---------- البداية ---------- */
+   
 
   function start() {
     el.title = $('ward-title');

@@ -1,33 +1,33 @@
-/* مشغّل الصور العائم
-   ---------------------------------------------------------------------
-   صندوق صور صغير فوق الموقع كله: بيتكبّر وبيتصغّر وبيتخبّى وبيتسحب،
-   وبيفضل شغّال وانت بتتنقل بين الصفحات. صور طبيعية غامقة من media/scenes،
-   بتتبدّل كل ٣ دقايق. مش خلفية ومش بيتسرّح مع الصفحة. */
+
+
+
+
+ 
 
 (function () {
   'use strict';
 
-  /* الصور اتشالت من الصندوق، ومفيش غير مقاطع «خير أمة».
-     leaf-01 في media/scenes لسه موجود بس مش مستخدم: ده مقطع ستوك من Mixkit
-     (droplet-falling-on-dewy-leaf-100896، رخصة Mixkit المجانية)، مش من
-     فيديوهات المستخدم. سايبينه للرجوع بس، مفيش حاجة بتطلبه. */
+  
+
+
+ 
   var POOL = [];
   var BASE = 'media/scenes/';
   var VIDS = { 'khaer-01': 1 };
-  /* أول حاجة تظهر في الصندوق كل مرة تتفتح صفحة. */
+   
   var FIRST = 'khaer-01';
 
-  /* الآية المكتوبة تحت الصورة: بتتبع التلاوة اللي شغالة على الموقع نفسه.
-     minshawi.js بيبعت حدث binyan:ayah مع كل آية بتتلا (نفس اللي بيحطّ
-     is-live على الآية)، والنص هنا هو نصّ الآية من بيانات المصحف اللي في
-     الصفحة — مش مكتوب بالإيد. */
+  
+
+
+ 
 
   var ALL = POOL.concat(['khaer-01']);
   var KEY = 'binyan.fv';
   var SESSION = 'binyan.fv.session';
-  var ROTATE = 180000;      /* كل ٣ دقايق */
-  var PRELOAD = 12000;      /* الصورة الجاية تتحمّل قبل ميعادها */
-  var IDLE = 2600;          /* شريط الأدوات يختفي بعدها */
+  var ROTATE = 180000;       
+  var PRELOAD = 12000;       
+  var IDLE = 2600;           
   var SIZES = ['sm', 'md', 'lg'];
 
   var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -36,13 +36,13 @@
   var state = read(KEY, { size: 'md', hidden: false, x: null, y: null, clip: null });
   if (SIZES.indexOf(state.size) < 0) { state.size = 'md'; }
 
-  /* أول زيارة على الموبايل: أصغر حجم. */
+   
   if (fresh && (window.matchMedia ? window.matchMedia('(max-width: 560px)').matches : false)) { state.size = 'sm'; }
 
   var root, stage, slots = [], handle, bar, growBtn, shrinkBtn, hideBtn, fullBtn, cap;
   var idleTimer = 0, rotateTimer = 0, preTimer = 0, dragging = null, current = null, awake = false, on = 0;
-  /* الآية اللي بتتلا دلوقتي (تلاوة ليها توقيت لكل آية). من غيرها الصندوق
-     مش موجود خالص — مفيش حاجة نكتبها تحت الصورة. */
+  
+ 
   var liveAyah = null;
   var liveTilawa = false;
 
@@ -105,7 +105,7 @@
     slot.video.classList.remove('is-on');
   }
 
-  /* عنصر واحد ظاهر، والتاني بيتحمّل في الخفاء — اتنين بس في الذاكرة. */
+   
   function show(id, instant) {
     var slot = slots[1 - on];
     var el = fillSlot(slot, id);
@@ -158,8 +158,8 @@
   function scheduleRotate() {
     window.clearTimeout(rotateTimer);
     window.clearTimeout(preTimer);
-    /* عنصر واحد بس: مفيش دوران ولا إعادة تحميل كل ٣ دقايق، عشان المقطع
-       ما يرجعش من أوله من غير سبب. */
+    
+ 
     if (reduce.matches || ALL.length < 2) { return; }
     preTimer = window.setTimeout(preloadNext, Math.max(1000, ROTATE - PRELOAD));
     rotateTimer = window.setTimeout(function () {
@@ -192,8 +192,8 @@
     root.style.bottom = 'auto';
   }
 
-  /* الصندوق بيظهر بس لما يكون فيه آية معروفة بتتلا، ولو المستخدم قفله
-     بإيده يفضل مقفول لحد ما يفتحه من المقبض. */
+  
+ 
   function applyVisibility() {
     var vis = !!(liveAyah || liveTilawa) && !state.hidden;
     root.classList.toggle('is-gone', !vis);
@@ -252,7 +252,7 @@
     if (fn) { fn.call(document).catch(function () { }); }
   }
 
-  /* ملء الشاشة الحقيقي على صندوق المشغّل نفسه. */
+   
   function toggleFull() {
     if (isFull()) { exitFull(); return; }
     var fn = root.requestFullscreen || root.webkitRequestFullscreen;
@@ -277,8 +277,8 @@
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
 
-  /* السحب: بيبدأ بس لما الإصبع ينزل على الصورة نفسها، وبيقف أول ما يترفع.
-     أزرار الشريط مش بتبدأ سحب أبدًا. */
+  
+ 
   function inBar(el) { return !!(el && el.closest && el.closest('.fv__bar, .fv__cap')); }
 
   function onDown(e) {
@@ -341,8 +341,8 @@
     return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); });
   }
 
-  /* الآية بتتكتب على الصورة وقت التلاوة بس. أول ما التلاوة تقف، أو تتغيّر
-     لتلاوة مفيهاش توقيت، الصندوق كله يختفي. */
+  
+ 
   function setAyah(d) {
     var ok = !!(d && d.verse > 0 && d.text);
     liveAyah = ok ? d : null;
@@ -355,7 +355,7 @@
     cap.textContent = '';
     var p = document.createElement('p');
     p.className = 'fv__cap-text';
-    /* قوسين مصحف مزخرفين حوالين نصّ الآية، والنصّ نفسه زي ما هو من بيانات المصحف. */
+     
     var open = document.createElement('span');
     open.className = 'fv__cap-br';
     open.setAttribute('aria-hidden', 'true');
@@ -441,7 +441,7 @@
 
     stage.appendChild(bar);
 
-    /* الآية فوق الصورة نفسها، جوه المشهد، مش شريط تحته. */
+     
     cap = document.createElement('div');
     cap.className = 'fv__cap';
     cap.setAttribute('dir', 'rtl');
@@ -471,8 +471,8 @@
     var start = forced && ALL.indexOf(forced) >= 0 ? forced
       : (ALL.indexOf(FIRST) >= 0 ? FIRST : pick(null));
 
-    /* المقطع بيتحمّل من دلوقتي عشان يظهر في لحظته، بس الصندوق نفسه مش
-       بيبان غير لما تبدأ تلاوة ليها آية معروفة. */
+    
+ 
     fillSlot(slots[0], start);
     applyPlace();
     applyVisibility();

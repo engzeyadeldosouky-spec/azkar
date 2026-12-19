@@ -7,7 +7,7 @@
   var I18N = window.I18N;
   if (!DATA) { return; }
 
-  /* كل نصّ واجهة يمرّ من هنا؛ والمفتاح هو النصّ العربي نفسه */
+   
   function T(key, params) { return I18N.t(key, params); }
 
   var KEY = 'adhkar.progress.v1';
@@ -22,7 +22,7 @@
                 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-  /* day: اليوم المحلي اللي العدّادات بتاعته محفوظة (YYYY-MM-DD) */
+   
   var state = { view: 'morning', section: 'morning', counts: {}, day: null };
 
   var panel = document.getElementById('panel');
@@ -48,24 +48,24 @@
   var live = document.getElementById('live');
   var cards = [];
 
-  /* ---------- معاينة مؤقّتة: شكل عمود العدّ ----------
-     عشرون شكلاً، ويُختار واحد عشوائيًا مرّة واحدة عند تحميل الصفحة، فيثبت
-     للصفحة كلها (مافيش تغيير في منتصف الجلسة). ما بنحفظوش في المتصفح لأنها
-     معاينة، والاختيار النهائي هيحلّ محلّها. */
+  
+
+
+ 
   var PREVIEW_STYLE = 1 + Math.floor(Math.random() * 20);
 
 
-  /* الأقسام الممكنة هي التبويبات اللي في الصفحة نفسها، مفيش قايمة تانية.
-     «النهاردة» مش تبويب، فمينفعش يبقى حالة توصلها — لا بالكيبورد ولا بالهاش
-     ولا من قيمة قديمة محفوظة في المتصفح. */
+  
+
+ 
   function tabViews() {
     var views = [];
     for (var i = 0; i < tabs.length; i++) { views.push(tabs[i].getAttribute('data-view')); }
     return views;
   }
 
-  /* قوايم الأقسام: قسم لكل مصدر، ومجموعة «أذكار أخرى» لكل موقف،
-     ومجموعة «فضائل». المفاتيح هي الحالات اللي بتتحفظ وبتوصل من الهاش. */
+  
+ 
   var SECTIONS = DATA.sections || { main: [], fadl: [], occasions: [] };
   var HUBS = { sections: true, other: true, fadl: true };
   var SECTION_MAP = {};
@@ -78,11 +78,11 @@
   })();
 
   function hasSection(v) { return Object.prototype.hasOwnProperty.call(SECTION_MAP, v); }
-  /* «today» مش عرض: لوحة «النهاردة» مش مدخل، والوصول ليها بهاش قديم كان
-     بيخفي الأذكار. الهاش القديم بقى يتجاهَل زي أي هاش مش معروف. */
+  
+ 
   function isView(v) { return !!HUBS[v] || hasSection(v); }
 
-  /* ---------- الحفظ ---------- */
+   
 
   function read(key, fallback) {
     try {
@@ -94,12 +94,12 @@
   }
 
   function write(key, value) {
-    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* التخزين غير متاح */ }
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {   }
   }
 
-  /* العدّاد مربوط باليوم المحلي: كل يوم يبدأ كل ذكر من عدّه كامل.
-     الحفظ القديم اللي مالوش تاريخ بيتعامل معاه إنه من يوم سابق (عدّادات
-     جديدة)، والقسم المحفوظ بيفضل زي ما هو. */
+  
+
+ 
   function load() {
     var saved = read(KEY, null);
     if (saved && typeof saved === 'object') {
@@ -123,8 +123,8 @@
     write(VIEW_KEY, { view: state.view, date: todayKey() });
   }
 
-  /* تغيّر اليوم المحلي (نصّ الليل): العدّادات بتبدأ من جديد، والتبويب
-     المفتوح بيفضل مفتوح. بترجع true لو حصل تغيير فعلي. */
+  
+ 
   function ensureDay() {
     var today = todayKey();
     if (state.day === today) { return false; }
@@ -134,11 +134,11 @@
     return true;
   }
 
-  /* ---------- الأذكار: الحساب ---------- */
+   
 
   function entries() { return DATA[state.section] || []; }
 
-  /* كل قسم عدّاداته لوحده؛ بننشئ الوعاء أول ما نحتاجه */
+   
   function bucket(key) {
     if (!state.counts[key] || typeof state.counts[key] !== 'object') { state.counts[key] = {}; }
     return state.counts[key];
@@ -164,7 +164,7 @@
     return { entries: list.length, completed: completed, reps: reps, repsDone: repsDone };
   }
 
-  /* النصّ كما هو؛ فقط يُعرض المرجع [..] في سطر أخفّ */
+   
   function ayahEndNode(digits) {
     var wrap = document.createElement('span');
     wrap.className = 'ayah-end';
@@ -202,7 +202,7 @@
     el.appendChild(ref);
   }
 
-  /* ---------- الأذكار: البناء ---------- */
+   
 
   function buildFadl(entry, section) {
     var body = (entry.fadl || '').trim();
@@ -267,7 +267,7 @@
     return box;
   }
 
-  /* المصدر والتخريج: نصّ المصدر كما هو، بلا تصرّف */
+   
   function buildRefs(entry) {
     var refs = entry.refs || [];
     if (!refs.length) { return null; }
@@ -314,7 +314,7 @@
     var body = document.createElement('div');
     body.className = 'card__body';
 
-    /* عنوان الذكر جوّا الموقف (أذكار أخرى): بيظهر لما الموقف فيه أكتر من ذكر */
+     
     if (entry.label) {
       var label = document.createElement('p');
       label.className = 'card__label';
@@ -323,9 +323,9 @@
       body.appendChild(label);
     }
 
-    /* سطر التسمية اللي في المصدر (subtitle): في «أذكار متفرقة» و«فضل السور»
-       المصدر بيعرض أوّل سطر عنوانًا للذكر، فبنعرضه عنوانًا مش نصًّا. النصّ
-       الأصلي في data.js ما اتغيّرش؛ بنفصل السطر وقت العرض بس. */
+    
+
+ 
     var bodyText = entry.text;
     if (entry.sub) {
       var heading = document.createElement('p');
@@ -343,12 +343,12 @@
     text.className = 'card__text';
     text.dir = 'rtl';
     text.lang = 'ar';
-    /* النصّ اللي في المصدر على أكتر من سطر يفضل على أسطره، ما يتلحمش في فقرة واحدة */
+     
     if (bodyText.indexOf('\n') !== -1) { text.className += ' card__text--lines'; }
     fillText(text, bodyText);
 
-    /* عمود العدّ: زخرفة فقط، بلا طبقة لمس خاصة. اللمس يمرّ لطبقة الكارت
-       (.card__hit) زي ما كان، والرقم معلن أصلًا في الفوتر وفي aria-label. */
+    
+ 
     var side = document.createElement('div');
     side.className = 'card__side';
     side.setAttribute('aria-hidden', 'true');
@@ -418,7 +418,7 @@
       body.appendChild(trEl);
     }
     body.appendChild(foot);
-    /* الفضل بعد صفّ العدّاد حتى لا يتحرك العدّاد ولا زرّ التصفير عند فتحه */
+     
     var fadl = buildFadl(entry, state.section) || buildRefs(entry);
     if (fadl) { body.appendChild(fadl); }
     card.appendChild(hit);
@@ -440,7 +440,7 @@
 
     card.classList.toggle('is-done', finished);
     r.num.textContent = fmt(left);
-    /* العمود بيعرض نفس الرقم، والتعبئة نسبة ما تمّ (٠ إلى ١) */
+     
     if (r.sideNum) { r.sideNum.textContent = fmt(left); }
     card.style.setProperty('--p', entry.count ? String(d / entry.count) : '0');
     card.style.setProperty('--cells', String(Math.min(entry.count, 10)));
@@ -454,7 +454,7 @@
       { n: fmt(entry.n), total: fmt(entries().length), count: fmt(entry.count), left: fmt(left) }));
   }
 
-  /* ---------- نغمة العدّ: نقرة قصيرة تُولَّد محليًا، لا ملف ولا شبكة ---------- */
+   
 
   var audioCtx = null;
 
@@ -477,7 +477,7 @@
       gain.connect(audioCtx.destination);
       osc.start(t0);
       osc.stop(t0 + 0.075);
-    } catch (e) { /* الصوت غير متاح */ }
+    } catch (e) {   }
   }
 
   function bump(entry, card) {
@@ -494,19 +494,19 @@
     card.classList.remove('pulse');
     void card.offsetWidth;
     card.classList.add('pulse');
-    /* إتمام الذكر بلمسة الزائر: ننقله بلطف للذكر اللي بعده */
+     
     if (left === 0) { advanceFrom(card); }
   }
 
-  /* ---------- الانتقال للذكر التالي بعد الإتمام ----------
-     بينتقل بس لما الإتمام يحصل بلمسة على الكارت نفسه (bump)، وبعد مهلة قصيرة
-     عشان الزائر يشوف «تم». وما بينتقلش لو الكارت خرج من الشاشة، ولا لو كان
-     آخر ذكر في القسم، ولا مع التصفير (التصفير مش بيمرّ من هنا أصلًا). */
+  
+
+
+ 
 
   var arriveTimer = null;
   var advanceTimer = null;
 
-  /* ارتفاع أي شريط لاصق أو ثابت في أعلى الصفحة، عشان الكارت ما ينزلش تحته */
+   
   function stickyTop() {
     var h = 0;
     var nodes = document.querySelectorAll('header, .masthead, .switch, .pbar, .player-bar');
@@ -589,7 +589,7 @@
     paintAll();
   }
 
-  /* ---------- القرآن: فهرس مسطّح ---------- */
+   
 
   var flat = [];
   var surahStart = {};
@@ -635,7 +635,7 @@
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
 
-  /* نصف صفحة مصحف: من موضع الوقوف حتى نبلغ نصف حروف الصفحة التي يبدأ منها */
+   
   function portionFrom(s, a) {
     if (!flat.length) { return null; }
     var idx = indexOfAyah(s, a);
@@ -664,16 +664,16 @@
     }
     var c = cursor();
     var p = portionFrom(c.s, c.a);
-    if (!p) { return null; }        /* نصّ القرآن لسه ما وصلش */
+    if (!p) { return null; }         
     w = { date: todayKey(), s0: p.s0, a0: p.a0, s1: p.s1, a1: p.a1,
           start: p.start, end: p.end, done: false };
     write(WARD_KEY, w);
     return w;
   }
 
-  /* نصّ القرآن ملف كبير (١.٤ م.ب) مش محتاجينه عشان الصفحة تظهر:
-     بنجيبه بعد أول رسم، وبنعيد رسم كارت الورد لما يوصل.
-     والترجمة كمان بتيجي وقت الحاجة بس. */
+  
+
+ 
   function loadScript(src, done) {
     var el = document.createElement('script');
     el.src = src;
@@ -712,7 +712,7 @@
 
   function surahName(n) { return QURAN.surahs[n - 1].name; }
 
-  /* في EN/FR يُعرض الاسم اللاتيني في أسطر الواجهة، والعربي يبقى في النصّ */
+   
   function surahLabel(n) {
     return I18N.isAr() ? surahName(n) : (I18N.surahLatin(n) || surahName(n));
   }
@@ -773,7 +773,7 @@
     return wrap;
   }
 
-  /* ---------- النهاردة ---------- */
+   
 
   function renderDate() {
     var el = document.getElementById('today-date');
@@ -783,7 +783,7 @@
       T(MONTHS[d.getMonth()]) + ' ' + I18N.numPlain(d.getFullYear());
   }
 
-  /* حديثا اليوم من Hadeethenc: يُختار رقمهما هنا، ونصّهما يُحمَّل عند العرض */
+   
   var HE_CHUNKS = {}, HE_WAIT = {};
   window.HE_CHUNK = function (name, arr) { HE_CHUNKS[name] = arr; };
   function heLoad(i, cb) {
@@ -990,7 +990,7 @@
     live.textContent = T('حُفظ موضعك. غدًا يبدأ الورد من حيث انتهيت.');
   }
 
-  /* ---------- قوايم الأقسام ---------- */
+   
 
   function sectionDone(key) {
     var list = DATA[key] || [];
@@ -1046,7 +1046,7 @@
     var frag = document.createDocumentFragment();
     var dividerAdded = false;
     for (var i = 0; i < list.length; i++) {
-      /* مواقف «أذكار أخرى»: اللي طلبه زياد الأول، وبعدين الباقي تحت فاصل */
+       
       if (group === 'other' && !dividerAdded && i > 0 && !list[i].named && list[i - 1].named) {
         var sep = document.createElement('p');
         sep.className = 'sections__divider';
@@ -1057,7 +1057,7 @@
       frag.appendChild(sectionCard(list[i], false, group === 'other'));
     }
     if (group === 'sections') {
-      /* البوابات تظهر لما يكون جوّاها حاجة فعلًا */
+       
       if ((SECTIONS.occasions || []).length) {
         frag.appendChild(sectionCard({
           key: 'other', title: T('أذكار أخرى'),
@@ -1074,7 +1074,7 @@
     listEl.appendChild(frag);
   }
 
-  /* مكان الرجوع: الفضائل والأذكار الأخرى لكل واحد منها قايمته */
+   
   function backTo(key) {
     var i;
     for (i = 0; i < (SECTIONS.fadl || []).length; i++) {
@@ -1106,7 +1106,7 @@
     });
   }
 
-  /* ---------- التنقّل ---------- */
+   
 
   function setView(view) {
     if (ensureDay()) { paintAll(); }
@@ -1117,8 +1117,8 @@
     if (section) { state.section = view; }
     save();
 
-    /* التبويب المعلَّم: القسم اللي له تبويب بيعلّم تبويبه، وأي حاجة تانية
-       بتتفتح من «الأقسام» فبتعلّم «الأقسام». */
+    
+ 
     var mark = (view === 'morning' || view === 'evening') ? view
              : (section || HUBS[view] ? 'sections' : null);
     for (var i = 0; i < tabs.length; i++) {
@@ -1171,7 +1171,7 @@
     })(tabs[i]);
   }
 
-  /* ---------- إعادة الضبط ---------- */
+   
 
   var armed = false;
   var armTimer = null;
@@ -1204,14 +1204,14 @@
   var doneBtn = document.getElementById('portion-done');
   if (doneBtn) { doneBtn.addEventListener('click', finishPortion); }
 
-  /* ---------- البدء ---------- */
+   
 
   function fromHash() {
     var h = (location.hash || '').replace(/^#/, '');
     if (isView(h)) { setView(h); }
   }
 
-  /* تبديل اللغة: يعيد بناء ما هو معروض الآن باللغة الجديدة */
+   
   function applyLang() {
     disarm();
     if (state.view === 'today') { renderToday(); }
@@ -1220,8 +1220,8 @@
     paintProgress();
   }
 
-  /* رجوع الزائر للتبويب بعد ما اليوم يتغيّر: العدّادات تتجدّد على طول،
-     من غير إعادة تحميل ومن غير أي سؤال. */
+  
+ 
   function dayRollover() {
     if (ensureDay()) { paintAll(); }
   }
@@ -1231,12 +1231,12 @@
   window.addEventListener('focus', dayRollover);
 
   load();
-  /* قيمة محفوظة قديمة (view: 'today') ما تسيبش الصفحة فاضية: بترجع للأذكار */
+   
   if (!isView(state.view)) { state.view = 'morning'; state.section = 'morning'; }
   buildIndex();
-  /* نصّ المصحف ١.٣٥ م.ب مش بينزل مع فتح الصفحة: صفحة الأذكار ما بتحتاجوش،
-     ولوحة «النهاردة» وحدها هي اللي بتعرض ورد القرآن. بينزل أول مرة تُفتح
-     اللوحة، وبعدها بيفضل محفوظ. */
+  
+
+ 
   if (state.view === 'today') {
     ensureQuran(function () { renderToday(); });
   } else if (!HUBS[state.view]) {

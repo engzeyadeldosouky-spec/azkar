@@ -1,43 +1,43 @@
-/* عامل الخدمة (service worker) — بنيان
-   ---------------------------------------------------------------------
-   الغرض: الأذكار ونصّ المصحف والقشرة (تنسيق وخطوط وملفات) تشتغل من غير
-   إنترنت، والموقع يتثبّت على شاشة الهاتف.
 
-   القواعد اللي بنمشي عليها، وسبب كل واحدة:
 
-   ١) التنقّل بين الصفحات: الشبكة الأول، بمهلة خمس ثوانٍ، وبعدها المحفوظ.
-      عشان النشر يوصل للزائر أول ما يفتح الصفحة، ومش نعرض له نسخة قديمة
-      وهو عنده نت.
 
-   ٢) ملفات الموقع الثابتة (js وcss وخطوط وصور): الشبكة الأول كذلك بمهلة
-      أقصر، وبعدها المحفوظ. لو خلّيناها «المحفوظ الأول» تطلع صفحة جديدة
-      مع جافاسكربت قديم بعد أي نشر، وده أسوأ عطل ممكن يحصل هنا. اللي
-      بييجي من الشبكة بييجي كله من نفس النشر.
 
-   ٣) نصّ المصحف (١.٣٥ م.ب) مش في التثبيت: بيتحفظ أول مرة يفتح الزائر
-      صفحة المصحف، وفي كاش النواة عشان ما يتمسحش مع التنظيف.
 
-   ٤) اللي على نطاقات تانية — تلاوة mp3quran، وعامل الدروس، وويكيبيديا،
-      وتحليلات كلاودفلير — مش بنلمسه خالص. الموقع أصلًا بيحفظ التلاوة
-      والدروس في كاش بنفسه (tilawa.js وlessons.js)، وكاشين بيتخانقوا
-      أسوأ من مفيش كاش.
 
-   ٥) صفحة مش محفوظة والنت مقطوع: offline.html صريحة. مش الصفحة الرئيسية
-      بدل الصفحة المطلوبة، ولا صفحة 404 كدّابة.
 
-   ٦) التحديث: بنستلم التحكّم على طول (skipWaiting ثم claim)، لأن التطبيق
-      المثبَّت على الهاتف يفضل مفتوح في الخلفية أيام، ولو استنّينا لما
-      يتقفل كل الصفحات ممكن التحديث ما يوصلش أبدًا.
-   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
 'use strict';
 
 var VERSION = '11';
-/* نواة الموقع بتتغيّر مع النسخة؛ أما اللي الزائر حفظه بنفسه فمش مربوط
-   بالنسخة: ترقية العامل ما ينفعش تمسح كتبه المحفوظة. */
+
+ 
 var CORE_CACHE = 'binyan-core-v' + VERSION;
 var SEEN_CACHE = 'binyan-seen-v' + VERSION;
-/* ذاكرة التنبيهات (مواعيد التذكير والدروس اللي الزائر شافها). كاش منفصل
-   عشان ترقية العامل أو تنظيف كاش الصفحات ما يضيّعش مواعيده. */
+
+ 
 var STATE_CACHE = 'binyan-state-v1';
 
 var PAGE_WAIT = 5000;
@@ -45,9 +45,9 @@ var FILE_WAIT = 3500;
 var SEEN_LIMIT = 80;
 var FILE_MAX = 3 * 1024 * 1024;
 
-/* نواة الموقع: كل اللي صفحة الأذكار وصفحة المصحف محتاجينه، عشان أول فتحة
-   من غير نت تلاقي حاجة. نصّ المصحف (١.٣ م.ب) جزء من النواة لأن المصحف من
-   غير نصّه مفيش، والخطوط كمان لأن نصّ عربي بخط النظام مش زي رسم المصحف. */
+
+
+ 
 var CORE_ALL = [
   './',
   'offline.html',
@@ -80,15 +80,15 @@ var CORE_ALL = [
   'site.webmanifest'
 ];
 
-/* نصّ المصحف ١.٣٥ م.ب: مش في التثبيت. كل زائر كان بينزّله قبل ما يفتح
-   المصحف أصلًا، وده أكبر بند في أوّل زيارة (٢.٢ م.ب). بيتحفظ لمّا يفتح
-   صفحة المصحف بنفسه (fetch الملف بيمرّ من هنا)، وبيتحفظ في كاش النواة
-   مش كاش «شافه الزائر» عشان ما يتمسحش مع التنظيف الدوري. */
+
+
+
+ 
 var QURAN_DATA = 'quran-data.js';
 var CORE = CORE_ALL;
 
-/* مش شرط: الأيقونات والخطوط. لو واحدة فشلت التثبيت بيكمّل، والصفحة بتشتغل
-   بخط النظام بدل خط الموقع — أحسن من إن العامل كله ما يتثبّتش. */
+
+ 
 var EXTRA = [
   'favicon.ico',
   'favicon.svg',
@@ -107,12 +107,12 @@ var EXTRA = [
   'fonts/plex-latin-600-normal.woff2'
 ];
 
-/* بيانات الكتب والحديث بالميجابايت (he/ لوحده ١٣ م.ب)، فمش بتُنزَّل في
-   التثبيت: بتتحفظ لما الزائر يفتحها بنفسه، وبحد أقصى SEEN_LIMIT ملف. */
-/* صفحات الإدارة: ما بتتحفظش على جهاز الزائر أبدًا. */
+
+ 
+ 
 var PRIVATE = [/\/admin(\.|$)/];
 
-/* ---------- التثبيت ---------- */
+ 
 
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
@@ -124,9 +124,9 @@ self.addEventListener('install', function (event) {
 
     var missing = CORE.filter(function (url, i) { return !results[i]; });
     if (missing.length) {
-      /* نواة ناقصة = تثبيت ناقص. بنرمي الخطأ فيفشل التثبيت ويتكرّر مع أول
-         زيارة تانية، بدل ما نسيب الزائر بموقع «بلا إنترنت» ناقص. ولو
-         غيّرت اسم ملف من قائمة CORE، حدّثها هنا وإلا العامل ما هيتثبّتش. */
+      
+
+ 
       throw new Error('binyan sw: core precache incomplete: ' + missing.join(', '));
     }
     await self.skipWaiting();
@@ -134,13 +134,13 @@ self.addEventListener('install', function (event) {
 });
 
 function addOne(cache, url) {
-  /* cache:'reload' يتجاوز كاش المتصفح، فالنسخة اللي بتتحفظ هي اللي على
-     الشبكة فعلاً وقت التثبيت، مش نسخة قديمة من كاش HTTP.
+  
 
-     ولو المسار اتحوّل (Cloudflare Pages بيحوّل /quran.html إلى /quran)
-     بنعيد بناء الرد بنفس محتواه ورؤوسه ونحفظه تحت المسار اللي طلبناه،
-     عشان البحث وقت القطع يلاقيه. content-encoding وcontent-length
-     بيتشالوا لأن المحتوى وصلنا مفكوك الضغط أصلًا. */
+
+
+
+
+ 
   return fetch(new Request(url, { cache: 'reload' }))
     .then(function (res) {
       if (!res || !res.ok) { throw new Error('precache ' + url + ': ' + (res ? res.status : 'no response')); }
@@ -150,7 +150,7 @@ function addOne(cache, url) {
     .catch(function () { return false; });
 }
 
-/* ---------- التنشيط ---------- */
+ 
 
 self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
@@ -158,13 +158,13 @@ self.addEventListener('activate', function (event) {
     await Promise.all(names.map(function (name) {
       if (name.indexOf('binyan-') !== 0) { return null; }
       if (name === CORE_CACHE || name === SEEN_CACHE || name === STATE_CACHE) { return null; }
-      /* كاش نسخة قديمة من العامل: بيتمسح عشان ما يفضلش محتلّ مساحة
-         ومحتوى قديم مستحيل يتستخدم. */
+      
+ 
       return caches.delete(name);
     }));
 
-    /* نسخة قديمة من العامل كانت بتحفظ ردود /api في كاش «شافه الزائر»؛ بنمسحها
-       مرة واحدة عند الترقية، وإلا صفحة الدروس تقدر تفتح من الكاش بعد الخروج. */
+    
+ 
     try {
       var seen = await caches.open(SEEN_CACHE);
       var seenKeys = await seen.keys();
@@ -175,13 +175,13 @@ self.addEventListener('activate', function (event) {
         if (u.pathname === '/api' || u.pathname.indexOf('/api/') === 0) { return seen.delete(req); }
         return null;
       }));
-    } catch (e) { /* تجاهل */ }
+    } catch (e) {   }
 
     await self.clients.claim();
   })());
 });
 
-/* ---------- الطلبات ---------- */
+ 
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
@@ -190,32 +190,32 @@ self.addEventListener('fetch', function (event) {
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
 
-  /* نطاق تاني: بره شغلنا بالكامل. */
+   
   if (url.origin !== self.location.origin) { return; }
   if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') { return; }
-  /* طلبات النطاق (Range) للصوت: كاش الردود الجزئية بيفسد التشغيل. */
+   
   if (req.headers.has('range')) { return; }
 
-  /* مسارات الـ API: شبكة بس، ولا كاش خالص. رد الـ API بيعتمد على كوكي
-     الجلسة، وتخزينه معناه إن الدروس تفضل متاحة بعد الخروج، أو نسخة قديمة
-     تتفضّل على الجلسة الجديدة. */
+  
+
+ 
   if (url.pathname === '/api' || url.pathname.indexOf('/api/') === 0) { return; }
 
-  /* فيديوهات الخلفيات (media/): شبكة بس، من غير كاش العامل. حجمها أكبر من
-     حد الملف اللي العامل بيحفظه، وبتتبدّل مع كل تحسين، وكاش HTTP كفاية. */
+  
+ 
   if (url.pathname.indexOf('/media/') === 0) { return; }
 
   if (isPrivate(url.pathname)) {
-    /* صفحة إدارة: مش بتتحفظ، وملفاتها بتروح للشبكة على طول. لكن لو الزائر
-       فتحها والنت مقطوع، بنقول له الحقيقة بدل صفحة خطأ المتصفح. */
+    
+ 
     if (req.mode === 'navigate' || req.destination === 'document') {
       event.respondWith(fetch(req).catch(function () { return offlinePage(); }));
     }
     return;
   }
 
-  /* أي خطأ غير متوقّع في المعالجة ما يسيبش الطلب معلّق: بنرجع للشبكة
-     مباشرة (أو لصفحة «لا يوجد اتصال» لو كان تنقّلًا). */
+  
+ 
   if (req.mode === 'navigate' || req.destination === 'document') {
     event.respondWith(pageResponse(req, url).catch(function () { return offlinePage(); }));
     return;
@@ -230,10 +230,10 @@ function isPrivate(path) {
   return false;
 }
 
-/* صفحة: الشبكة الأول، وبعدها المحفوظ، وبعدها offline.html. */
+ 
 async function pageResponse(req, url) {
   var net = fetch(req);
-  net.catch(function () { }); /* من غير كده يبقى rejection غير مُعالَج */
+  net.catch(function () { });  
 
   var first = await Promise.race([
     net.then(function (res) { return { res: res }; }, function (err) { return { err: err }; }),
@@ -243,12 +243,12 @@ async function pageResponse(req, url) {
   if (first && first.res) {
     var res = first.res;
     if (res.ok) {
-      /* صفحات HTML ما بتتحفظش في كاش «شافه قبل كده»: القشرة بتتغيّر مع كل
-         نشر، ولو رجّعناها من الكاش المستخدم بيشوف ناڤ قديم. */
+      
+ 
       if (req.mode !== 'navigate') { await keep(SEEN_CACHE, req, res.clone()); }
       return res;
     }
-    /* 404 من الخادم: صفحة 404 الحقيقية للموقع، مش صفحتنا. */
+     
     if (res.status === 404) { return res; }
     var savedOnError = await savedPage(url);
     return savedOnError || res;
@@ -259,8 +259,8 @@ async function pageResponse(req, url) {
 
   if (first && first.err) { return offlinePage(); }
 
-  /* مهلة خلصت والشبكة لسه بتحاول (نت بطيء مش مقطوع): بنستنّى الشبكة بدل
-     ما نقول للزائر «لا يوجد اتصال» وهو متّصل. */
+  
+ 
   try {
     var late = await net;
     if (late && late.ok) {
@@ -268,11 +268,11 @@ async function pageResponse(req, url) {
       return late;
     }
     if (late) { return late; }
-  } catch (e) { /* الشبكة سقطت فعلاً */ }
+  } catch (e) {   }
   return offlinePage();
 }
 
-/* ملف ثابت: الشبكة الأول بمهلة أقصر، وبعدها المحفوظ. */
+ 
 async function fileResponse(req, url) {
   var net = fetch(req);
   net.catch(function () { });
@@ -305,10 +305,10 @@ async function fileResponse(req, url) {
   } catch (e) { return Response.error(); }
 }
 
-/* ---------- القراءة من المحفوظ ---------- */
+ 
 
-/* الصفحة ممكن تكون محفوظة بأكثر من صورة للمسار نفسه:
-   /quran و/quran.html (Pages يحوّل الثاني للأول)، و/ و/index.html. */
+
+ 
 function pageKeys(url) {
   var keys = [url.href];
   var path = url.pathname;
@@ -346,7 +346,7 @@ async function savedFile(url) {
   return (await seen.match(url.href)) || (await core.match(url.href));
 }
 
-/* ---------- الحفظ ---------- */
+ 
 
 function storable(res) {
   if (!res || !res.ok) { return false; }
@@ -361,13 +361,13 @@ function isQuranData(url) {
   return url && url.pathname.slice(-QURAN_DATA.length - 1) === '/' + QURAN_DATA;
 }
 
-/* نصّ المصحف بيتحفظ في كاش النواة، من غير trim: هو مش من ملفات «شافه
-   الزائر» اللي بتتمسح لما تزيد عن الحد. */
+
+ 
 async function keepQuranData(req, res) {
   try {
     var cache = await caches.open(CORE_CACHE);
     await cache.put(req, await clean(res));
-  } catch (e) { /* الحفظ مش حرج */ }
+  } catch (e) {   }
 }
 
 async function keep(name, req, res) {
@@ -375,12 +375,12 @@ async function keep(name, req, res) {
     var cache = await caches.open(name);
     await cache.put(req, await clean(res));
     await trim(cache);
-  } catch (e) { /* الحفظ مش حرج: الصفحة تشتغل عادي من غير كاش */ }
+  } catch (e) {   }
 }
 
-/* الرد بعد تحويل (Cloudflare Pages بيحوّل /x.html إلى /x) بنعيد بناءه بنفس
-   محتواه ورؤوسه قبل الحفظ. content-encoding وcontent-length بيتشالوا لأن
-   المحتوى وصلنا مفكوك الضغط أصلًا، وسيبانهم يخلي المتصفح يحاول يفكّه تاني. */
+
+
+ 
 function clean(res) {
   if (!res.redirected) { return Promise.resolve(res); }
   return res.arrayBuffer().then(function (body) {
@@ -395,8 +395,8 @@ function clean(res) {
   });
 }
 
-/* سقف بالعدد مش بالبايت: أبسط وحده كفاية عشان الكاش ما يكبرش بلا نهاية
-   مع الاستخدام الطويل. الأقدم بيتشال الأول. */
+
+ 
 async function trim(cache) {
   try {
     var keys = await cache.keys();
@@ -406,7 +406,7 @@ async function trim(cache) {
   } catch (e) { }
 }
 
-/* ---------- صفحة «لا يوجد اتصال» ---------- */
+ 
 
 async function offlinePage() {
   try {
@@ -415,7 +415,7 @@ async function offlinePage() {
     if (hit) { return hit; }
   } catch (e) { }
 
-  /* احتياطي أخير: لو الصفحة نفسها مش محفوظة، رد صغير مقروء بالعربي. */
+   
   var body = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
     '<title>لا يوجد اتصال — بنيان</title>' +
     '<body style="margin:0;background:#18232D;color:#F5F0E6;font-family:system-ui,sans-serif;' +
@@ -433,18 +433,18 @@ function wait(ms) {
   return new Promise(function (resolve) { setTimeout(resolve, ms); });
 }
 
-/* ---------- التنبيهات: تذكير الأذكار والدرس الجديد ----------
 
-   الحقيقة اللي الحل ده مبني عليها: المتصفح مفيش فيه مؤقّت بيصحّي الصفحة
-   وهي مقفولة. فاللي بيحصل إن العامل بيتنادى في أقرب لحظة يقدر يشتغل فيها:
 
-     ١) مع كل فتحة للموقع — الصفحة بتطلب فحص، والعامل بيقارن ويقرّر.
-     ٢) لو كروم سمح بفحص في الخلفية (بعد تثبيت الموقع على الشاشة)، بينادي
-        العامل من وقت للتاني لوحده.
-     ٣) والصفحة اللي فاتحة عنده مؤقّت بيطلب فحص في نفس الميعاد.
 
-   يعني التذكير بيوصل، بس مش مضمون والتطبيق مقفول من غير خادم إرسال.
-   الكلام ده مكتوب للمستخدم في صفحة الأذكار نفسها، مش مخبّى هنا. */
+
+
+
+
+
+
+
+
+ 
 
 var KEY_REMINDERS = 'https://binyan-state.invalid/reminders';
 var KEY_LESSONS = 'https://binyan-state.invalid/lessons';
@@ -469,7 +469,7 @@ async function statePut(key, value) {
     await cache.put(key, new Response(JSON.stringify(value), {
       headers: { 'Content-Type': 'application/json' }
     }));
-  } catch (e) { /* الحفظ مش حرج */ }
+  } catch (e) {   }
 }
 
 function canNotify() {
@@ -486,7 +486,7 @@ function dayKey(d) {
   return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 }
 
-/* «06:30» ← نفس اليوم بالساعة والدقيقة */
+ 
 function timeToday(at, now) {
   var m = /^(\d{1,2}):(\d{2})$/.exec(String(at || ''));
   if (!m) { return null; }
@@ -495,8 +495,8 @@ function timeToday(at, now) {
   return d;
 }
 
-/* التذكير: بيتبعت مرة واحدة في اليوم لكل موعد، ولو عدّى عليه أكتر من ست
-   ساعات بنسيبه — تنبيه «أذكار الصباح» الساعة تسعة بالليل مش تنبيه، ده إزعاج. */
+
+ 
 async function checkReminders() {
   if (!canNotify()) { return; }
   var now = new Date();
@@ -528,14 +528,14 @@ async function checkReminders() {
       slot.last = today;
       state[name] = slot;
       changed = true;
-    } catch (e) { /* المتصفح رفض العرض: نسيبها للمرة الجاية */ }
+    } catch (e) {   }
   }
 
   if (changed) { await statePut(KEY_REMINDERS, state); }
 }
 
-/* الدرس الجديد: بنقارن قائمة /api/lessons باللي شفناه قبل كده. أول مرة
-   بنسجّل اللي موجود من غير تنبيه، عشان ما نزعّجش حد بكل الدروس القديمة. */
+
+ 
 async function checkNewLessons() {
   var res;
   try {
@@ -587,14 +587,14 @@ async function checkNewLessons() {
         lang: 'ar',
         data: { url: './lessons.html' }
       });
-    } catch (e) { /* تجاهل */ }
+    } catch (e) {   }
   }
 
   await statePut(KEY_LESSONS, { ids: ids, at: Date.now() });
 }
 
-/* فحص واحد بيجمع الاتنين، وبحد أدنى بين الفحوصات عشان كل تنقّل في الموقع
-   ما يبقاش طلب شبكة. */
+
+ 
 async function runChecks(force) {
   var now = Date.now();
   if (!force) {
@@ -618,11 +618,11 @@ async function openTarget(url) {
   for (var i = 0; i < windows.length; i++) {
     var client = windows[i];
     if (String(client.url).indexOf(self.registration.scope) !== 0) { continue; }
-    try { await client.focus(); } catch (e) { /* تجاهل */ }
-    if (client.navigate) { try { await client.navigate(target); } catch (e) { /* تجاهل */ } }
+    try { await client.focus(); } catch (e) {   }
+    if (client.navigate) { try { await client.navigate(target); } catch (e) {   } }
     return;
   }
-  try { await self.clients.openWindow(target); } catch (e) { /* تجاهل */ }
+  try { await self.clients.openWindow(target); } catch (e) {   }
 }
 
 self.addEventListener('message', function (event) {
