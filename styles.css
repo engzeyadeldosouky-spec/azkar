@@ -439,6 +439,57 @@ body {
 }
 .section-note a:hover { color: var(--ivory); border-color: var(--line); }
 
+.card--names {
+  padding: clamp(0.4rem, 1.4vw, 0.8rem) clamp(0.85rem, 2.6vw, 1.3rem);
+}
+.names {
+  display: block;
+  pointer-events: auto;
+}
+.name-row {
+  border-bottom: 1px solid var(--line-soft);
+}
+.name-row:last-child { border-bottom: 0; }
+.name-row__sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0.55rem 0.15rem;
+  font-family: var(--dhikr);
+  font-size: clamp(1.06rem, 0.98rem + 0.45vw, 1.2rem);
+  line-height: 2.2;
+  color: var(--ink);
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 180ms ease;
+}
+.name-row__sum::-webkit-details-marker { display: none; }
+.name-row__sum::after {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: rotate(45deg) translateY(-0.08rem);
+  transition: transform 180ms ease;
+  opacity: 0.7;
+}
+.name-row[open] .name-row__sum { color: var(--gold); }
+.name-row[open] .name-row__sum::after { transform: rotate(-135deg) translateY(-0.08rem); }
+.name-row__text {
+  margin: 0.1rem 0 0.9rem;
+  padding: 0 0.15rem;
+  font-family: var(--dhikr);
+  font-size: 1rem;
+  line-height: 1.95;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
 .card__fadl {
   position: relative;
   z-index: 2;

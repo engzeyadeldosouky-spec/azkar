@@ -301,7 +301,60 @@
     return box;
   }
 
+  function buildNamesCard(entry, index) {
+    var card = document.createElement('article');
+    card.className = 'card card--names';
+    card.setAttribute('data-n', String(entry.n));
+
+    var body = document.createElement('div');
+    body.className = 'card__body';
+
+    var lines = String(entry.text || '').split('\n');
+    var list = document.createElement('div');
+    list.className = 'names';
+
+    for (var i = 0; i < entry.names.length; i++) {
+      var row = document.createElement('details');
+      row.className = 'name-row';
+
+      var sum = document.createElement('summary');
+      sum.className = 'name-row__sum';
+      sum.dir = 'rtl';
+      sum.lang = 'ar';
+      sum.textContent = entry.names[i];
+      row.appendChild(sum);
+
+      var mean = document.createElement('p');
+      mean.className = 'name-row__text';
+      mean.dir = 'rtl';
+      mean.lang = 'ar';
+      mean.textContent = (lines[i * 2 + 1] || '').trim();
+      row.appendChild(mean);
+
+      row.addEventListener('toggle', function () {
+        if (!this.open) { return; }
+        var open = list.querySelectorAll('details[open]');
+        for (var k = 0; k < open.length; k++) {
+          if (open[k] !== this) { open[k].open = false; }
+        }
+      });
+
+      list.appendChild(row);
+    }
+
+    body.appendChild(list);
+
+    var fadl = buildFadl(entry, state.section) || buildRefs(entry);
+    if (fadl) { body.appendChild(fadl); }
+
+    card.appendChild(body);
+    card._refs = { entry: entry, index: index, names: true };
+    return card;
+  }
+
   function buildCard(entry, index) {
+    if (entry.names && entry.names.length) { return buildNamesCard(entry, index); }
+
     var card = document.createElement('article');
     card.className = 'card';
     card.setAttribute('data-n', String(entry.n));
@@ -598,10 +651,13 @@
     var list = entries();
     var meta = SECTION_MAP[state.section];
     var note = meta && meta.note;
+    var countless = !!(meta && meta.countless);
+    var prog = document.querySelector('.progress');
+    if (prog) { prog.hidden = countless; }
     var frag = document.createDocumentFragment();
     for (var i = 0; i < list.length; i++) {
       var card = buildCard(list[i], i);
-      cards.push(card);
+      if (!(list[i].names && list[i].names.length)) { cards.push(card); }
       frag.appendChild(card);
       if (note && note.after === list[i].n) {
         var noteEl = buildNote(note);
