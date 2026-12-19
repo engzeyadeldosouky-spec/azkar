@@ -72,16 +72,16 @@ const NOTE_PAGES = [
 
 /* ملفّات ساكنة لازم تردّ 200. */
 const ASSETS = [
-  '/app.js', '/styles.css', '/data.js', '/sw.js', '/site.webmanifest',
+  '/app.min.js', '/styles.min.css', '/data.js', '/sw.js', '/site.webmanifest',
   '/robots.txt', '/sitemap.xml', '/dorar-search.js', '/he/meta.js',
   '/vendor/gsap.min.js', '/fonts/amiri-arabic-400-normal.woff2',
-  '/icon-192.png', '/lessons.js', '/quran-data.js',
+  '/icon-192.png', '/icon-maskable-512.png', '/lessons.min.js', '/quran-data.js',
   '/admin.js', '/lingua-app.js', '/lingua-theme.js', '/tarjama-app.js'
 ];
 
 /* ملفّات نقارن بايتاتها ببايتات النسخة المنشورة نفسها. */
 const BYTE_EXACT = [
-  'app.js', 'styles.css', 'sw.js', 'sitemap.xml', 'robots.txt',
+  'app.min.js', 'styles.min.css', 'sw.js', 'sitemap.xml', 'robots.txt',
   'site.webmanifest', 'dorar-search.js', 'data.js'
 ];
 

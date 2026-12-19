@@ -45,7 +45,35 @@ jobs:
             --exclude '.wrangler' \
             --exclude '*.log' \
             --exclude 'dist' \
+            --exclude 'app.js' \
+            --exclude 'hadith-lib.js' \
+            --exclude 'i18n.js' \
+            --exclude 'kutub.js' \
+            --exclude 'lessons.js' \
+            --exclude 'nav.js' \
+            --exclude 'player-bar.js' \
+            --exclude 'qibla.js' \
+            --exclude 'quran.js' \
+            --exclude 'reminders.js' \
+            --exclude 'seerah.js' \
+            --exclude 'seerah-geo.js' \
+            --exclude 'seerah-he.js' \
+            --exclude 'tilawa.js' \
+            --exclude 'styles.css' \
+            --exclude 'i18n-data.js' \
+            --exclude 'quran-tr.js' \
             ./ "$DIST_DIR/"
+
+          for src in app hadith-lib i18n kutub lessons nav player-bar qibla quran reminders seerah seerah-geo seerah-he tilawa; do
+            if [ -f "$DIST_DIR/$src.js" ]; then
+              echo "::error file=$src.js::$src.js is a source file that should not ship; the pages load $src.min.js"
+              exit 1
+            fi
+          done
+          if [ -f "$DIST_DIR/styles.css" ]; then
+            echo "::error file=styles.css::styles.css is the source sheet and should not ship; the pages load styles.min.css"
+            exit 1
+          fi
 
           # الملفّات اللي ضاعت قبل كده لمّا اتنشر مجلّد ناقص.
           test -f "$DIST_DIR/index.html" || { echo "::error file=_headers::index.html is missing from the staged site"; exit 1; }

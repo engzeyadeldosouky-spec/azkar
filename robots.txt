@@ -31,8 +31,5 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /dorar-proxy/
-Disallow: /my-voice-ai-v1.ipynb
-Disallow: /my-voice-ai-v2-speech-to-speech.ipynb
-Disallow: /my-voice-ai.zip
 
 Sitemap: https://binyan.pages.dev/sitemap.xml

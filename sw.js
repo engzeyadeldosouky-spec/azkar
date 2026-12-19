@@ -57,7 +57,6 @@ var CORE_ALL = [
   'intro.css',
   'data.js',
   'app.min.js',
-  'i18n-data.js',
   'i18n.min.js',
   'nav.min.js',
   'player-bar.min.js',
