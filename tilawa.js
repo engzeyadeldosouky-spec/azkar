@@ -774,6 +774,11 @@
     updateMediaSession();
     startTicker();
     try { document.dispatchEvent(new Event('binyan-audio-playing')); } catch (e) {}
+    try {
+      document.dispatchEvent(new CustomEvent('binyan:tilawa', {
+        detail: { playing: true, surah: state.surah, name: surahName(state.surah) }
+      }));
+    } catch (e) {}
   });
   document.addEventListener('binyan-pause-audio', function () { pause(); });
   audio.addEventListener('pause', function () {
@@ -782,6 +787,7 @@
     paintPlayButton();
     stopTicker();
     paintTime();
+    try { document.dispatchEvent(new CustomEvent('binyan:tilawa', { detail: { playing: false } })); } catch (e) {}
   });
   function onMetadata() {
     if (pendingSeek && isFinite(audio.duration)) {

@@ -44,6 +44,7 @@
   /* الآية اللي بتتلا دلوقتي (تلاوة ليها توقيت لكل آية). من غيرها الصندوق
      مش موجود خالص — مفيش حاجة نكتبها تحت الصورة. */
   var liveAyah = null;
+  var liveTilawa = false;
 
   function read(k, dflt) {
     try {
@@ -194,9 +195,9 @@
   /* الصندوق بيظهر بس لما يكون فيه آية معروفة بتتلا، ولو المستخدم قفله
      بإيده يفضل مقفول لحد ما يفتحه من المقبض. */
   function applyVisibility() {
-    var vis = !!liveAyah && !state.hidden;
+    var vis = !!(liveAyah || liveTilawa) && !state.hidden;
     root.classList.toggle('is-gone', !vis);
-    handle.classList.toggle('is-on', !!liveAyah && !!state.hidden);
+    handle.classList.toggle('is-on', !!(liveAyah || liveTilawa) && !!state.hidden);
     if (vis) {
       if (!current) { show(FIRST, true); } else { playClip(); }
     } else {
@@ -375,6 +376,13 @@
   }
 
   document.addEventListener('binyan:ayah', function (e) { setAyah(e.detail); });
+
+  function setTilawa(d) {
+    liveTilawa = !!(d && d.playing);
+    applyVisibility();
+  }
+
+  document.addEventListener('binyan:tilawa', function (e) { setTilawa(e.detail); });
 
   function build() {
     root = document.createElement('div');

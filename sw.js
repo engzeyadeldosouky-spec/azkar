@@ -71,9 +71,6 @@ var CORE_ALL = [
   'he/daily.js',
   'quran.html',
   'quran.min.js',
-  'ward.html',
-  'ward.css',
-  'ward.js',
   'tilawa.min.js',
 
   'minshawi.html',
