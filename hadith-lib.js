@@ -204,7 +204,7 @@
     body.appendChild(p);
 
     var meta = el('div', 'hcard__meta');
-    var g = el('span', 'hcard__grade', T(grade));
+    var g = el('span', 'hcard__grade', T(gradeCat(grade)));
     g.title = T('حكم المحدث');
     meta.appendChild(g);
     if (takhrij) {
@@ -218,7 +218,7 @@
 
     if (sch && sch.length) {
       var box = el('div', 'he__scholars');
-      box.appendChild(el('p', 'he__scholars-h', T('درجات العلماء في مكتبتنا السابقة') + (sch.length > 1 ? ' (' + sch.length + ')' : '')));
+      box.appendChild(el('p', 'he__scholars-h', T('درجات العلماء') + (sch.length > 1 ? ' (' + sch.length + ')' : '')));
       for (var i = 0; i < sch.length; i++) {
         var s = sch[i];
         var line = el('p', 'he__scholar');
@@ -250,6 +250,7 @@
     det('الشرح', expl);
     det('الفوائد', ben);
     det('معاني الكلمات', wm);
+    det('الحكم بنصّه', grade);
 
     var a = el('a', 'he__link', T('صفحة الحديث في Hadeethenc'));
     a.href = link;
@@ -278,9 +279,7 @@
     tt.dir = 'rtl'; tt.lang = 'ar';
     btn.appendChild(tt);
     if (row[2]) {
-      var chip = el('span', 'hcard__grade', T(row[2]));
-      /* الدرجة الطويلة كانت بتختفي من البطاقة؛ بقت تظهر كسطر كامل تحتها. */
-      if (bare(row[2]).length > 20) { chip.className = 'hcard__grade is-long'; }
+      var chip = el('span', 'hcard__grade', T(gradeCat(row[2])));
       btn.appendChild(chip);
     }
     var body = el('div', 'he__body');

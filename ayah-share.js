@@ -319,7 +319,7 @@
     audio.src = rec.base + pad3(cur.surah) + pad3(cur.ayah) + '.mp3';
     var p = audio.play();
     if (p && p.catch) {
-      p.catch(function () { setMsg('تعذّر تشغيل الآية. جرّب تاني أو غيّر القارئ.'); });
+      p.catch(function () { setMsg('المتصفح منع التشغيل التلقائي. اضغط على القارئ لتشغيل الآية.'); });
     }
   }
 

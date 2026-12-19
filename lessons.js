@@ -778,6 +778,14 @@
       var label = on ? 'الإدارة' : 'تغيير الكود';
       change.textContent = T(label);
       change.setAttribute('data-i18n', label);
+      if (on) {
+        change.style.display = 'none';
+        fetch('/api/admin/session', { credentials: 'same-origin' }).then(function (r) {
+          if (r.ok) { change.style.display = ''; }
+        }).catch(function () { });
+      } else {
+        change.style.display = '';
+      }
     }
     /* دخول كود الدروس بيفضل موجود كزرّ لوحده، عشان اللي معاه كود لدروس
        لسه مقفولة يلاقي طريقه. «الإدارة» بقت للوحة التحكم. */
