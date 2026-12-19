@@ -5518,7 +5518,13 @@ window.ADHKAR_DATA = {
     "key": "cat25",
     "title": "أسماء الله الحسنى",
     "n": 2,
-    "src": "https://www.islambook.com/ar/azkr/25"
+    "src": "https://www.islambook.com/ar/azkr/25",
+    "note": {
+     "after": 1,
+     "text": "العدد تسعة وتسعون ثابت في الصحيحين. أما سرد الأسماء بهذا الترتيب فهو ترتيب الترمذي، وإسناده ضعيف، وعدّه أهل العلم مُدرجًا في الحديث لا من كلام النبي ﷺ. و«إحصاؤها» معرفتها والعمل بها، لا مجرد عدّها.",
+     "link": "https://www.islamweb.net/ar/fatwa/222880/",
+     "linkLabel": "المصدر"
+    }
    },
    {
     "key": "cat27",

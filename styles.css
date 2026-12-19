@@ -419,6 +419,26 @@ body {
 }
 
  
+.section-note {
+  margin: 0;
+  padding: 0 clamp(0.2rem, 1.6vw, 0.55rem);
+  font-family: var(--ui);
+  font-size: 0.76rem;
+  line-height: 1.95;
+  color: var(--ink-faint);
+  text-align: start;
+  text-wrap: pretty;
+}
+.section-note a {
+  display: inline-block;
+  margin-inline-start: 0.1rem;
+  padding: 0.28rem 0.1rem;
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-gold);
+}
+.section-note a:hover { color: var(--ivory); border-color: var(--line); }
+
 .card__fadl {
   position: relative;
   z-index: 2;

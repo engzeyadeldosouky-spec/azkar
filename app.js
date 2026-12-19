@@ -574,15 +574,39 @@
     elDone.hidden = !(t.entries > 0 && t.completed === t.entries);
   }
 
+  function buildNote(note) {
+    if (!note || !note.text) { return null; }
+    var p = document.createElement('p');
+    p.className = 'section-note';
+    p.dir = 'rtl';
+    p.lang = 'ar';
+    p.appendChild(document.createTextNode(note.text + ' '));
+    if (note.link) {
+      var a = document.createElement('a');
+      a.href = note.link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = note.linkLabel || 'المصدر';
+      p.appendChild(a);
+    }
+    return p;
+  }
+
   function render() {
     panel.textContent = '';
     cards = [];
     var list = entries();
+    var meta = SECTION_MAP[state.section];
+    var note = meta && meta.note;
     var frag = document.createDocumentFragment();
     for (var i = 0; i < list.length; i++) {
       var card = buildCard(list[i], i);
       cards.push(card);
       frag.appendChild(card);
+      if (note && note.after === list[i].n) {
+        var noteEl = buildNote(note);
+        if (noteEl) { frag.appendChild(noteEl); }
+      }
     }
     panel.appendChild(frag);
     panel.setAttribute('aria-labelledby', document.getElementById('tab-' + state.section) ? 'tab-' + state.section : 'tab-sections');
