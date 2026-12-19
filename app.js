@@ -1110,7 +1110,6 @@
 
   function setView(view) {
     if (ensureDay()) { paintAll(); }
-    wirePreviewBar();
     if (!isView(view)) { return; }
     state.view = view;
     var section = hasSection(view);
