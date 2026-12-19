@@ -1191,6 +1191,7 @@
   function setView(view) {
     if (ensureDay()) { paintAll(); }
     if (!isView(view)) { return; }
+    var moved = state.view !== view;
     state.view = view;
     var section = hasSection(view);
     if (section) { state.section = view; }
@@ -1228,6 +1229,9 @@
       paintViewHead();
       render();
     }
+
+     
+    if (moved) { window.scrollTo(0, 0); }
   }
 
   for (var i = 0; i < tabs.length; i++) {
