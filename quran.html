@@ -57,6 +57,27 @@
     </nav>
   </header>
 
+  <section class="qsearch" id="qsearch" aria-labelledby="qsearch-title">
+    <h2 class="sr-only" id="qsearch-title">البحث في القرآن</h2>
+    <form class="qsearch__form" id="qform" role="search">
+      <input class="qsearch__input" id="qinput" type="search" placeholder="ابحث عن آية…" aria-label="ابحث في القرآن" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button class="qsearch__go" type="submit">بحث</button>
+    </form>
+    <button class="qsearch__toggle" id="qadvbtn" type="button" aria-expanded="false" aria-controls="qadv">بحث متقدم</button>
+    <div class="qsearch__adv" id="qadv" hidden>
+      <label class="field"><span class="field__label">السورة</span><select class="field__input" id="qsurah"></select></label>
+      <label class="field"><span class="field__label">الجزء</span><select class="field__input" id="qjuz"></select></label>
+      <fieldset class="qsearch__modes">
+        <legend class="field__label">طريقة البحث</legend>
+        <label class="qsearch__mode"><input type="radio" name="qmode" value="phrase" checked><span>جملة كما هي</span></label>
+        <label class="qsearch__mode"><input type="radio" name="qmode" value="word"><span>أي كلمة</span></label>
+      </fieldset>
+    </div>
+  </section>
+
+  <p class="qsearch__status" id="qstatus" hidden aria-live="polite"></p>
+  <ol class="qresults" id="qresults" hidden aria-label="نتائج البحث"></ol>
+
   <section class="resume" id="resume" hidden>
     <p class="resume__label" id="resume-label"></p>
     <a class="ghost resume__btn" id="resume-btn" href="#" data-i18n="متابعة القراءة">متابعة القراءة</a>
