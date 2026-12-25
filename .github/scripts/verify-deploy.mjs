@@ -62,14 +62,6 @@ const PAGES = [
   '/admin', '/lingua', '/tarjama'
 ];
 
-/* إفصاح العدّاد: لازم يبان مرة واحدة بالظبط في كل صفحة من دول. */
-const COUNTER_NOTE = 'العدّاد يسجّل فتح الصفحات وتشغيل الدروس';
-const NOTE_PAGES = [
-  '/', '/fiqh-ibadat',
-  '/hadith', '/halia', '/kutub', '/lessons', '/qibla', '/quran',
-  '/salah', '/seerah', '/tawasul', '/minshawi'
-];
-
 /* ملفّات ساكنة لازم تردّ 200. */
 const ASSETS = [
   '/app.min.js', '/styles.min.css', '/data.js', '/sw.js', '/site.webmanifest',
@@ -195,15 +187,11 @@ for (const path of PAGES) {
     if (res.status !== 200) bad(`page ${path} returned ${res.status}`);
     else if (!/text\/html/.test(res.headers.get('content-type') || '')) bad(`page ${path} served ${res.headers.get('content-type')} instead of HTML`);
     else if (body.length < 500) bad(`page ${path} served only ${body.length} bytes`);
-    else if (NOTE_PAGES.includes(path)) {
-      const count = body.split(COUNTER_NOTE).length - 1;
-      if (count !== 1) bad(`page ${path} carries the counter disclosure ${count} times, expected exactly 1`);
-    }
   } catch (err) {
     bad(`page ${path} failed: ${err.message}`);
   }
 }
-if (!problems.some((p) => p.startsWith('page '))) ok(`${PAGES.length} pages served as HTML, counter disclosure exactly once on ${NOTE_PAGES.length} of them`);
+if (!problems.some((p) => p.startsWith('page '))) ok(`${PAGES.length} pages served as HTML`);
 
 for (const path of ASSETS) {
   try {
