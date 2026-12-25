@@ -66,8 +66,8 @@ const PAGES = [
 const COUNTER_NOTE = 'العدّاد يسجّل فتح الصفحات وتشغيل الدروس';
 const NOTE_PAGES = [
   '/', '/fiqh-ibadat',
-  '/hadith', '/halia', '/kutub', '/lessons', '/qibla', '/quran',
-  '/salah', '/seerah', '/tawasul'
+  '/hadith', '/halia', '/kutub', '/lessons', '/qibla', '/quran', '/minshawi',
+  '/salah', '/seerah', '/tawasul', '/minshawi'
 ];
 
 /* ملفّات ساكنة لازم تردّ 200. */
