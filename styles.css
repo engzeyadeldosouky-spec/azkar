@@ -202,14 +202,13 @@ body {
   margin-top: clamp(1.35rem, 3vw, 1.9rem);
   padding: 0.3rem;
   border: 1px solid var(--line-soft);
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: center;
   border-radius: 1.6rem;
   background: rgba(52, 73, 94, 0.30);
   backdrop-filter: blur(2px);
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: visible;
   scroll-snap-type: x proximity;
   scroll-padding-inline: 0.3rem;
   overscroll-behavior-x: contain;
@@ -3590,3 +3589,7 @@ html[lang="ar"] .sections__divider { letter-spacing: 0; }
 
  
 .card__text--lines { white-space: pre-line; }
+
+.switch { gap: 0.14rem; }
+.switch .switch__btn { padding: 0.36rem 0.52rem; font-size: 0.72rem; min-height: 40px; }
+.switch .switch__soon { font-size: 0.5rem; }
