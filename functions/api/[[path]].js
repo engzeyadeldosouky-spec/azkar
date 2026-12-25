@@ -54,6 +54,10 @@ var LESSONS_PATH = '/api/lessons';
 var ADMIN_PATH = '/api/admin';
 var MNSH_TIMINGS_PATH = '/api/mnsh/timings';
 var SESSION_AGE = 365 * 24 * 60 * 60;
+var ADMIN_AGE = 12 * 60 * 60;
+var RATE_WINDOW = 15 * 60;
+var ADMIN_RATE_MAX = 8;
+var LESSONS_RATE_MAX = 20;
 
 function json(body, status, extra) {
   var headers = {
@@ -222,6 +226,28 @@ function adminPing(code) {
    نفسه في كل طلب إداري، فالدالة لازم تعرفه عشان تحقنه. لو خزّنّاه سرًّا في
    إعدادات المشروع يبقى عندنا نسختين من السر لازم يتغيّروا مع بعض. الكوكي
    HttpOnly + SameSite=Strict + Path=/api/admin، فالصفحة ما تقراهاش. */
+function limited(context, bucket, max, run) {
+  var env = (context && context.env) || {};
+  var kv = env.RATE;
+  var request = context.request;
+  if (!kv || !request) { return run(); }
+  var ip = String(request.headers.get('CF-Connecting-IP') || '').trim();
+  if (!ip) { return run(); }
+  var key = 'rl:' + bucket + ':' + ip;
+  return kv.get(key).then(function (raw) {
+    var n = Number(raw || 0);
+    if (n >= max) {
+      return json({ ok: false, error: 'too_many_attempts' }, 429, { 'Retry-After': String(RATE_WINDOW) });
+    }
+    return kv.put(key, String(n + 1), { expirationTtl: RATE_WINDOW }).then(function () { return run(); }).then(function (res) {
+      if (res && res.status === 200) {
+        return kv.delete(key).then(function () { return res; }, function () { return res; });
+      }
+      return res;
+    });
+  }).catch(function () { return run(); });
+}
+
 function adminLogin(request) {
   return readJson(request).then(function (body) {
     if (body === null) { return json({ ok: false, error: 'bad_body' }, 400); }
@@ -230,7 +256,7 @@ function adminLogin(request) {
     return adminPing(code).then(function (out) {
       if (!out.ok) { return json({ ok: false, error: 'invalid_code' }, 401); }
       return json({ ok: true }, 200, {
-        'Set-Cookie': cookieLine(ADMIN_COOKIE, encodeURIComponent(code), ADMIN_PATH, SESSION_AGE, 'Strict')
+        'Set-Cookie': cookieLine(ADMIN_COOKIE, encodeURIComponent(code), ADMIN_PATH, ADMIN_AGE, 'Strict')
       });
     });
   });
@@ -505,13 +531,13 @@ export function onRequest(context) {
 
   var run;
   if (path === LESSONS_PATH && method === 'GET') { run = lessonsCatalog(request); }
-  else if (path === LESSONS_PATH + '/session' && method === 'POST') { run = lessonsLogin(request); }
+  else if (path === LESSONS_PATH + '/session' && method === 'POST') { run = limited(context, 'lessons', LESSONS_RATE_MAX, function () { return lessonsLogin(request); }); }
   else if (path === LESSONS_PATH + '/session' && method === 'GET') {
     var token = cookieValue(request, LESSONS_COOKIE);
     return json({ ok: !!token }, 200);
   } else if (path === LESSONS_PATH + '/session' && method === 'DELETE') {
     return json({ ok: true }, 200, { 'Set-Cookie': clearLine(LESSONS_COOKIE, LESSONS_PATH) });
-  } else if (path === ADMIN_PATH + '/session' && method === 'POST') { run = adminLogin(request); }
+  } else if (path === ADMIN_PATH + '/session' && method === 'POST') { run = limited(context, 'admin', ADMIN_RATE_MAX, function () { return adminLogin(request); }); }
   else if (path === ADMIN_PATH + '/session' && method === 'GET') { run = adminSession(request); }
   else if (path === ADMIN_PATH + '/session' && method === 'DELETE') {
     return json({ ok: true }, 200, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
