@@ -252,3 +252,18 @@ html.bk-full .bk__fs { background: rgba(214, 178, 96, 0.2); }
 }
 html.bk-full .bk__jump { margin-bottom: 0.3rem; }
 html.bk-full .bk__ix { background: rgba(255, 255, 255, 0.09); }
+
+.hl__pdf {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  align-self: flex-start; margin-top: 0.35rem; min-height: 44px;
+  padding: 0.55rem 0.9rem; border-radius: 0.6rem;
+  border: 1px solid rgba(197, 164, 109, 0.4);
+  background: rgba(197, 164, 109, 0.07);
+  color: var(--ivory, #f4efe6); text-decoration: none;
+  font-family: var(--ui, system-ui, sans-serif); font-size: 0.78rem;
+}
+.hl__pdf:hover, .hl__pdf:focus-visible {
+  border-color: rgba(197, 164, 109, 0.78); background: rgba(197, 164, 109, 0.14);
+}
+.hl__pdf-ico { width: 1.05rem; height: 1.05rem; flex: none; color: #c5a46d; }
+.hl__pdf-meta { color: var(--ink-faint, #9b9384); font-size: 0.7rem; }

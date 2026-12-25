@@ -31,7 +31,7 @@
  
 'use strict';
 
-var VERSION = '12';
+var VERSION = '13';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -204,6 +204,7 @@ self.addEventListener('fetch', function (event) {
   
  
   if (url.pathname.indexOf('/media/') === 0) { return; }
+  if (url.pathname.indexOf('/pdf/') === 0) { return; }
 
   if (isPrivate(url.pathname)) {
     

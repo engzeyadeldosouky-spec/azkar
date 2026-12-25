@@ -76,7 +76,8 @@ const ASSETS = [
   '/robots.txt', '/sitemap.xml', '/dorar-search.js', '/he/meta.js',
   '/vendor/gsap.min.js', '/fonts/amiri-arabic-400-normal.woff2',
   '/icon-192.png', '/icon-maskable-512.png', '/lessons.min.js', '/quran-data.js',
-  '/admin.js', '/lingua-app.js', '/lingua-theme.js', '/tarjama-app.js'
+  '/admin.js', '/lingua-app.js', '/lingua-theme.js', '/tarjama-app.js',
+  '/pdf/fiqh-ibadat.pdf', '/pdf/halia.pdf'
 ];
 
 /* ملفّات نقارن بايتاتها ببايتات النسخة المنشورة نفسها. */
