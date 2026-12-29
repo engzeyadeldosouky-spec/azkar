@@ -537,6 +537,46 @@
     } catch (e) {   }
   }
 
+  /* كارت الإتمام: بيطلع من ورا كارت الذكر لما العدّ يخلص.
+     مرة واحدة بس لكل كارت، وما بيطلعش تاني بعد إعادة التحميل لأن العدّ محفوظ. */
+  function revealDone(card) {
+    if (!card || card.dataset.revealed === '1') { return; }
+    card.dataset.revealed = '1';
+    var box = document.createElement('div');
+    box.className = 'reveal';
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<p class="reveal__text">تمّ الذكر</p>' +
+      '<button class="reveal__next" type="button">الذكر اللي بعده</button>';
+    card.parentNode.insertBefore(box, card.nextSibling);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        box.classList.add('is-in');
+        try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        catch (e) { try { box.scrollIntoView(false); } catch (e2) { } }
+      });
+    });
+    var gone = false;
+    function hide() {
+      if (gone) { return; }
+      gone = true;
+      box.classList.remove('is-in');
+      window.removeEventListener('scroll', hide);
+      setTimeout(function () { if (box.parentNode) { box.parentNode.removeChild(box); } }, 320);
+    }
+    box.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.reveal__next') : null;
+      if (btn) {
+        var next = card.nextElementSibling;
+        while (next && (next.classList.contains('reveal') || next.hidden)) { next = next.nextElementSibling; }
+        if (next && next.scrollIntoView) {
+          try { next.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { next.scrollIntoView(); }
+        }
+      }
+      hide();
+    });
+    setTimeout(function () { if (!gone) { window.addEventListener('scroll', hide, { passive: true }); } }, 700);
+  }
+
   function bump(entry, card) {
     if (ensureDay()) { paintAll(); }
     var d = doneFor(entry.n);
@@ -552,7 +592,8 @@
     void card.offsetWidth;
     card.classList.add('pulse');
      
-    if (left === 0) { advanceFrom(card); }
+    /* الكارت بيقوم بدور الانتقال للذكر اللي بعده، فما بنعملش تمرير أوتوماتيك */
+    if (left === 0) { revealDone(card); }
   }
 
   
