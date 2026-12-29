@@ -61,12 +61,13 @@ function chromeBinary() {
 const STATE = `(() => {
   const shown = (el) => !!el && !el.hidden && el.getBoundingClientRect().height > 1 &&
     getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
-  const tabs = Array.from(document.querySelectorAll('.switch__btn[data-view]'));
+  const tabs = Array.from(document.querySelectorAll('.tabbar__tab[data-view], .sheet__tile[data-view]'));
   const active = document.activeElement;
   return {
     tabs: tabs.map((t) => ({
       view: t.getAttribute('data-view'),
       id: t.id,
+      visible: shown(t),
       selected: t.getAttribute('aria-selected'),
       controls: t.getAttribute('aria-controls') || '',
       panelExists: !!document.getElementById(t.getAttribute('aria-controls') || '')
@@ -77,7 +78,7 @@ const STATE = `(() => {
     cards: document.querySelectorAll('#panel .card').length,
     selected: tabs.filter((t) => t.getAttribute('aria-selected') === 'true').map((t) => t.getAttribute('data-view')),
     activeId: active ? (active.id || active.tagName) : null,
-    activeIsTab: !!(active && active.matches && active.matches('.switch__btn[data-view]')),
+    activeIsTab: !!(active && active.matches && active.matches('.tabbar__tab[data-view], .sheet__tile[data-view]')),
     hash: location.hash
   };
 })()`;
@@ -233,6 +234,7 @@ async function main() {
 
     /* 3. أسهم الكيبورد على كل تبويب */
     for (const tab of state.tabs) {
+      if (!tab.visible) { ok('tab ' + tab.view + ' is inside the closed «المزيد» sheet; arrow keys skip it'); continue; }
       for (const [name, vk] of [['ArrowLeft', 37], ['ArrowRight', 39]]) {
         /* نبدأ من التبويب نفسه في كل ضغطة، وإلا السهم ممكن يعدّي على «النهاردة»
            من غير ما يلمسها الفحص. */

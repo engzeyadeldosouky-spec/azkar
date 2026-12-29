@@ -1,70 +1,72 @@
- 
+/* شريط التنقّل السفلي وورقة «المزيد».
+   الشريط نفسه مكتوب في HTML كل صفحة (عشان يظهر من غير وميض)،
+   والملف ده بيتولّى فتح الورقة وقفلها، وحفظ موضع التركيز. */
 (function () {
   'use strict';
 
-   
-  function updateFade(nav) {
-    var max = nav.scrollWidth - nav.clientWidth;
-    var pos = Math.abs(nav.scrollLeft);
-    nav.classList.toggle('is-start', pos < 1);
-    nav.classList.toggle('is-end', pos >= max - 1);
+  var bar = document.querySelector('.tabbar');
+  var sheet = document.getElementById('more-sheet');
+  var more = document.getElementById('tab-more');
+  if (!bar || !sheet || !more) { return; }
+
+  var lastFocus = null;
+  var hideTimer = null;
+
+  function isOpen() { return sheet.classList.contains('is-open'); }
+
+  function open() {
+    if (isOpen()) { return; }
+    clearTimeout(hideTimer);
+    lastFocus = document.activeElement;
+    sheet.hidden = false;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        sheet.classList.add('is-open');
+        document.body.classList.add('is-sheet-open');
+        more.setAttribute('aria-expanded', 'true');
+        var first = sheet.querySelector('.sheet__tile');
+        if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+      });
+    });
   }
 
-  function inView(nav, el) {
-    var nr = nav.getBoundingClientRect();
-    var ar = el.getBoundingClientRect();
-    return ar.left >= nr.left - 1 && ar.right <= nr.right + 1;
-  }
-
-  function centerActive() {
-    var nav = document.querySelector('.switch');
-    if (!nav) { return; }
-    
- 
-    var overflows = nav.scrollWidth > nav.clientWidth + 1;
-    nav.classList.toggle('is-scroll', overflows);
-    if (!overflows) { return; }
-    updateFade(nav);
-    var active = nav.querySelector('[aria-current="page"], [aria-selected="true"]');
-    if (!active) { return; }
-    if (inView(nav, active)) { return; }
-    var nr = nav.getBoundingClientRect();
-    var ar = active.getBoundingClientRect();
-    var delta = (ar.left - nr.left) - (nr.width - ar.width) / 2;
-    var before = nav.scrollLeft;
-    nav.scrollLeft = before + delta;
-     
-    if (!inView(nav, active)) {
-      nav.scrollLeft = before - delta;
+  function close(restoreFocus) {
+    if (!isOpen()) { return; }
+    sheet.classList.remove('is-open');
+    document.body.classList.remove('is-sheet-open');
+    more.setAttribute('aria-expanded', 'false');
+    if (restoreFocus !== false && lastFocus && lastFocus.focus) {
+      try { lastFocus.focus({ preventScroll: true }); } catch (e) { lastFocus.focus(); }
     }
+    hideTimer = setTimeout(function () {
+      if (!isOpen()) { sheet.hidden = true; }
+    }, 300);
   }
 
-  var timer = null;
-  function later() {
-    clearTimeout(timer);
-    timer = setTimeout(centerActive, 80);
-  }
+  more.addEventListener('click', function () {
+    if (isOpen()) { close(); } else { open(); }
+  });
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', centerActive);
-  } else {
-    centerActive();
-  }
-  window.addEventListener('load', centerActive);
-   
-  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-    document.fonts.ready.then(function () { centerActive(); });
-  }
-  window.addEventListener('resize', later);
-  document.addEventListener('scroll', function (e) {
-    var el = e.target;
-    if (el && el.classList && el.classList.contains('switch')) { updateFade(el); }
-  }, true);
-  document.addEventListener('click', function (e) {
-    var el = e.target;
-    while (el && el !== document) {
-      if (el.classList && el.classList.contains('lang__btn')) { later(); return; }
-      el = el.parentNode;
-    }
-  }, true);
+  sheet.addEventListener('click', function (ev) {
+    var el = ev.target;
+    if (!el || !el.closest) { return; }
+    if (el.closest('[data-sheet-close]')) { close(); return; }
+    var tile = el.closest('.sheet__tile');
+    if (tile && tile.tagName === 'BUTTON') { close(false); }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (!isOpen()) { return; }
+    if (ev.key === 'Escape' || ev.key === 'Esc') { ev.preventDefault(); close(); return; }
+    if (ev.key !== 'Tab') { return; }
+    var items = sheet.querySelectorAll('.sheet__tile');
+    if (!items.length) { return; }
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  });
+
+  /* لو الصفحة اتغيّرت بالتنقّل داخل نفس المستند، اقفل الورقة */
+  window.addEventListener('hashchange', function () { close(false); });
 })();

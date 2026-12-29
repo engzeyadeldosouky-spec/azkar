@@ -26,7 +26,7 @@
   var state = { view: 'morning', section: 'morning', counts: {}, day: null };
 
   var panel = document.getElementById('panel');
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.switch__btn[data-view]'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabbar__tab[data-view], .sheet__tile[data-view]'));
   var todayPanel = document.getElementById('today-panel');
   var adhkarView = document.getElementById('adhkar-view');
   var sectionsView = document.getElementById('sections-view');
@@ -60,7 +60,11 @@
  
   function tabViews() {
     var views = [];
-    for (var i = 0; i < tabs.length; i++) { views.push(tabs[i].getAttribute('data-view')); }
+    for (var i = 0; i < tabs.length; i++) {
+      /* التبويبات اللي جوه ورقة «المزيد» وهي مقفولة مش بتتنقّل بالسهم */
+      if (!tabs[i].getClientRects().length) { continue; }
+      views.push(tabs[i].getAttribute('data-view'));
+    }
     return views;
   }
 
@@ -1199,15 +1203,18 @@
 
     
  
+    /* التبويب النشط في الشريط السفلي: قسم الأذكار (صباح/مساء) أو الأقسام.
+       تبويب الأذكار في الشريط بيفضل مضيء في الصباح والمساء الاتنين،
+       والورقة بتوضّح القسم اللي انت فيه. */
     var mark = (view === 'morning' || view === 'evening') ? view
              : (section || HUBS[view] ? 'sections' : null);
+    var adhkarOn = (view === 'morning' || view === 'evening');
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
       var on = mark !== null && t.getAttribute('data-view') === mark;
       t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.setAttribute('tabindex', on ? '0' : '-1');
+      if (t.getAttribute('data-view') === 'morning') { t.classList.toggle('is-on', adhkarOn); }
     }
-    if (mark === null && tabs.length) { tabs[0].setAttribute('tabindex', '0'); }
 
     if (todayPanel) { todayPanel.hidden = view !== 'today'; }
     if (sectionsView) { sectionsView.hidden = view !== 'sections'; }

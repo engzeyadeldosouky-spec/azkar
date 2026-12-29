@@ -34,24 +34,31 @@
 <link rel="stylesheet" href="minshawi.css">
   <link rel="stylesheet" href="float-video.css">
 </head>
-<body>
+<body class="has-tabbar">
+<nav class="tabbar" aria-label="أقسام الموقع">
+  <div class="tabbar__inner">
+    <span class="tabbar__tab tabbar__tab--soon" aria-disabled="true"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.3 7.9 4.7 4.6 4.7v12.2c3.3 0 5.6.6 7.4 1.9 1.8-1.3 4.1-1.9 7.4-1.9V4.7c-3.3 0-5.6.6-7.4 1.9Z"/><path d="M12 6.6v12.2"/></svg><span class="tabbar__label" data-i18n="ورد">ورد</span><span class="tabbar__soon">قريبًا</span></span><a class="tabbar__tab" href="index.html#morning"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.4 18.4h17.2"/><path d="M7 18.4a5 5 0 0 1 10 0"/><path d="M12 4.4v2.4"/><path d="M5.6 7.9l1.6 1.6"/><path d="M18.4 7.9l-1.6 1.6"/></svg><span class="tabbar__label" data-i18n="أذكار الصباح">أذكار الصباح</span></a><a class="tabbar__tab" href="quran.html"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 4.2h9.4a2.4 2.4 0 0 1 2.4 2.4v13.2H8.8a2.4 2.4 0 0 1-2.4-2.4Z"/><path d="M6.4 17.4h11.8"/><path d="M9.4 4.2v6.4l2.1-1.6 2.1 1.6V4.2"/></svg><span class="tabbar__label" data-i18n="المصحف">المصحف</span></a><a class="tabbar__tab" href="index.html#sections"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.6" y="3.6" width="7" height="7" rx="1.7"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.7"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.7"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.7"/></svg><span class="tabbar__label" data-i18n="الأقسام">الأقسام</span></a><button class="tabbar__tab" type="button" id="tab-more" aria-expanded="false" aria-controls="more-sheet" aria-current="page"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.2" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.8" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg><span class="tabbar__label">المزيد</span></button>
+  </div>
+</nav>
+
+<div class="sheet" id="more-sheet" hidden>
+  <div class="sheet__scrim" data-sheet-close></div>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="sheet-title">المزيد</h2>
+      <p class="sheet__sub">ثمانية أبواب</p>
+    </div>
+    <div class="sheet__grid">
+      <a class="sheet__tile" href="salah.html"><svg class="sheet__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.3V12l3.3 2"/></svg><span class="sheet__tile-label" data-i18n="مواقيت الصلاة">مواقيت الصلاة</span></a><a class="sheet__tile" href="qibla.html"><svg class="sheet__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><path d="M15.4 8.6l-2.1 5.1-5.1 2.1 2.1-5.1Z"/></svg><span class="sheet__tile-label" data-i18n="القبلة">القبلة</span></a><a class="sheet__tile" href="None"><svg class="sheet__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.9 14.3A8.3 8.3 0 0 1 9.7 4.1 8.5 8.5 0 1 0 19.9 14.3Z"/></svg><span class="sheet__tile-label" data-i18n="أذكار المساء">أذكار المساء</span></a><a class="sheet__tile" href="minshawi" aria-current="page"><svg class="sheet__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.6 14.4v-2.2a7.4 7.4 0 0 1 14.8 0v2.2"/><rect x="2.9" y="13.4" width="3.6" height="6.1" rx="1.7"/><rect x="17.5" y="13.4" width="3.6" height="6.1" rx="1.7"/></svg><span class="sheet__tile-label" data-i18n="المنشاوي">المنشاوي</span></a><a class="sheet__tile" href="lessons.html"><svg class="sheet__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.3"/><path d="M10.2 8.9l5 3.1-5 3.1Z"/></svg><span class="sheet__tile-label" data-i18n="الدروس">الدروس</span></a><a class="sheet__tile" href="seerah.html"><svg class="sheet__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 4.4h8.6a2.4 2.4 0 0 1 2.4 2.4v11.2a1.6 1.6 0 0 0 1.6 1.6H8.9a2.3 2.3 0 0 1-2.3-2.3Z"/><path d="M6.6 17.3c0-1.1.9-2 2-2h10.6"/><path d="M9.6 8.4h5.4"/><path d="M9.6 11.6h5.4"/></svg><span class="sheet__tile-label" data-i18n="السيرة">السيرة</span></a><a class="sheet__tile" href="kutub.html"><svg class="sheet__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.4 5.2h3.9v13.6H4.4z"/><path d="M9.5 5.2h3.9v13.6H9.5z"/><path d="M15.1 6.4l3.8-.9 2.5 12.1-3.8.9z"/></svg><span class="sheet__tile-label" data-i18n="كتب">كتب</span></a><a class="sheet__tile" href="hadith.html"><svg class="sheet__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.4 4.6h13.2v14.8H5.4z"/><path d="M8.5 8.5h7"/><path d="M8.5 12h7"/><path d="M8.5 15.5h4.3"/></svg><span class="sheet__tile-label" data-i18n="مكتبة الحديث">مكتبة الحديث</span></a>
+    </div>
+  </div>
+</div>
+
 <div class="page">
 
   <header class="masthead masthead--mnsh">
     <h1 class="sr-only">المنشاوي — تلاوات الشيخ محمد صديق المنشاوي</h1>
-    <nav class="switch" role="tablist" data-i18n-aria="اختيار القسم" aria-label="اختيار القسم">
-      <a class="switch__btn switch__link" href="index.html#morning" data-i18n="أذكار الصباح">أذكار الصباح</a>
-      <a class="switch__btn switch__link" href="index.html#evening" data-i18n="أذكار المساء">أذكار المساء</a>
-      <a class="switch__btn switch__link" href="quran.html" data-i18n="المصحف">المصحف</a>
-      <span class="switch__btn switch__link" aria-current="page" aria-selected="true" data-i18n="المنشاوي">المنشاوي</span>
-      <a class="switch__btn switch__link" href="salah.html" data-i18n="مواقيت الصلاة">مواقيت الصلاة</a>
-      <a class="switch__btn switch__link" href="qibla.html" data-i18n="القبلة">القبلة</a>
-      <a class="switch__btn switch__link" href="hadith.html" data-i18n="مكتبة الحديث">مكتبة الحديث</a>
-      <a class="switch__btn switch__link" href="kutub.html" data-i18n="كتب">كتب</a>
-      <a class="switch__btn switch__link" href="seerah.html" data-i18n="السيرة">السيرة</a>
-      <a class="switch__btn switch__link" href="lessons.html" data-i18n="الدروس">الدروس</a>
-      <span class="switch__btn switch__soon-btn" role="link" aria-disabled="true"><span data-i18n="ورد">ورد</span><span class="switch__soon">قريبًا</span></span>
-    </nav>
   </header>
 
   <main class="panel panel--mnsh">
