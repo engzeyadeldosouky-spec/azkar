@@ -31,7 +31,7 @@
  
 'use strict';
 
-var VERSION = '13';
+var VERSION = '14';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -103,6 +103,7 @@ var EXTRA = [
   'fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2',
   'fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2',
   'fonts/kfgqpc-hafs-uthmanic.woff2',
+  'fonts/noto-naskh-arabic-arabic-400-normal.woff2',
   'fonts/plex-latin-400-normal.woff2',
   'fonts/plex-latin-600-normal.woff2'
 ];

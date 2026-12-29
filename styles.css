@@ -25,6 +25,14 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41;
 }
 @font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("fonts/noto-naskh-arabic-arabic-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+2010-2011, U+204F, U+2E41;
+}
+@font-face {
   font-family: "Amiri";
   src: url("fonts/amiri-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
@@ -399,7 +407,8 @@ body {
 
 .card__text {
   margin: 0;
-  font-family: var(--dhikr);
+  /* نص الذكر بخط نسخ بيحطّ التشكيل على حروفه */
+  font-family: "Noto Naskh Arabic", var(--dhikr);
   font-weight: 400;
   font-size: clamp(1.28rem, 1.05rem + 1.05vw, 1.62rem);
   line-height: 2.3;
@@ -898,8 +907,8 @@ body {
 .ayah-end {
   position: relative;
   display: inline-block;
-  min-width: 1.1em;
-  min-height: 1.1em;
+  /* علامة الآية بتاخد عرضها من الحرف نفسه */
+  margin-inline: 0.12em;
   white-space: nowrap;
 }
 .ayah-end > b {
@@ -909,7 +918,7 @@ body {
   align-items: center;
   justify-content: center;
   font-family: var(--ui);
-  font-size: 0.4em;
+  font-size: 0.3em;
   font-weight: 600;
   line-height: 1;
   color: var(--gold);
