@@ -8,14 +8,7 @@
 
   if (window.location.hash && want !== '1') { return; }
 
-  var seen = false;
-  try { seen = !!window.localStorage.getItem('bunyan.intro.v1'); } catch (e) { seen = false; }
-  if (want !== '1' && (seen || want === '0')) {
-
-    window.__introRedirect = 1;
-    window.location.replace('minshawi');
-    return;
-  }
+  /* الإنترو بيظهر في كل مرة، والعلامة المحفوظة ما بتتحوّلش لتحويل تلقائي */
   var root = document.documentElement;
   root.className += ' intro-on';
    
