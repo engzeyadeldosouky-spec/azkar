@@ -551,8 +551,6 @@
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         box.classList.add('is-in');
-        try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-        catch (e) { try { box.scrollIntoView(false); } catch (e2) { } }
       });
     });
     var gone = false;
