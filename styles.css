@@ -3684,12 +3684,12 @@ html[lang="ar"] .sections__divider { letter-spacing: 0; }
 .tabbar__tab--soon,
 .tabbar__tab--soon:hover { color: var(--ink-ghost); cursor: default; }
 
+.tabbar__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
 .tabbar__soon {
-  position: absolute;
-  top: 0.1rem;
-  inset-inline: 0;
-  width: max-content;
-  margin-inline: auto;
   padding: 0 0.22rem;
   border: 1px solid var(--line-gold);
   border-radius: 999px;
