@@ -3875,3 +3875,12 @@ body.is-sheet-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { transition: none; }
 }
+
+/* نسبة تحميل الدرس مكان زرار التشغيل */
+#lp-play.is-downloading {
+  background: conic-gradient(var(--gold) calc(var(--dl, 0) * 1%), rgba(245, 240, 230, 0.14) 0);
+  color: var(--ivory);
+  font-family: var(--ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+}

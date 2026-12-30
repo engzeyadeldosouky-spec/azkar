@@ -1444,6 +1444,7 @@
     var ratio = ev.total ? Math.min(0.99, ev.got / ev.total) : 0;
     downloading[ev.url] = ratio;
     if (current.lesson && current.lesson.key === ev.url) { paintDownloadButton(ev.url); }
+    if (pendingPlay && pendingPlay.key === ev.url) { paintPlayProgress(ev.url, ratio); }
   });
 
   on('dl', function (ev) {
@@ -1453,17 +1454,61 @@
     else if (ev.removed) { toast(T('حُذف التحميل')); }
     else { toast(T('حُمّل الدرس')); }
     if (current.lesson && current.lesson.key === ev.url) { paintDownloadButton(ev.url); }
+    if (pendingPlay && pendingPlay.key === ev.url) {
+      var want = pendingPlay;
+      pendingPlay = null;
+      delete downloading[ev.url];
+      paintPlayProgress(ev.url, null);
+      if (ev.failed || ev.removed) {
+        toast(T('تعذّر تحميل الدرس. اضغط التشغيل تاني للمحاولة.'));
+      } else if (current.lesson && current.lesson.key === want.key) {
+        var e2 = entryFor(want.key);
+        var p2 = (e2.finished || !e2.pos) ? 0 : e2.pos;
+        Engine.load(current.lesson.audio, want.key, lessonName(current.lesson), courseTitleOf(current.courseId), p2, true);
+        updatePlayer({ url: want.key, pos: p2, dur: parseDuration(current.lesson.duration) * 1000, playing: true });
+      }
+    }
     if (!secCourse.hidden && current.courseId) {
       renderCourse(current.courseId, lastNet.fromCache, lastNet.failed, lastNet.at);
     }
   });
 
    
+  /* التحميل قبل التشغيل: بننزّل الملف كله الأول، بنسبة حقيقية من البايتات،
+     وبعدها بنشغّل من النسخة المحلية. لو فشل، بنرجّع زرار التشغيل ونقول للمستخدم. */
+  var pendingPlay = null;
+
+  function pctText(r) {
+    return fmt(Math.round(Math.min(1, Math.max(0, r)) * 100)) + '٪';
+  }
+
+  function paintPlayProgress(key, ratio) {
+    if (!current.lesson || current.lesson.key !== key) { return; }
+    if (ratio === null || ratio === undefined) {
+      lpPlay.classList.remove('is-downloading');
+      lpPlay.style.removeProperty('--dl');
+      lpPlay.textContent = (lastState && lastState.playing) ? '❚❚' : '▶';
+      return;
+    }
+    lpPlay.classList.add('is-downloading');
+    lpPlay.style.setProperty('--dl', String(Math.round(Math.min(1, Math.max(0, ratio)) * 100)));
+    lpPlay.textContent = pctText(ratio);
+  }
+
+  function startDownloadThenPlay(l) {
+    pendingPlay = { key: l.key, n: l.n };
+    downloading[l.key] = 0;
+    paintPlayProgress(l.key, 0);
+    Engine.download(l.audio, l.key);
+  }
+
   function playCurrent() {
     var l = current.lesson;
     if (!l) { return; }
     var st = Engine.state() || {};
     if (st && st.playing) { Engine.pause(); return; }
+    if (downloading[l.key] !== undefined) { return; }
+    if (!isDownloaded(l.key)) { startDownloadThenPlay(l); return; }
     retriedOnce = false;
     if (!isStale(l)) { Engine.play(); return; }
     refresh(false).then(function (ok) {
