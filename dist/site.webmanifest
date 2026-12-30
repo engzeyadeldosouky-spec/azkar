@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "بنيان",
+  "short_name": "بنيان",
+  "description": "مكتبة كتب إسلامية وأذكار، تُبنى كتابًا بعد كتاب.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#18232D",
+  "theme_color": "#18232D",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "أذكار الصباح والمساء", "short_name": "الأذكار", "url": "./", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "المصحف", "short_name": "المصحف", "url": "./quran", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

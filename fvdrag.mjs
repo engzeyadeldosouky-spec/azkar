@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c = await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const p = await c.newPage();
+p.on('console', m=>console.log('PAGE:', m.text().slice(0,120)));
+await p.addInitScript(()=>{try{localStorage.setItem('bunyan.intro.v1','1')}catch(e){} });
+await p.goto('http://127.0.0.1:8099/index.html',{waitUntil:'load'});
+await p.waitForTimeout(1500);
+await p.evaluate(()=>{
+  const r=document.querySelector('.fvb');
+  ['pointerdown','pointermove','pointerup','mousedown','mousemove','mouseup'].forEach(t=>r.addEventListener(t,e=>console.log('EV',t,e.pointerId,e.clientX|0,e.clientY|0),true));
+});
+const box = await p.evaluate(()=>{const r=document.querySelector('.fvb').getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)};});
+console.log('box', box);
+await p.mouse.move(box.x, box.y);
+await p.mouse.down();
+await p.mouse.move(box.x-30, box.y-200, {steps:8});
+await p.mouse.up();
+await p.waitForTimeout(500);
+console.log('after', await p.evaluate(()=>{const r=document.querySelector('.fvb');const b=r.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),stored:localStorage.getItem('binyan.fv')};}));
+await b.close();

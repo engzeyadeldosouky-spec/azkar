@@ -1,0 +1,1 @@
+try{var t=localStorage.getItem('lingua.theme');if(t==='dark'||t==='ivory'||t==='editorial'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}

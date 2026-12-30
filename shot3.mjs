@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c = await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await c.addInitScript(()=>{try{localStorage.setItem('bunyan.intro.v1','1')}catch(e){}});
+const p = await c.newPage();
+await p.goto(process.argv[2]||'http://127.0.0.1:8099/index.html#morning',{waitUntil:'load'});
+await p.waitForTimeout(1300);
+const info = await p.evaluate(()=>[...document.querySelectorAll('#panel .card')].slice(0,6).map(el=>{const n=el.querySelector('.card__count');const r=n.getBoundingClientRect();const cr=el.getBoundingClientRect();return {t:n.textContent,w:Math.round(r.width),h:Math.round(r.height),fits: r.width<=cr.width-10};}));
+console.log(JSON.stringify(info));
+const idx = await p.evaluate(()=>{const c=[...document.querySelectorAll('#panel .card')];for(let i=0;i<c.length;i++){const n=c[i].querySelector('.card__count');if(n&&n.textContent.indexOf('١٠٠')>=0)return i;}return 0;});
+await p.evaluate((i)=>document.querySelectorAll('#panel .card')[i].scrollIntoView({block:'start'}), idx);
+await p.waitForTimeout(300);
+await p.screenshot({path:process.argv[3]||'/workspace/final/box-v2.png'});
+await b.close();

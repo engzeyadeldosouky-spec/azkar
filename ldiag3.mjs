@@ -1,0 +1,26 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c = await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const p = await c.newPage();
+const reqs=[], errs=[], toasts=[];
+p.on('console', m=>{ if(m.type()==='error') errs.push(m.text().slice(0,160)); });
+p.on('pageerror', e=>errs.push('pageerror '+String(e).slice(0,160)));
+p.on('request', r=>{ const u=r.url(); if(/mp3|audio|m4a|lessons/.test(u)) reqs.push('REQ '+r.method()+' '+u.slice(0,110)); });
+p.on('response', r=>{ const u=r.url(); if(/mp3|audio|m4a/.test(u)) reqs.push('RES '+r.status()+' '+u.slice(0,110)+' len='+(r.headers()['content-length']||'?')+' acao='+(r.headers()['access-control-allow-origin']||'-')); });
+p.on('requestfailed', r=>{ const u=r.url(); if(/mp3|audio|m4a/.test(u)) reqs.push('FAIL '+u.slice(0,110)+' :: '+(r.failure()&&r.failure().errorText)); });
+await p.goto('https://binyan.pages.dev/lessons#c/fiqh',{waitUntil:'load'});
+await p.waitForTimeout(2500);
+console.log('ROWS', await p.evaluate(()=>{const rows=[...document.querySelectorAll('a,button,li,div')].filter(e=>/الدرس الأول/.test(e.textContent)&&e.textContent.length<80);return rows.slice(0,3).map(e=>e.tagName+'.'+e.className+' | '+e.textContent.replace(/\s+/g,' ').slice(0,60));}));
+const ok = await p.evaluate(()=>{const rows=[...document.querySelectorAll('a,button,li,div')].filter(e=>/الدرس الأول/.test(e.textContent)&&e.textContent.length<80);const t=rows[rows.length-1];if(!t)return null;t.click();return t.tagName+'.'+t.className;});
+console.log('clicked', ok);
+await p.waitForTimeout(1500);
+// find play button and click
+const played = await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/تشغيل|استمع|play/i.test(x.getAttribute('aria-label')||x.textContent));if(b){b.click();return b.getAttribute('aria-label')||b.textContent.trim();}return null;});
+console.log('play', played);
+await p.waitForTimeout(9000);
+console.log('PLAYER', (await p.evaluate(()=>document.body.innerText)).replace(/\s+/g,' ').slice(-320));
+console.log('AUDIO', JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('audio,video')].map(x=>({src:(x.currentSrc||x.src||'').slice(0,70),paused:x.paused,t:+x.currentTime.toFixed(2),ready:x.readyState,err:x.error&&x.error.code})))));
+console.log('REQS', JSON.stringify(reqs.slice(0,10),null,1));
+console.log('ERRS', JSON.stringify(errs.slice(0,6)));
+await p.screenshot({path:'/workspace/final/les4.png'});
+await b.close();

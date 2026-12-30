@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c = await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const p = await c.newPage();
+const errs=[], fails=[], logs=[];
+p.on('console', m=>{ if(m.type()==='error') errs.push(m.text().slice(0,200)); else logs.push(m.type()+': '+m.text().slice(0,120)); });
+p.on('pageerror', e=>errs.push('pageerror: '+String(e).slice(0,200)));
+p.on('requestfailed', r=>fails.push(r.url().slice(0,120)+' :: '+(r.failure()&&r.failure().errorText)));
+p.on('response', r=>{ if(r.status()>=400) fails.push(r.status()+' '+r.url().slice(0,120)); });
+await p.goto('https://binyan.pages.dev/lessons.html',{waitUntil:'load'});
+await p.waitForTimeout(3000);
+console.log('TITLE', await p.title());
+console.log('BODY', (await p.evaluate(()=>document.body.innerText)).replace(/\s+/g,' ').slice(0,400));
+console.log('ERRS', JSON.stringify(errs.slice(0,8)));
+console.log('FAILS', JSON.stringify(fails.slice(0,8)));
+console.log('CARDS', await p.evaluate(()=>document.querySelectorAll('[data-lesson], .lesson, .lesson-card, article').length));
+await p.screenshot({path:'/workspace/final/les-diag.png'});
+await b.close();

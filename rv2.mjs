@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await c.addInitScript(() => { try { localStorage.setItem('bunyan.intro.v1','1'); } catch(e){} });
+const p = await c.newPage();
+await p.goto('http://127.0.0.1:8099/index.html#morning',{waitUntil:'load'}); await p.waitForTimeout(1200);
+await p.evaluate(()=>window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelectorAll('#panel .card')[0].querySelector('.card__hit').click());
+await p.waitForTimeout(600);
+const geo = await p.evaluate(()=>{ const r=document.querySelector('.reveal'); const bar=document.querySelector('.tabbar'); if(!r) return 'no reveal'; const rb=r.getBoundingClientRect(), bb=bar.getBoundingClientRect(); return {revealTop:Math.round(rb.top), revealBottom:Math.round(rb.bottom), vh:window.innerHeight, barTop:Math.round(bb.top), visible: rb.top>=0 && rb.bottom<=bb.top+1, z:getComputedStyle(r).zIndex}; });
+console.log('geo', JSON.stringify(geo));
+await p.screenshot({path:'/workspace/final/reveal5.png'});
+await p.click('#tab-more'); await p.waitForTimeout(500);
+console.log('sheet open:', await p.evaluate(()=>document.getElementById('more-sheet').classList.contains('is-open')));
+await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+console.log('reveal still there:', await p.evaluate(()=>document.querySelectorAll('.reveal').length));
+await b.close();

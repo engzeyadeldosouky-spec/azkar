@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await c.addInitScript(() => { try { localStorage.setItem('bunyan.intro.v1','1'); localStorage.removeItem('adhkar.counts.v1'); } catch(e){} });
+const p = await c.newPage();
+await p.goto('http://127.0.0.1:8099/index.html#morning',{waitUntil:'load'}); await p.waitForTimeout(1200);
+const first = await p.$('#panel .card');
+await first.click();
+await p.waitForTimeout(200);
+console.log('after 1 tap: reveal count', await p.evaluate(()=>document.querySelectorAll('.reveal').length));
+await p.waitForTimeout(300);
+await p.screenshot({path:'/workspace/final/reveal.png'});
+await first.click(); await p.waitForTimeout(400);
+console.log('after 2nd tap: reveal count', await p.evaluate(()=>document.querySelectorAll('.reveal').length));
+await b.close();

@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await c.addInitScript(() => { try { localStorage.setItem('bunyan.intro.v1','1'); } catch(e){} });
+const p = await c.newPage();
+const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
+await p.goto('https://binyan.pages.dev/lessons.html',{waitUntil:'load'}); await p.waitForTimeout(2500);
+const info = await p.evaluate(()=>({ url:location.href, codeSectionVisible: (()=>{const s=document.getElementById('ls-code'); return s? !s.hidden : 'no-section';})(), entryBtn: (()=>{const e=document.getElementById('ls-code-entry'); return e? (e.hidden?'hidden':'shown') : 'none';})(), courses: document.querySelectorAll('[data-course], .ls__course, .ls__card').length, bodyText: document.body.innerText.slice(0,300) }));
+console.log(JSON.stringify(info,null,1));
+console.log('errors', JSON.stringify(errs));
+await p.screenshot({path:'/workspace/final/lessons-live.png'});
+await b.close();
