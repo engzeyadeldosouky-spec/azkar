@@ -148,8 +148,13 @@
     } catch (e) { }
   }
 
+  /* صفحات ما بتشتغلش بعد تبديل المحتوى: quran-cache.js بيحقن بيانات المصحف
+     بـdocument.write، وده مستحيل بعد ما الصفحة تتحمّل. فبنروحلها بتحميل عادي. */
+  var HARD = { '/quran.html': 1 };
+
   function navigate(url, push) {
     if (busy) { return; }
+    if (HARD[url.pathname]) { window.location.assign(url.href); return; }
     busy = true;
     saveScroll();
     fetch(url.href, { credentials: 'same-origin' })
