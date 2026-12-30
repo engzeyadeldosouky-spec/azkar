@@ -44,6 +44,7 @@ jobs:
             --exclude '.gitignore' \
             --exclude '.wrangler' \
             --exclude '*.log' \
+            --exclude '*.ipynb' \
             --exclude 'dist' \
             --exclude 'app.js' \
             --exclude 'hadith-lib.js' \
