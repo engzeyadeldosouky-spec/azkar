@@ -93,7 +93,26 @@
     store(VOL_KEY, String(state.volume));
   }
 
+  /* شاشة القفل: اسم الإذاعة واسم اللي بيُبثّ، وأزرار التشغيل/الإيقاف.
+     من غيرها iOS بيعرض أزرار عامة من غير اسم. */
+  function syncMediaSession() {
+    if (!('mediaSession' in navigator)) { return; }
+    try {
+      var st = byId(state.station);
+      var m = state.meta[st.id] || {};
+      if (window.MediaMetadata) {
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: m.title || st.name,
+          artist: st.name,
+          album: 'بنيان — الإذاعة'
+        });
+      }
+      navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
+    } catch (e) { }
+  }
+
   function paint() {
+    syncMediaSession();
     if (!root) { return; }
     var st = byId(state.station);
     var m = state.meta[st.id] || {};
@@ -144,6 +163,14 @@
     var v = parseFloat(read(VOL_KEY));
     if (!isNaN(v)) { state.volume = Math.max(0, Math.min(1, v)); }
     mount();
+  }
+
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', function () { play(); });
+      navigator.mediaSession.setActionHandler('pause', function () { pause(); });
+      navigator.mediaSession.setActionHandler('stop', function () { pause(); });
+    } catch (e) { }
   }
 
   window.BunyanRadio = { state: state, play: play, pause: pause, toggle: toggle, switchStation: switchStation };
