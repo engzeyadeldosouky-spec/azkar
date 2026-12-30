@@ -772,3 +772,50 @@ body { font-size: 1rem; }
 .mnsh-sechead { display: none; }
 
 .mnsh-intro { margin-top: 0; }
+
+/* ═══════════════ سطح المكتب: الصفحة تملا الشاشة ═══════════════
+   زي موقع مؤسسة الشيخ الحويني على اللابتوب: سايدبار ٣٦٠px على اليمين،
+   والقائمة عمودين، والخط والصفوف أصغر. الموبايل زي ما هو. */
+@media (min-width: 1024px) {
+  .page { max-width: none; }
+
+  .panel--mnsh {
+    max-width: none;
+    padding: 1.1rem clamp(1rem, 2vw, 2rem) calc(9.5rem + env(safe-area-inset-bottom));
+  }
+
+  .mnsh-shell {
+    /* في RTL العمود الأول هو اليمين: السايدبار ٣٦٠px يمين والباقي للمحتوى */
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 1.6rem;
+    align-items: start;
+  }
+
+  .mnsh-side {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    padding: 1rem 0.95rem 1.1rem;
+  }
+
+  .mnsh-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .mnsh-row { padding: 0.34rem 0.55rem; gap: 0.45rem; }
+  .mnsh-row__num { flex: 0 0 1.5rem; font-size: 0.78rem; }
+  .mnsh-row__name { font-size: 0.86rem; }
+  .mnsh-row__meta, .mnsh-row__dur { font-size: 0.72rem; }
+  .mnsh-row__acts svg { width: 15px; height: 15px; }
+
+  .mnsh-sechead__title { font-size: 1.1rem; }
+  .mnsh-intro__text { font-size: 0.86rem; line-height: 1.75; }
+
+  /* مشغّل التلاوة بعرض الشاشة */
+  .mnsh-player {
+    inset-inline: 0;
+    border-radius: 0;
+  }
+}
