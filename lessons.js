@@ -421,8 +421,6 @@
   function attempt(key, pos) {
     if (webKey !== key) { recovering = false; return; }
     recTries++;
-    /* كل محاولة تروح على المصدر اللي بعده، ولما القائمة تخلص نرجع للأول */
-    if (recTries > 1 && webList.length > 1) { webIdx = (webIdx + 1) % webList.length; }
     var go = function (src, isBlob) {
       if (webKey !== key || !src) { recovering = false; return; }
       var oldBlob = webBlob;
@@ -458,6 +456,8 @@
     if (!webKey) { return; }
     if (recovering) { return; }
     recovering = true;
+    /* كل فشل يودّينا للمصدر اللي بعده، ولما القائمة تخلص نلف من الأول */
+    if (webList.length > 1) { webIdx = (webIdx + 1) % webList.length; }
     var key = webKey;
     var pos = 0;
     try { pos = (webEl && isFinite(webEl.currentTime)) ? webEl.currentTime : 0; } catch (e) { pos = 0; }
