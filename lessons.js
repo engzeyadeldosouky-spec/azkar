@@ -350,7 +350,11 @@
   var webEl = null;
   var webKey = '';
   var webSrc = '';
+  var webNet = '';
   var webBlob = null;
+  /* استعادة تلقائية: أي خطأ في التشغيل بيعيد المحاولة في الخلفية من نفس الثانية،
+     من غير أي رسالة، ولسه بيحاول مهما حصل. */
+  var recovering = false, recTries = 0, recTimer = 0;
 
   function webAudioEl() {
     if (webEl) { return webEl; }
@@ -362,7 +366,8 @@
       fire('ended', { url: webKey });
       pushWeb();
     });
-    webEl.addEventListener('error', function () { fire('error', { url: webKey }); });
+    webEl.addEventListener('error', function () { recover(); });
+    webEl.addEventListener('playing', function () { recovering = false; recTries = 0; });
     webEl.addEventListener('timeupdate', function () {
       pushWeb();
       var e = entryFor(webKey);
@@ -376,6 +381,66 @@
     webEl.addEventListener('loadedmetadata', pushWeb);
     return webEl;
   }
+  function recDelay(n) { return Math.min(30000, 700 * Math.pow(1.7, n)); }
+
+  function netUrl() {
+    if (!webNet) { return ''; }
+    return webNet + (webNet.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now();
+  }
+
+  function scheduleRetry(key, pos) {
+    clearTimeout(recTimer);
+    recTimer = setTimeout(function () {
+      if (webKey !== key) { recovering = false; return; }
+      attempt(key, pos);
+    }, recDelay(recTries));
+  }
+
+  function attempt(key, pos) {
+    if (webKey !== key) { recovering = false; return; }
+    recTries++;
+    var go = function (src, isBlob) {
+      if (webKey !== key || !src) { recovering = false; return; }
+      var oldBlob = webBlob;
+      webBlob = isBlob ? src : null;
+      if (oldBlob && oldBlob !== webBlob) { try { URL.revokeObjectURL(oldBlob); } catch (e) { } }
+      webSrc = src;
+      webEl.src = src;
+      webEl.load();
+      var done = false;
+      var onMeta = function () {
+        if (done) { return; }
+        done = true;
+        try {
+          if (pos > 0.5) { webEl.currentTime = Math.min(pos, Math.max(0, (webEl.duration || pos) - 0.5)); }
+        } catch (e) { }
+        var p = webEl.play();
+        if (p && p.catch) { p.catch(function () { scheduleRetry(key, pos); }); }
+      };
+      webEl.addEventListener('loadedmetadata', onMeta, { once: true });
+      setTimeout(function () { if (!done) { scheduleRetry(key, pos); } }, 15000);
+    };
+    if (window.caches && dlMeta[key]) {
+      window.caches.open(CACHE).then(function (c) { return c.match(cachedKey(key)); }).then(function (hit) {
+        if (hit) { return hit.blob().then(function (b) { go(URL.createObjectURL(b), true); }); }
+        go(netUrl(), false);
+      }).catch(function () { go(netUrl(), false); });
+      return;
+    }
+    go(netUrl(), false);
+  }
+
+  function recover() {
+    if (!webKey) { return; }
+    if (recovering) { return; }
+    recovering = true;
+    var key = webKey;
+    var pos = 0;
+    try { pos = (webEl && isFinite(webEl.currentTime)) ? webEl.currentTime : 0; } catch (e) { pos = 0; }
+    if (!pos) { var e0 = entryFor(key); pos = (e0.pos || 0) / 1000; }
+    attempt(key, pos);
+  }
+
   function pushWeb() {
     var playing = !!(webEl && !webEl.paused && !webEl.ended);
     fire('state', {
@@ -410,6 +475,9 @@
     load: function (url, key, title, course, startMs, autoplay) {
       var el = webAudioEl();
       var start = Math.max(0, (startMs || 0) / 1000);
+      webNet = url;
+      recovering = false;
+      recTries = 0;
       function begin(src) {
         if (MS) { MS.meta(title, course); }
         if (webKey !== key || webSrc !== src) {
@@ -1420,7 +1488,8 @@
   });
 
   var retriedOnce = false;
-  on('error', function () {
+  on('error', function (ev) {
+    if (!ev || !ev.fatal) { return; }
     var l = current.lesson;
     if (l && !retriedOnce) {
       retriedOnce = true;
