@@ -78,6 +78,10 @@ jobs:
 
           # الملفّات اللي ضاعت قبل كده لمّا اتنشر مجلّد ناقص.
           test -f "$DIST_DIR/index.html" || { echo "::error file=_headers::index.html is missing from the staged site"; exit 1; }
+          # رقم النسخة اللي تطبيق الأندرويد بيقراه: لازم يكون موجود وصالح
+          test -f "$DIST_DIR/version.json" || { echo "::error file=version.json::version.json is missing from the staged site"; exit 1; }
+          node -e "const v=require('./'+process.env.DIST_DIR+'/version.json'); if(!Number.isInteger(v.version)||!v.built){console.error('::error file=version.json::version.json must have an integer version and a built date');process.exit(1);} console.log('site version', v.version, v.built);"
+
           test -f "$DIST_DIR/_headers" || { echo "::error file=_headers::_headers is missing from the staged site; the deploy would strip every security header"; exit 1; }
           test -f "$DIST_DIR/functions/api/[[path]].js" || { echo "::error file=functions/api/[[path]].js::functions/api/[[path]].js is missing from the staged site; /api/lessons and /api/admin would stop working"; exit 1; }
           test -f "$DIST_DIR/lessons.html" || { echo "::error file=lessons.html::lessons.html is missing from the staged site"; exit 1; }
