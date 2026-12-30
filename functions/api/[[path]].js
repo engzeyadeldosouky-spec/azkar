@@ -159,15 +159,28 @@ function sameSiteAudio(list) {
   return out;
 }
 
+var DRIVE_FILE = /^[A-Za-z0-9_-]{20,60}$/;
+
 function audioProxy(request, url) {
+  var src = String(url.searchParams.get('src') || '').trim().toLowerCase();
   var id = String(url.searchParams.get('id') || '').trim();
-  if (!/^[a-z0-9._-]{2,60}$/i.test(id)) { return Promise.resolve(json({ ok: false, error: 'bad_id' }, 400)); }
+  var target = '';
+  if (src === 'drive') {
+    /* ملف على درايف: بنجيب بايتاته من السيرفر، فالمتصفح بيتكلّم مع binyan.pages.dev بس. */
+    if (!DRIVE_FILE.test(id)) { return Promise.resolve(json({ ok: false, error: 'bad_id' }, 400)); }
+    target = 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download';
+  } else if (src === '' || src === 'worker' || src === 'lessons') {
+    if (!/^[a-z0-9._-]{2,60}$/i.test(id)) { return Promise.resolve(json({ ok: false, error: 'bad_id' }, 400)); }
+    target = LESSONS_WORKER + '/lesson?id=' + encodeURIComponent(id);
+  } else {
+    return Promise.resolve(json({ ok: false, error: 'bad_src' }, 400));
+  }
   var headers = {};
   var range = request.headers.get('Range');
   if (range) { headers['Range'] = range; }
   var ifRange = request.headers.get('If-Range');
   if (ifRange) { headers['If-Range'] = ifRange; }
-  return fetch(LESSONS_WORKER + '/lesson?id=' + encodeURIComponent(id), {
+  return fetch(target, {
     method: (request.method === 'HEAD') ? 'HEAD' : 'GET',
     headers: headers
   }).then(function (res) {
