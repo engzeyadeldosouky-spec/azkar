@@ -31,7 +31,7 @@
  
 'use strict';
 
-var VERSION = '29';
+var VERSION = '30';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -69,6 +69,7 @@ var CORE_ALL = [
   'tab-phase.js',
   'hijri.js',
   'radio.js',
+  'spa.js',
   'radio.css',
   'track.js',
   'insights.js',
