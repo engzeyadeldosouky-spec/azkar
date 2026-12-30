@@ -411,27 +411,17 @@
 
     
  
-    var side = document.createElement('div');
-    side.className = 'card__side';
-    side.setAttribute('aria-hidden', 'true');
-    var col = document.createElement('span');
-    col.className = 'side__col';
-    var sideFill = document.createElement('span');
-    sideFill.className = 'side__fill';
-    var sideNum = document.createElement('b');
-    sideNum.className = 'side__n';
-    var sideTot = document.createElement('b');
-    sideTot.className = 'side__tot';
-    sideTot.textContent = fmt(entry.count);
-    col.appendChild(sideFill);
-    col.appendChild(sideNum);
-    col.appendChild(sideTot);
-    side.appendChild(col);
+    /* رقم العدّ: شارة كبيرة في يمين الكارت، من غير شريط جانبي */
+    var head = document.createElement('div');
+    head.className = 'card__head';
+    var sideNum = document.createElement('span');
+    sideNum.className = 'card__count';
+    sideNum.setAttribute('aria-hidden', 'true');
+    head.appendChild(sideNum);
 
     var row = document.createElement('div');
     row.className = 'card__row';
     row.appendChild(text);
-    row.appendChild(side);
 
     var foot = document.createElement('div');
     foot.className = 'card__foot';
@@ -500,6 +490,7 @@
     foot.appendChild(done);
     foot.appendChild(menuWrap);
 
+    body.appendChild(head);
     body.appendChild(row);
     var dhikrTr = I18N.adhkarTr(state.section, entry.n);
     if (dhikrTr) {
