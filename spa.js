@@ -89,6 +89,31 @@
     return m ? m[1] : '';
   }
 
+  /* الـ<head> بتاع الصفحة الجديدة: أوراق الأنماط اللي مش موجودة بتتضاف،
+     واللي مش من الصفحة الجديدة (زي minshawi.css وانت رايح للرئيسية) بتتشال.
+     من غير ده الصفحة بتظهر من غير تنسيق. */
+  function syncHead(doc) {
+    var keep = /(^|\/)radio\.css$/;
+    var wanted = {};
+    var links = doc.head.querySelectorAll('link[rel="stylesheet"]');
+    for (var i = 0; i < links.length; i++) {
+      var abs = new URL(links[i].getAttribute('href'), location.href).href;
+      wanted[abs] = links[i];
+    }
+    var current = document.head.querySelectorAll('link[rel="stylesheet"]');
+    for (var j = 0; j < current.length; j++) {
+      var cur = new URL(current[j].getAttribute('href'), location.href).href;
+      if (!wanted[cur] && !keep.test(cur)) { current[j].parentNode.removeChild(current[j]); }
+    }
+    var have = {};
+    var now = document.head.querySelectorAll('link[rel="stylesheet"]');
+    for (var k = 0; k < now.length; k++) { have[new URL(now[k].getAttribute('href'), location.href).href] = true; }
+    for (var href in wanted) {
+      if (!Object.prototype.hasOwnProperty.call(wanted, href)) { continue; }
+      if (!have[href]) { document.head.appendChild(document.importNode(wanted[href], true)); }
+    }
+  }
+
   function collectScripts(doc) {
     var out = [];
     var list = doc.body.querySelectorAll('script');
@@ -135,6 +160,11 @@
       .then(function (html) {
         var doc = new DOMParser().parseFromString(html, 'text/html');
         if (!doc.body) { throw new Error('no body'); }
+        syncHead(doc);
+        /* شاشة الإنترو بتاعة الرئيسية بتظهر في التحميل البارد بس */
+        var intro = doc.body.querySelector('#intro');
+        if (intro) { intro.parentNode.removeChild(intro); }
+        document.documentElement.classList.remove('intro-on');
         var scripts = collectScripts(doc);
         /* الشريط الحقيقي في الصدفة، فبنشيل النسخة اللي جوه الصفحة الجديدة */
         var dup = doc.body.querySelector('[data-radio="strip"]');
