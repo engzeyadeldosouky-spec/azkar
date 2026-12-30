@@ -102,6 +102,73 @@ function clean(value, max) {
   return s.length > max ? s.slice(0, max) : s;
 }
 
+/* ---------- جلسة الإدارة: توكن عشوائي بدل الكود ----------
+
+   الكوكي بتحمل توكن عشوائي ٢٥٦ بت، والكود نفسه بيتخزّن في KV بمفتاح
+   sess:<token> مع وقت انتهاء، والدالة هي اللي بتقراه عشان تحقنه في الطلب
+   اللي رايح للعامل. يعني الكود مش في كوكي ولا في صفحة ولا في لوج. */
+var SESSION_PREFIX = 'sess:';
+var TOKEN_RE = /^[a-f0-9]{64}$/;
+
+function newToken() {
+  var bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  var out = '';
+  for (var i = 0; i < bytes.length; i++) { out += ('0' + bytes[i].toString(16)).slice(-2); }
+  return out;
+}
+
+function adminToken(request) {
+  var raw = cookieValue(request, ADMIN_COOKIE);
+  if (!raw) { return ''; }
+  var value = raw;
+  try { value = decodeURIComponent(raw); } catch (e) { value = raw; }
+  value = value.trim();
+  return TOKEN_RE.test(value) ? value : '';
+}
+
+function kvStore(context) {
+  var env = (context && context.env) || {};
+  return env.RATE || null;
+}
+
+/* بيرجّع كود الإدارة من الجلسة، أو '' لو التوكن مش موجود/منتهي/ملفّق. */
+function sessionCode(context, token) {
+  if (!token) { return Promise.resolve(''); }
+  var kv = kvStore(context);
+  if (!kv) { return Promise.resolve(''); }
+  return kv.get(SESSION_PREFIX + token).then(function (raw) {
+    if (!raw) { return ''; }
+    var rec = null;
+    try { rec = JSON.parse(raw); } catch (e) { rec = null; }
+    if (!rec || !rec.code || !rec.exp || Number(rec.exp) < Date.now()) {
+      return kv.delete(SESSION_PREFIX + token).then(function () { return ''; }, function () { return ''; });
+    }
+    return String(rec.code);
+  }).catch(function () { return ''; });
+}
+
+function dropSession(context, token) {
+  var kv = kvStore(context);
+  if (!kv || !token) { return Promise.resolve(); }
+  return kv.delete(SESSION_PREFIX + token).catch(function () { });
+}
+
+/* كود الإدارة للطلب الحالي، بيتحطّ قبل ما المسار يشتغل. */
+var CODE_BY_REQUEST = new WeakMap();
+function codeOf(request) { return CODE_BY_REQUEST.get(request) || ''; }
+
+function withAdmin(context, request, run) {
+  var token = adminToken(request);
+  return sessionCode(context, token).then(function (code) {
+    if (!code) {
+      return json({ ok: false, error: 'admin_required' }, 401, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
+    }
+    CODE_BY_REQUEST.set(request, code);
+    return run(code);
+  });
+}
+
 function readJson(request) {
   return request.text().then(function (text) {
     if (!text) { return {}; }
@@ -115,14 +182,6 @@ function sameOrigin(request, url) {
   var origin = request.headers.get('Origin') || '';
   if (origin) { return origin === url.origin; }
   return request.headers.get('Sec-Fetch-Site') === 'same-origin';
-}
-
-function adminCode(request) {
-  var raw = cookieValue(request, ADMIN_COOKIE);
-  if (!raw) { return ''; }
-  var value = raw;
-  try { value = decodeURIComponent(raw); } catch (e) { value = raw; }
-  return clean(value, 64);
 }
 
 function upstream(path, headers, init) {
@@ -316,28 +375,34 @@ function limited(context, bucket, max, run) {
   }).catch(function () { return run(); });
 }
 
-function adminLogin(request) {
+function adminLogin(context, request) {
   return readJson(request).then(function (body) {
     if (body === null) { return json({ ok: false, error: 'bad_body' }, 400); }
     var code = clean(body.code, 64);
     if (!code) { return json({ ok: false, error: 'missing_code' }, 400); }
     return adminPing(code).then(function (out) {
       if (!out.ok) { return json({ ok: false, error: 'invalid_code' }, 401); }
-      return json({ ok: true }, 200, {
-        'Set-Cookie': cookieLine(ADMIN_COOKIE, encodeURIComponent(code), ADMIN_PATH, ADMIN_AGE, 'Strict')
+      var kv = kvStore(context);
+      if (!kv) { return json({ ok: false, error: 'session_unavailable' }, 503); }
+      var token = newToken();
+      var rec = JSON.stringify({ code: code, exp: Date.now() + ADMIN_AGE * 1000 });
+      return kv.put(SESSION_PREFIX + token, rec, { expirationTtl: ADMIN_AGE }).then(function () {
+        return json({ ok: true }, 200, {
+          'Set-Cookie': cookieLine(ADMIN_COOKIE, token, ADMIN_PATH, ADMIN_AGE, 'Strict')
+        });
       });
     });
   });
 }
 
-function adminSession(request) {
-  var code = adminCode(request);
-  if (!code) { return Promise.resolve(json({ ok: false, error: 'admin_required' }, 401)); }
-  return adminPing(code).then(function (out) {
-    if (!out.ok) {
-      return json({ ok: false, error: 'admin_required' }, 401, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
-    }
-    return json({ ok: true }, 200);
+function adminSession(context, request) {
+  return withAdmin(context, request, function (code) {
+    return adminPing(code).then(function (out) {
+      if (!out.ok) {
+        return json({ ok: false, error: 'admin_required' }, 401, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
+      }
+      return json({ ok: true }, 200);
+    });
   });
 }
 
@@ -346,7 +411,7 @@ function adminSession(request) {
 var MAX_UPLOAD = 26 * 1024 * 1024;
 
 function adminLessons(request, url) {
-  var code = adminCode(request);
+  var code = codeOf(request);
   if (!code) { return Promise.resolve(json({ ok: false, error: 'admin_required' }, 401)); }
 
   if (request.method === 'GET') {
@@ -552,7 +617,7 @@ function geoPassChange(request) {
    لأي عنوان، فالدالة دي مش بروكسي مفتوح. */
 
 function analytics(request, url, endpoint) {
-  var code = adminCode(request);
+  var code = codeOf(request);
   if (!code) { return Promise.resolve(json({ ok: false, error: 'admin_required' }, 401)); }
   var days = url.searchParams.get('days') || '30';
   if (days !== '7' && days !== '30' && days !== '90') { days = '30'; }
@@ -605,12 +670,15 @@ export function onRequest(context) {
     return json({ ok: !!token }, 200);
   } else if (path === LESSONS_PATH + '/session' && method === 'DELETE') {
     return json({ ok: true }, 200, { 'Set-Cookie': clearLine(LESSONS_COOKIE, LESSONS_PATH) });
-  } else if (path === ADMIN_PATH + '/session' && method === 'POST') { run = limited(context, 'admin', ADMIN_RATE_MAX, function () { return adminLogin(request); }); }
-  else if (path === ADMIN_PATH + '/session' && method === 'GET') { run = adminSession(request); }
+  } else if (path === ADMIN_PATH + '/session' && method === 'POST') { run = limited(context, 'admin', ADMIN_RATE_MAX, function () { return adminLogin(context, request); }); }
+  else if (path === ADMIN_PATH + '/session' && method === 'GET') { run = adminSession(context, request); }
   else if (path === ADMIN_PATH + '/session' && method === 'DELETE') {
-    return json({ ok: true }, 200, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
+    /* الخروج بيمسح الجلسة من KV كمان، مش الكوكي بس */
+    return dropSession(context, adminToken(request)).then(function () {
+      return json({ ok: true }, 200, { 'Set-Cookie': clearLine(ADMIN_COOKIE, ADMIN_PATH, 'Strict') });
+    });
   } else if (path === MNSH_TIMINGS_PATH && method === 'GET') { run = mnshTimings(url); }
-  else if (path === ADMIN_PATH + '/lessons') { run = adminLessons(request, url); }
+  else if (path === ADMIN_PATH + '/lessons') { run = withAdmin(context, request, function () { return adminLessons(request, url); }); }
   else if (path === '/api/public-stats' && method === 'GET') { run = publicStats(context); }
   else if (path === GEO_PATH && method === 'GET') {
     var geoHash = cookieValue(request, GEO_COOKIE);
@@ -625,8 +693,8 @@ export function onRequest(context) {
   else if (path === '/api/audio' && (method === 'GET' || method === 'HEAD')) { run = audioProxy(request, url); }
   else if (path === '/api/track' && method === 'POST') { run = trackProxy(request); }
   else if (path === '/api/tilawa-download' && method === 'GET') { run = tilawaDownload(url); }
-  else if (path === ADMIN_PATH + '/stats' && method === 'GET') { run = analytics(request, url, '/api/summary'); }
-  else if (path === ADMIN_PATH + '/visitors' && method === 'GET') { run = analytics(request, url, '/api/visitors'); }
+  else if (path === ADMIN_PATH + '/stats' && method === 'GET') { run = withAdmin(context, request, function () { return analytics(request, url, '/api/summary'); }); }
+  else if (path === ADMIN_PATH + '/visitors' && method === 'GET') { run = withAdmin(context, request, function () { return analytics(request, url, '/api/visitors'); }); }
   else { return json({ ok: false, error: 'not_found' }, 404); }
 
   return run.catch(function (err) {

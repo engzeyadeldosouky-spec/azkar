@@ -6,7 +6,7 @@ name: Preview deploy (non-production)
 
 on:
   push:
-    branches: [counter-trial, minshawi-tab]
+    branches: [counter-trial, minshawi-tab, admin-session-token]
   workflow_dispatch:
 
 permissions:
