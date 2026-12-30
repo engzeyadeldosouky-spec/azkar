@@ -537,65 +537,33 @@
     } catch (e) {   }
   }
 
-  /* كارت الإتمام: بيطلع من ورا كارت الذكر لما العدّ يخلص.
-     مرة واحدة بس لكل كارت، وما بيطلعش تاني بعد إعادة التحميل لأن العدّ محفوظ. */
-  /* خلّي الكارت ظاهر بالكامل فوق الشريط السفلي. لو ظاهر ما نعملش حاجة. */
-  function keepVisible(box) {
+  /* لما عدّ ذكر يخلص: الصفحة بتنقل لوحدها للذكر اللي بعده وبتوسّطه في الشاشة. */
+  function centerCard(card) {
+    if (!card || !card.getBoundingClientRect) { return; }
     var bar = document.querySelector('.tabbar');
     var barH = bar ? bar.getBoundingClientRect().height : 0;
-    var limit = window.innerHeight - barH - 10;
-    var rb = box.getBoundingClientRect();
-    /* في نص الشاشة المتاحة، مش ملزوق في حد الشريط */
-    var want = ((window.innerHeight - barH) / 2) - (rb.height / 2);
-    var delta = Math.round(rb.top - want);
-    if (Math.abs(delta) < 8) { return; }
-    if (rb.bottom - delta > limit) { delta = rb.bottom - limit; }
-    var base = window.pageYOffset || document.documentElement.scrollTop;
-    try { window.scrollTo({ top: Math.max(0, base + delta), behavior: 'auto' }); }
-    catch (e) { window.scrollTo(0, Math.max(0, base + delta)); }
-    var r2 = box.getBoundingClientRect();
-    if (r2.bottom > limit) { window.scrollBy(0, r2.bottom - limit); }
+    var free = window.innerHeight - barH;
+    var r = card.getBoundingClientRect();
+    var y = (window.pageYOffset || document.documentElement.scrollTop) + r.top - ((free - r.height) / 2);
+    var maxY = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+    y = Math.round(Math.max(0, Math.min(y, maxY)));
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); }
+    catch (e) { window.scrollTo(0, y); }
+    card.classList.remove('card--arrive');
+    void card.offsetWidth;
+    card.classList.add('card--arrive');
+    clearTimeout(arriveTimer);
+    arriveTimer = setTimeout(function () { card.classList.remove('card--arrive'); }, 1700);
   }
 
-  function revealDone(card) {
-    if (!card || card.dataset.revealed === '1') { return; }
-    card.dataset.revealed = '1';
-    var box = document.createElement('div');
-    box.className = 'reveal';
-    box.setAttribute('role', 'status');
-    box.innerHTML = '<button class="reveal__next" type="button">الذكر اللي بعده</button>';
-    card.parentNode.insertBefore(box, card.nextSibling);
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        box.classList.add('is-in');
-        keepVisible(box);
-      });
-    });
-    var gone = false;
-    function hide() {
-      if (gone) { return; }
-      gone = true;
-      box.classList.remove('is-in');
-      window.removeEventListener('wheel', hide);
-      window.removeEventListener('touchmove', hide);
-      setTimeout(function () { if (box.parentNode) { box.parentNode.removeChild(box); } }, 320);
-    }
-    box.addEventListener('click', function (ev) {
-      var btn = ev.target && ev.target.closest ? ev.target.closest('.reveal__next') : null;
-      if (btn) {
-        var next = card.nextElementSibling;
-        while (next && (next.classList.contains('reveal') || next.hidden)) { next = next.nextElementSibling; }
-        if (next && next.scrollIntoView) {
-          try { next.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { next.scrollIntoView(); }
-        }
-      }
-      hide();
-    });
-    setTimeout(function () {
-      if (gone) { return; }
-      window.addEventListener('wheel', hide, { passive: true, once: true });
-      window.addEventListener('touchmove', hide, { passive: true, once: true });
-    }, 700);
+  function advanceFrom(card) {
+    var refs = card && card._refs;
+    if (!refs || !cards) { return; }
+    var next = cards[refs.index + 1];
+    /* آخر ذكر في القسم: ما فيش وين نروح، فالصفحة تفضل مكانها */
+    if (!next) { return; }
+    centerCard(next);
   }
 
   function bump(entry, card) {
@@ -613,8 +581,7 @@
     void card.offsetWidth;
     card.classList.add('pulse');
      
-    /* الكارت بيقوم بدور الانتقال للذكر اللي بعده، فما بنعملش تمرير أوتوماتيك */
-    if (left === 0) { revealDone(card); }
+    if (left === 0) { advanceFrom(card); }
   }
 
   
@@ -644,27 +611,6 @@
     var r = card.getBoundingClientRect();
     var vh = window.innerHeight || document.documentElement.clientHeight;
     return r.bottom > 0 && r.top < vh;
-  }
-
-  function advanceFrom(card) {
-    var refs = card._refs;
-    if (!refs) { return; }
-    var next = cards[refs.index + 1];
-    if (!next) { return; }
-    if (document.hidden) { return; }
-    clearTimeout(advanceTimer);
-    advanceTimer = setTimeout(function () {
-      if (!stillThere(card) || document.hidden) { return; }
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var top = next.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop)
-                - stickyTop() - 10;
-      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
-      next.classList.remove('card--arrive');
-      void next.offsetWidth;
-      next.classList.add('card--arrive');
-      clearTimeout(arriveTimer);
-      arriveTimer = setTimeout(function () { next.classList.remove('card--arrive'); }, 1700);
-    }, 220);
   }
 
   function setCount(n, value) {
