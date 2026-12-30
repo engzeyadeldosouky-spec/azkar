@@ -138,16 +138,21 @@
 <script defer src="salah-times.js"></script>
 <script defer src="tab-phase.js"></script>
 <div class="radio-strip" data-radio="strip" role="region" aria-label="الإذاعة">
-  <div class="radio-strip__row">
-    <button class="radio-strip__play" type="button" aria-label="تشغيل الإذاعة" aria-pressed="false"></button>
-    <div class="radio-strip__meta">
-      <p class="radio-strip__top"><span class="radio-live"><span class="radio-live__dot" aria-hidden="true"></span>بث مباشر</span><span class="radio-strip__name">إذاعة الشيخ الحويني</span></p>
-      <p class="radio-strip__now">…</p>
-    </div>
-    <button class="radio-strip__switch" type="button">إلى المنشاوي</button>
-    <label class="radio-strip__vol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 9.4h3.2L12 5.6v12.8l-4.4-3.8H4.4Z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/></svg><input type="range" min="0" max="100" value="80" aria-label="مستوى الصوت"></label>
+  <div class="radio-strip__stations">
+    <button class="radio-station-btn is-active" type="button" data-station="alhuwayni" aria-pressed="true">إذاعة الشيخ الحويني</button>
+    <button class="radio-station-btn" type="button" data-station="alminshawi" aria-pressed="false">إذاعة الشيخ المنشاوي</button>
   </div>
-  <p class="radio-strip__credit">البثّ من <a href="https://www.alhuwayni.com/" target="_blank" rel="noopener">مؤسسة الشيخ الحويني</a></p>
+  <div class="radio-strip__row">
+    <div class="radio-strip__play-wrap">
+      <button class="radio-strip__play" type="button" aria-label="تشغيل الإذاعة" aria-pressed="false"></button>
+    </div>
+    <button class="radio-strip__vol" type="button" aria-label="كتم الصوت" aria-pressed="false"></button>
+    <div class="radio-strip__meta">
+      <p class="radio-strip__top"><span class="radio-badge"><span class="radio-badge__dot" aria-hidden="true"></span><span class="radio-badge__text">بث مباشر</span></span></p>
+      <p class="radio-strip__title">…</p>
+      <p class="radio-strip__sub">البثّ من <a href="https://www.alhuwayni.com/" target="_blank" rel="noopener">مؤسسة الشيخ الحويني</a></p>
+    </div>
+  </div>
 </div>
 <script defer src="radio.js"></script>
 </body>
