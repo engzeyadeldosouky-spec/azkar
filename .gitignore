@@ -3,3 +3,6 @@ node_modules/
 .dev.vars
 .DS_Store
 Thumbs.db
+
+# مجلّد البناء: بيتولّد من الجذر وقت النشر، مش متتبَّع
+/dist/
