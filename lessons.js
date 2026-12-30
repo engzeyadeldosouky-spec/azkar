@@ -356,13 +356,14 @@
     return String(lesson.id || '');
   }
 
-  /* ترتيب التشغيل: المرايا (درايف) الأول، والوركر بديل صامت لو فشل. */
+  /* التشغيل من الوركر — درايف مش بيشتغل كمصدر ميديا في المتصفح (MediaError 4).
+     المرايا تفضل في القائمة كاحتياطي لو اتظبطت في المستقبل. */
   function sourcesOf(lesson) {
     var list = [];
+    if (lesson && lesson.audio) { list.push(lesson.audio); }
     var map = window.LESSON_MIRRORS || {};
     var extra = map[lessonIdOf(lesson)] || (lesson && map[lesson.key]) || [];
     for (var i = 0; i < extra.length; i++) { if (extra[i]) { list.push(extra[i]); } }
-    if (lesson && lesson.audio) { list.push(lesson.audio); }
     return list;
   }
 
