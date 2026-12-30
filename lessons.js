@@ -1462,7 +1462,8 @@
       delete downloading[ev.url];
       paintPlayProgress(ev.url, null);
       if (ev.failed || ev.removed) {
-        toast(T('تعذّر تحميل الدرس. اضغط التشغيل تاني للمحاولة.'));
+        streamNow(current.lesson && current.lesson.key === want.key ? current.lesson : null,
+          T('تعذّر التحميل — بنشغّل من النت.'));
       } else if (current.lesson && current.lesson.key === want.key) {
         var e2 = entryFor(want.key);
         var p2 = (e2.finished || !e2.pos) ? 0 : e2.pos;
@@ -1497,11 +1498,37 @@
     lpPlay.textContent = pctText(ratio);
   }
 
+  /* التحميل قبل التشغيل، لكن من غير ما يقفل الطريق:
+     لو التحميل ما جابش بايت في ٤ ثواني (شبكة بطيئة، iOS، كاش ممتلئ)، بنشغّل من النت
+     على طول والتحميل بيكمّل في الخلفية. */
+  var streamTimer = 0;
+  var streamed = {};
+
+  function streamNow(l, why) {
+    if (!l || !current.lesson || current.lesson.key !== l.key) { return; }
+    pendingPlay = null;
+    delete downloading[l.key];
+    paintPlayProgress(l.key, null);
+    var e = entryFor(l.key);
+    var start = (e.finished || !e.pos) ? 0 : e.pos;
+    Engine.load(l.audio, l.key, lessonName(l), courseTitleOf(current.courseId), start, true);
+    updatePlayer({ url: l.key, pos: start, dur: parseDuration(l.duration) * 1000, playing: true });
+    if (why) { toast(why); }
+  }
+
   function startDownloadThenPlay(l) {
     pendingPlay = { key: l.key, n: l.n };
     downloading[l.key] = 0;
     paintPlayProgress(l.key, 0);
     Engine.download(l.audio, l.key);
+    clearTimeout(streamTimer);
+    streamTimer = setTimeout(function () {
+      if (!pendingPlay || pendingPlay.key !== l.key) { return; }
+      var got = downloading[l.key];
+      if (got === undefined) { return; }
+      if (got > 0.01) { return; }
+      streamNow(l, T('التحميل بطيء — بنشغّل من النت لحد ما يخلص.'));
+    }, 4000);
   }
 
   function playCurrent() {
