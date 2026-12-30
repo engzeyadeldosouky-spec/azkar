@@ -235,13 +235,18 @@
 
     var src = (entry.fadlSource || '').trim();
     var grade = (entry.grading || '').trim();
-    if (src || grade) {
+    if (src) {
       var meta = document.createElement('p');
       meta.className = 'card__fadl-src';
       meta.dir = 'rtl';
-      if (src) { meta.appendChild(document.createTextNode(src)); }
-      if (grade) {
-        if (src) { meta.appendChild(document.createTextNode(' ')); }
+      meta.textContent = src;
+      box.appendChild(meta);
+    }
+    if (grade) {
+      var meta = document.createElement('p');
+      meta.className = 'card__fadl-grade';
+      meta.dir = 'rtl';
+      {
         var badge = document.createElement('span');
         badge.className = 'card__grade' + (grade === 'ضعيف' ? ' is-weak' : '');
         badge.textContent = grade;
@@ -431,38 +436,69 @@
     var foot = document.createElement('div');
     foot.className = 'card__foot';
 
-    var repeat = document.createElement('span');
-    repeat.className = 'card__repeat';
-    repeat.textContent = fmt(entry.count);
-
-    var remain = document.createElement('span');
-    remain.className = 'card__remain';
-    var word = document.createElement('span');
-    word.textContent = T('بقي');
-    var num = document.createElement('span');
-    num.className = 'card__num';
-    remain.appendChild(word);
-    remain.appendChild(num);
+    /* «١ من ٣»: أنت في التكرار الأول من ثلاثة */
+    var prog = document.createElement('span');
+    prog.className = 'card__prog';
 
     var done = document.createElement('span');
     done.className = 'card__done';
     done.textContent = T('تم');
     done.hidden = true;
 
-    var reset = document.createElement('button');
-    reset.type = 'button';
-    reset.className = 'card__reset';
-    reset.textContent = T('تصفير');
-    reset.hidden = true;
-    reset.addEventListener('click', function () {
+    /* قائمة ⋮: إعادة العدّ أو تخطّي الذكر */
+    var menuWrap = document.createElement('div');
+    menuWrap.className = 'card__menu';
+    var menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.className = 'card__menu-btn';
+    menuBtn.setAttribute('aria-label', T('خيارات الذكر'));
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.textContent = '\u22EE';
+    var menu = document.createElement('div');
+    menu.className = 'card__menu-pop';
+    menu.hidden = true;
+    var mReset = document.createElement('button');
+    mReset.type = 'button';
+    mReset.className = 'card__menu-item';
+    mReset.textContent = T('إعادة العدّ');
+    var mSkip = document.createElement('button');
+    mSkip.type = 'button';
+    mSkip.className = 'card__menu-item';
+    mSkip.textContent = T('تخطّي هذا الذكر');
+    menu.appendChild(mReset);
+    menu.appendChild(mSkip);
+    menuWrap.appendChild(menuBtn);
+    menuWrap.appendChild(menu);
+
+    function closeMenu() {
+      menu.hidden = true;
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+    menuBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var open = menu.hidden;
+      menu.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        setTimeout(function () {
+          document.addEventListener('click', closeMenu, { once: true });
+        }, 0);
+      }
+    });
+    menu.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    mReset.addEventListener('click', function () {
+      closeMenu();
       setCount(entry.n, 0);
       live.textContent = T('أُعيد عدّاد الذكر رقم {n}', { n: fmt(cards.indexOf(card) + 1) });
     });
+    mSkip.addEventListener('click', function () {
+      closeMenu();
+      advanceFrom(card);
+    });
 
-    foot.appendChild(repeat);
-    foot.appendChild(remain);
+    foot.appendChild(prog);
     foot.appendChild(done);
-    foot.appendChild(reset);
+    foot.appendChild(menuWrap);
 
     body.appendChild(row);
     var dhikrTr = I18N.adhkarTr(state.section, entry.n);
@@ -483,7 +519,7 @@
 
     hit.addEventListener('click', function () { bump(entry, card); });
 
-    card._refs = { hit: hit, num: num, remain: remain, done: done, reset: reset,
+    card._refs = { hit: hit, prog: prog, done: done, menu: menu, menuBtn: menuBtn,
                    sideNum: sideNum, entry: entry, index: index };
     return card;
   }
@@ -496,14 +532,13 @@
     var finished = left === 0;
 
     card.classList.toggle('is-done', finished);
-    r.num.textContent = fmt(left);
+    r.prog.textContent = T('{n} من {total}',
+      { n: fmt(Math.min(d + 1, entry.count)), total: fmt(entry.count) });
      
     if (r.sideNum) { r.sideNum.textContent = fmt(left); }
     card.style.setProperty('--p', entry.count ? String(d / entry.count) : '0');
     card.style.setProperty('--cells', String(Math.min(entry.count, 10)));
-    r.remain.hidden = finished;
     r.done.hidden = !finished;
-    r.reset.hidden = d === 0;
 
     r.hit.setAttribute('aria-label', T(
       finished ? 'الذكر {n} من {total}، يُكرَّر {count} مرة، تمّ'
