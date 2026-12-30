@@ -348,8 +348,19 @@
 
    
   var webEl = null;
+  /* ترتيب التشغيل: المرايا الأول (درايف)، وبعدها الوركر. التحميل من الوركر بس. */
+  function sourcesOf(lesson) {
+    var list = [];
+    var extra = (window.LESSON_MIRRORS && lesson && window.LESSON_MIRRORS[lesson.key]) || [];
+    for (var i = 0; i < extra.length; i++) { if (extra[i]) { list.push(extra[i]); } }
+    if (lesson && lesson.audio) { list.push(lesson.audio); }
+    return list;
+  }
+
   var webKey = '';
   var webSrc = '';
+  var webList = [];
+  var webIdx = 0;
   var webNet = '';
   var webBlob = null;
   /* استعادة تلقائية: أي خطأ في التشغيل بيعيد المحاولة في الخلفية من نفس الثانية،
@@ -383,9 +394,12 @@
   }
   function recDelay(n) { return Math.min(30000, 700 * Math.pow(1.7, n)); }
 
-  function netUrl() {
-    if (!webNet) { return ''; }
-    return webNet + (webNet.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now();
+  function netUrl(i) {
+    var list = webList.length ? webList : [webNet];
+    var idx = typeof i === 'number' ? i : webIdx;
+    var u = list[idx % list.length];
+    if (!u) { return ''; }
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now();
   }
 
   function scheduleRetry(key, pos) {
@@ -399,6 +413,8 @@
   function attempt(key, pos) {
     if (webKey !== key) { recovering = false; return; }
     recTries++;
+    /* كل محاولة تروح على المصدر اللي بعده، ولما القائمة تخلص نرجع للأول */
+    if (recTries > 1 && webList.length > 1) { webIdx = (webIdx + 1) % webList.length; }
     var go = function (src, isBlob) {
       if (webKey !== key || !src) { recovering = false; return; }
       var oldBlob = webBlob;
@@ -472,10 +488,12 @@
         speed: webEl ? webEl.playbackRate : 1
       };
     },
-    load: function (url, key, title, course, startMs, autoplay) {
+    load: function (url, key, title, course, startMs, autoplay, list) {
       var el = webAudioEl();
       var start = Math.max(0, (startMs || 0) / 1000);
       webNet = url;
+      webList = (list && list.length) ? list.slice() : [url];
+      webIdx = 0;
       recovering = false;
       recTries = 0;
       function begin(src) {
@@ -504,15 +522,16 @@
           }
         }
       }
+      var first = (list && list.length) ? list[0] : url;
       if (window.caches && dlMeta[key]) {
         window.caches.open(CACHE).then(function (c) { return c.match(cachedKey(key)); }).then(function (hit) {
-          if (!hit) { begin(url); return; }
+          if (!hit) { begin(first); return; }
           return hit.blob().then(function (blob) {
             begin(URL.createObjectURL(blob));
           });
-        }).catch(function () { begin(url); });
+        }).catch(function () { begin(first); });
       } else {
-        begin(url);
+        begin(first);
       }
     },
     play: function () { if (webEl) { var p = webEl.play(); if (p && p.catch) { p.catch(function () { }); } } },
@@ -1426,7 +1445,7 @@
       var e = entryFor(lesson.key);
       var start = (e.finished || !e.pos || (e.dur && e.pos >= e.dur - 5000)) ? 0 : e.pos;
       if (e.finished) { e.finished = false; e.pos = 0; savePositions(); }
-      Engine.load(lesson.audio, lesson.key, lessonName(lesson), course.title || '', start, autoplayNext);
+      Engine.load(lesson.audio, lesson.key, lessonName(lesson), course.title || '', start, autoplayNext, sourcesOf(lesson));
       Engine.setSpeed(Number(speed));
       updatePlayer({ pos: start, dur: parseDuration(lesson.duration) * 1000, playing: false });
     } else {
@@ -1498,7 +1517,7 @@
         if (fresh && fresh.audio && fresh.key === l.key && fresh.audio !== l.audio) {
           current.lesson = fresh;
           var pos = entryFor(fresh.key).pos || 0;
-          Engine.load(fresh.audio, fresh.key, lessonName(fresh), courseTitleOf(current.courseId), pos, false);
+          Engine.load(fresh.audio, fresh.key, lessonName(fresh), courseTitleOf(current.courseId), pos, false, sourcesOf(fresh));
         } else {
           toast(T('تعذّر تشغيل الدرس. تأكّد من الاتصال أو حمّل الدرس.'));
         }
@@ -1536,7 +1555,7 @@
       } else if (current.lesson && current.lesson.key === want.key) {
         var e2 = entryFor(want.key);
         var p2 = (e2.finished || !e2.pos) ? 0 : e2.pos;
-        Engine.load(current.lesson.audio, want.key, lessonName(current.lesson), courseTitleOf(current.courseId), p2, true);
+        Engine.load(current.lesson.audio, want.key, lessonName(current.lesson), courseTitleOf(current.courseId), p2, true, sourcesOf(current.lesson));
         updatePlayer({ url: want.key, pos: p2, dur: parseDuration(current.lesson.duration) * 1000, playing: true });
       }
     }
@@ -1580,7 +1599,7 @@
     paintPlayProgress(l.key, null);
     var e = entryFor(l.key);
     var start = (e.finished || !e.pos) ? 0 : e.pos;
-    Engine.load(l.audio, l.key, lessonName(l), courseTitleOf(current.courseId), start, true);
+    Engine.load(l.audio, l.key, lessonName(l), courseTitleOf(current.courseId), start, true, sourcesOf(l));
     updatePlayer({ url: l.key, pos: start, dur: parseDuration(l.duration) * 1000, playing: true });
     if (why) { toast(why); }
   }
@@ -1615,7 +1634,7 @@
       if (!fresh || !fresh.audio) { toast(T('تعذّر تشغيل الدرس. تأكّد من الاتصال أو حمّل الدرس.')); return; }
       current.lesson = fresh;
       var pos = entryFor(fresh.key).pos || 0;
-      Engine.load(fresh.audio, fresh.key, lessonName(fresh), courseTitleOf(current.courseId), pos, true);
+      Engine.load(fresh.audio, fresh.key, lessonName(fresh), courseTitleOf(current.courseId), pos, true, sourcesOf(fresh));
       updatePlayer({ url: fresh.key, pos: pos, dur: parseDuration(fresh.duration) * 1000, playing: true });
     });
   }
