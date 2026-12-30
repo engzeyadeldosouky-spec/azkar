@@ -31,7 +31,7 @@
  
 'use strict';
 
-var VERSION = '25';
+var VERSION = '26';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -68,6 +68,8 @@ var CORE_ALL = [
   'salah-times.js',
   'tab-phase.js',
   'hijri.js',
+  'radio.js',
+  'radio.css',
   'track.js',
   'insights.js',
   'he/daily.js',

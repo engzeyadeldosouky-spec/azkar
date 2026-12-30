@@ -1,0 +1,149 @@
+/* شريط الإذاعة أسفل الموقع — فوق شريط التنقّل مباشرة.
+   الشريط ثابت (fixed) زي شريط موقع مؤسسة الشيخ الحويني، لكن عندنا شريط تنقّل
+   في آخر الشاشة، فالإذاعة بتقعد فوقه بالظبط عشان ما تتغطّاش ولا تغطّي حاجة. */
+
+:root { --radio-strip-h: 3.6rem; }
+
+.radio-strip {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--tabbar-h, 4.875rem) + env(safe-area-inset-bottom) + 1px);
+  z-index: 29;
+  background: rgba(24, 35, 45, 0.97);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line-gold);
+  color: var(--ink);
+}
+
+.radio-strip__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.26rem clamp(0.7rem, 3vw, 1.4rem) 0.18rem;
+}
+
+.radio-strip__play {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-gold);
+  background: var(--gold-wash);
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.radio-strip__play svg { width: 1.05rem; height: 1.05rem; }
+
+.radio-strip__meta { min-width: 0; }
+
+.radio-strip__top {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-strip__now {
+  margin: 0.05rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.25;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-strip__switch {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  border: 1px solid var(--ink-ghost);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.32rem 0.6rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.radio-strip__vol {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ink-faint);
+  width: 4.6rem;
+}
+
+.radio-strip__vol svg { width: 0.95rem; height: 0.95rem; flex: 0 0 auto; }
+.radio-strip__vol input { width: 100%; accent-color: var(--gold); }
+
+.radio-strip__credit {
+  display: block;
+  text-align: center;
+  font-size: 0.56rem;
+  line-height: 1.1;
+  color: var(--ink-ghost);
+  text-decoration: none;
+  padding: 0 0.5rem 0.16rem;
+}
+
+.radio-strip__credit a { color: var(--ink-faint); text-decoration: none; border-bottom: 1px solid var(--line-gold); }
+
+.radio-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.64rem;
+  color: var(--gold);
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  padding: 0.06rem 0.4rem;
+  white-space: nowrap;
+}
+
+.radio-live__dot {
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: radio-pulse 1.6s ease-in-out infinite;
+}
+
+.radio-strip.is-off .radio-live { color: var(--ink-faint); border-color: var(--ink-ghost); }
+.radio-strip.is-off .radio-live__dot { background: var(--ink-ghost); animation: none; }
+
+@keyframes radio-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* المحتوى لازم يفضل ظاهر: مساحة للشريط + شريط التنقّل */
+body.has-radio {
+  padding-bottom: calc(5rem + var(--radio-strip-h) + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 22rem) {
+  .radio-strip__vol { display: none; }
+  .radio-strip__row { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-live__dot { animation: none; }
+}
+
+.radio-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
