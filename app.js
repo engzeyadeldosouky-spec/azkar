@@ -1164,6 +1164,13 @@
     listEl.textContent = '';
     var frag = document.createDocumentFragment();
     var dividerAdded = false;
+    /* يوم عرفة (٩ ذي الحجة) بيظهر قسمه في أول الفهرس، من غير ما يتغيّر
+       مكانه في «أذكار أخرى» بقية السنة. */
+    if (group === 'sections' && window.BunyanHijri && window.BunyanHijri.isArafah()) {
+      for (var oi = 0; oi < (SECTIONS.occasions || []).length; oi++) {
+        if (SECTIONS.occasions[oi].key === 'o1') { frag.appendChild(sectionCard(SECTIONS.occasions[oi], false, false)); break; }
+      }
+    }
     for (var i = 0; i < list.length; i++) {
        
       if (group === 'other' && !dividerAdded && i > 0 && !list[i].named && list[i - 1].named) {
