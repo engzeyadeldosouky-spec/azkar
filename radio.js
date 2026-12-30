@@ -127,6 +127,45 @@
     } catch (e) { }
   }
 
+  var SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.6" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.4" r="2.6"/><path d="M8.4 10.8 15.6 7"/><path d="M8.4 13.2 15.6 17"/></svg>';
+
+  function toast(msg) {
+    if (!root) { return; }
+    var t = root.querySelector('.radio-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'radio-toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      root.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('is-shown');
+    window.clearTimeout(toast._t);
+    toast._t = window.setTimeout(function () { t.classList.remove('is-shown'); }, 2200);
+  }
+
+  function share() {
+    var st = byId(state.station);
+    var m = state.meta[st.id] || {};
+    var data = {
+      title: st.name + ' — بنيان',
+      text: (m.title ? m.title + ' — ' : '') + st.name,
+      url: window.location.origin + '/'
+    };
+    if (navigator.share) {
+      navigator.share(data).catch(function () { });
+      return;
+    }
+    var link = data.url;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(function () { toast('تم نسخ الرابط'); })
+        .catch(function () { toast(link); });
+      return;
+    }
+    toast(link);
+  }
+
   function paint() {
     syncMediaSession();
     if (!root) { return; }
@@ -182,6 +221,9 @@
 
     var vol = root.querySelector('.radio-strip__vol');
     if (vol) { vol.addEventListener('click', function () { setMuted(!state.muted); }); }
+
+    var sh = root.querySelector('.radio-strip__share');
+    if (sh) { sh.innerHTML = SHARE_ICON; sh.addEventListener('click', share); }
 
     var pills = root.querySelectorAll('.radio-station-btn');
     for (var i = 0; i < pills.length; i++) {

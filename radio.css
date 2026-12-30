@@ -160,6 +160,48 @@
 
 .radio-strip__sub a { color: var(--rb-muted); text-decoration: none; border-bottom: 1px solid rgba(100, 93, 80, 0.35); }
 
+/* سطر أسفل الشريط: الاعتماد + زر المشاركة (زي زرهم: ٣٢px بلا حدود، أيقونة ١٦px) */
+.radio-strip__bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.radio-strip__share {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--rb-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.radio-strip__share svg { width: 16px; height: 16px; }
+.radio-strip__share:active { color: var(--rb-dark); }
+
+.radio-toast {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: calc(100% + 6px);
+  transform: translateY(4px);
+  background: var(--rb-dark);
+  color: var(--rb-icon);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.radio-toast.is-shown { opacity: 1; transform: translateY(0); }
+
 /* حبّات تبديل الإذاعة — زي اللي بتطفو فوق شريطهم */
 .radio-strip__stations {
   position: absolute;
@@ -191,8 +233,10 @@
 }
 
 /* المحتوى لازم يفضل ظاهر: مساحة للشريط + شريط التنقّل */
+/* المساحة السفلية: شريط التنقّل + شريط الإذاعة + حبّات تبديل الإذاعة
+   اللي بتطفو فوقه، عشان مفيش سطر في الصفحة يتغطّى. */
 body.has-radio {
-  padding-bottom: calc(5rem + var(--radio-strip-h) + env(safe-area-inset-bottom));
+  padding-bottom: calc(5rem + var(--radio-strip-h) + 2.4rem + env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {
