@@ -144,6 +144,61 @@ function relay(res, contentType) {
 
 /* ---------- الدروس ---------- */
 
+/* كل صوت الدرس بيتقدّم من نفس النطاق (/api/audio) عشان الشبكات اللي بتمنع
+   workers.dev تشتغل عادي. البروكسي بيمرّر Range زي ما هو، فالـseek شغّال. */
+function sameSiteAudio(list) {
+  if (!list || !list.length) { return list; }
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var one = list[i] || {};
+    var copy = {};
+    for (var k in one) { if (Object.prototype.hasOwnProperty.call(one, k)) { copy[k] = one[k]; } }
+    if (copy.id) { copy.audio = '/api/audio?id=' + encodeURIComponent(String(copy.id)); }
+    out.push(copy);
+  }
+  return out;
+}
+
+function audioProxy(request, url) {
+  var id = String(url.searchParams.get('id') || '').trim();
+  if (!/^[a-z0-9._-]{2,60}$/i.test(id)) { return Promise.resolve(json({ ok: false, error: 'bad_id' }, 400)); }
+  var headers = {};
+  var range = request.headers.get('Range');
+  if (range) { headers['Range'] = range; }
+  var ifRange = request.headers.get('If-Range');
+  if (ifRange) { headers['If-Range'] = ifRange; }
+  return fetch(LESSONS_WORKER + '/lesson?id=' + encodeURIComponent(id), {
+    method: (request.method === 'HEAD') ? 'HEAD' : 'GET',
+    headers: headers
+  }).then(function (res) {
+    var out = new Headers();
+    var keep = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified'];
+    for (var i = 0; i < keep.length; i++) {
+      var v = res.headers.get(keep[i]);
+      if (v) { out.set(keep[i], v); }
+    }
+    if (!out.get('content-type')) { out.set('content-type', 'audio/mpeg'); }
+    if (!out.get('accept-ranges')) { out.set('accept-ranges', 'bytes'); }
+    out.set('Cache-Control', 'private, max-age=3600');
+    out.set('X-Content-Type-Options', 'nosniff');
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: out });
+  }).catch(function () { return json({ ok: false, error: 'audio_unreachable' }, 502); });
+}
+
+/* نداء التحليلات بيمرّ من نفس النطاق كمان: أي نداء لـworkers.dev بيتوقّف
+   على الشبكات اللي بتمنعه، وكان بيبطّأ كل صفحة. */
+function trackProxy(request) {
+  return request.text().then(function (body) {
+    if (!body || body.length > 4096) { return json({ ok: false }, 204); }
+    return fetch(ANALYTICS_WORKER + '/e', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: body
+    }).then(function () { return new Response(null, { status: 204 }); })
+      .catch(function () { return new Response(null, { status: 204 }); });
+  }).catch(function () { return new Response(null, { status: 204 }); });
+}
+
 function lessonsCatalog(request) {
   var token = cookieValue(request, LESSONS_COOKIE);
   if (!token) {
@@ -166,7 +221,7 @@ function lessonsCatalog(request) {
             }
             if (!seen) { allowed.push(PUBLIC_EXTRA[x]); }
           }
-          if (allowed.length) { return json({ ok: true, lessons: allowed, public: true }, 200); }
+          if (allowed.length) { return json({ ok: true, lessons: sameSiteAudio(allowed), public: true }, 200); }
         }
         return json({ ok: false, error: 'invalid_session' }, 401);
       });
@@ -185,7 +240,7 @@ function lessonsCatalog(request) {
         headers['Set-Cookie'] = cookieLine(LESSONS_COOKIE, data.session, LESSONS_PATH, SESSION_AGE);
       }
       /* التوكن ما يوصلش للصفحة أبدًا: بنرجّع الدروس بس */
-      return json({ ok: true, lessons: data.lessons }, 200, headers);
+      return json({ ok: true, lessons: sameSiteAudio(data.lessons) }, 200, headers);
     });
   });
 }
@@ -554,6 +609,8 @@ export function onRequest(context) {
     return json({ ok: true }, 200, { 'Set-Cookie': clearLine(GEO_COOKIE, GEO_PATH, 'Strict') });
   }
   else if (path === GEO_PATH + '/pass' && method === 'POST') { run = geoPassChange(request); }
+  else if (path === '/api/audio' && (method === 'GET' || method === 'HEAD')) { run = audioProxy(request, url); }
+  else if (path === '/api/track' && method === 'POST') { run = trackProxy(request); }
   else if (path === '/api/tilawa-download' && method === 'GET') { run = tilawaDownload(url); }
   else if (path === ADMIN_PATH + '/stats' && method === 'GET') { run = analytics(request, url, '/api/summary'); }
   else if (path === ADMIN_PATH + '/visitors' && method === 'GET') { run = analytics(request, url, '/api/visitors'); }

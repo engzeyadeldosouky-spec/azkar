@@ -8,7 +8,7 @@
   var host = location.hostname || '';
   if (!/(^|\.)binyan\.pages\.dev$/i.test(host)) { return; }
 
-  var EP = 'https://binyan-analytics.engzeyadeldosouky-f17.workers.dev/e';
+  var EP = '/api/track';
   
 
  
