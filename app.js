@@ -1272,7 +1272,7 @@
     return { key: key2, view: PHASE_VIEW[key2], label: PHASE_LABEL[key2], src: 'fixed' };
   }
 
-  function applyPhase(ph) {
+  function paintTab(ph) {
     var tab = document.getElementById('tab-morning');
     if (!tab) { return; }
     tab.setAttribute('data-view', ph.view);
@@ -1282,6 +1282,10 @@
     if (icon) { icon.innerHTML = PHASE_ICON[ph.key]; }
     var lbl = tab.querySelector('.tabbar__label');
     if (lbl) { lbl.setAttribute('data-i18n', ph.label); lbl.textContent = ph.label; }
+  }
+
+  function applyPhase(ph) {
+    paintTab(ph);
     state.phase = ph;
   }
 
@@ -1300,7 +1304,13 @@
        تبويب الأذكار في الشريط بيفضل مضيء في الصباح والمساء الاتنين،
        والورقة بتوضّح القسم اللي انت فيه. */
     var phaseView = (state.phase && state.phase.view) || 'morning';
-    var adhkarOn = (view === 'morning' || view === 'evening' || view === phaseView);
+    /* لو المستخدم فتح قسم أذكار معيّن بنفسه، التاب يتبع الصفحة اللي هو فيها
+       (نفس قاعدة إن الشريط يطابق الصفحة)، والوقت بيحدّد الافتراضي بس. */
+    if (view === 'morning' || view === 'evening') {
+      paintTab({ key: view, view: view, label: PHASE_LABEL[view] });
+      phaseView = view;
+    }
+    var adhkarOn = (view === phaseView);
     var mark = adhkarOn ? phaseView : (section || HUBS[view] ? 'sections' : null);
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
