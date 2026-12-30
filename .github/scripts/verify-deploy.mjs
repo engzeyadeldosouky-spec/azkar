@@ -67,7 +67,7 @@ const ASSETS = [
   '/app.min.js', '/styles.min.css', '/data.js', '/sw.js', '/site.webmanifest',
   '/robots.txt', '/sitemap.xml', '/dorar-search.js', '/he/meta.js',
   '/vendor/gsap.min.js', '/fonts/amiri-arabic-400-normal.woff2',
-  '/icon-192.png', '/icon-maskable-512.png', '/lessons.min.js', '/quran-data.js',
+  '/icon-192.png', '/icon-maskable-512.png', '/lessons.v2.min.js', '/quran-data.js',
   '/admin.js', '/lingua-app.js', '/lingua-theme.js', '/tarjama-app.js',
   '/pdf/fiqh-ibadat.pdf', '/pdf/halia.pdf'
 ];
