@@ -16,9 +16,13 @@
   if (window.__bunyanSpa) { return; }
   window.__bunyanSpa = true;
 
+  /* المفتاح: التنقّل من غير إعادة تحميل مقفول افتراضيًّا (٣٠ ديسمبر ٢٠٢٦).
+     سببه إن بعض الصفحات (المنشاوي) بتتكسر لما تتزار بالتنقّل بعد صفحة تانية،
+     فالأمان إن الموقع يفضل على التحميل العادي لحد ما كل صفحة تتنقل.
+     للتجربة: localStorage['bunyan.spa']='on' في المتصفح. */
   var FLAG_KEY = 'bunyan.spa';
   function flagOff() {
-    try { return window.localStorage.getItem(FLAG_KEY) === 'off'; } catch (e) { return false; }
+    try { return window.localStorage.getItem(FLAG_KEY) !== 'on'; } catch (e) { return true; }
   }
   if (flagOff()) { return; }
 
