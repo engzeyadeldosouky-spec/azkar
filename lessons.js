@@ -356,12 +356,13 @@
     return String(lesson.id || '');
   }
 
+  /* ترتيب التشغيل: الوركر الأول (اللي مجرَّب على جهازه)، والمرايا بديل لو فشل. */
   function sourcesOf(lesson) {
     var list = [];
+    if (lesson && lesson.audio) { list.push(lesson.audio); }
     var map = window.LESSON_MIRRORS || {};
     var extra = map[lessonIdOf(lesson)] || (lesson && map[lesson.key]) || [];
     for (var i = 0; i < extra.length; i++) { if (extra[i]) { list.push(extra[i]); } }
-    if (lesson && lesson.audio) { list.push(lesson.audio); }
     return list;
   }
 
