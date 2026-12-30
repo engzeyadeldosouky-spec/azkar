@@ -349,9 +349,17 @@
    
   var webEl = null;
   /* ترتيب التشغيل: المرايا الأول (درايف)، وبعدها الوركر. التحميل من الوركر بس. */
+  function lessonIdOf(lesson) {
+    if (!lesson) { return ''; }
+    var m = String(lesson.audio || '').match(/[?&]id=([^&]+)/);
+    if (m) { return decodeURIComponent(m[1]); }
+    return String(lesson.id || '');
+  }
+
   function sourcesOf(lesson) {
     var list = [];
-    var extra = (window.LESSON_MIRRORS && lesson && window.LESSON_MIRRORS[lesson.key]) || [];
+    var map = window.LESSON_MIRRORS || {};
+    var extra = map[lessonIdOf(lesson)] || (lesson && map[lesson.key]) || [];
     for (var i = 0; i < extra.length; i++) { if (extra[i]) { list.push(extra[i]); } }
     if (lesson && lesson.audio) { list.push(lesson.audio); }
     return list;
