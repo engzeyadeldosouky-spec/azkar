@@ -539,6 +539,28 @@
 
   /* كارت الإتمام: بيطلع من ورا كارت الذكر لما العدّ يخلص.
      مرة واحدة بس لكل كارت، وما بيطلعش تاني بعد إعادة التحميل لأن العدّ محفوظ. */
+  /* خلّي الكارت ظاهر بالكامل فوق الشريط السفلي. لو ظاهر ما نعملش حاجة. */
+  function keepVisible(box) {
+    var bar = document.querySelector('.tabbar');
+    var barH = bar ? bar.getBoundingClientRect().height : 0;
+    var limit = window.innerHeight - barH - 10;
+    var rb = box.getBoundingClientRect();
+    var delta = 0;
+    if (rb.bottom > limit) { delta = rb.bottom - limit; }
+    else if (rb.top < 10) { delta = rb.top - 10; }
+    if (!delta) { return; }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { window.scrollBy({ top: delta, behavior: reduce ? 'auto' : 'smooth' }); }
+    catch (e) { window.scrollBy(0, delta); }
+    /* لو الحركة الناعمة ما وصلتش، نثبّتها فورًا */
+    setTimeout(function () {
+      var r2 = box.getBoundingClientRect();
+      if (!box.parentNode || (r2.bottom <= limit && r2.top >= 0)) { return; }
+      var d2 = r2.bottom > limit ? r2.bottom - limit : r2.top;
+      window.scrollBy(0, d2);
+    }, 420);
+  }
+
   function revealDone(card) {
     if (!card || card.dataset.revealed === '1') { return; }
     card.dataset.revealed = '1';
@@ -551,6 +573,7 @@
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         box.classList.add('is-in');
+        keepVisible(box);
       });
     });
     var gone = false;
@@ -558,7 +581,8 @@
       if (gone) { return; }
       gone = true;
       box.classList.remove('is-in');
-      window.removeEventListener('scroll', hide);
+      window.removeEventListener('wheel', hide);
+      window.removeEventListener('touchmove', hide);
       setTimeout(function () { if (box.parentNode) { box.parentNode.removeChild(box); } }, 320);
     }
     box.addEventListener('click', function (ev) {
@@ -572,7 +596,11 @@
       }
       hide();
     });
-    setTimeout(function () { if (!gone) { window.addEventListener('scroll', hide, { passive: true }); } }, 700);
+    setTimeout(function () {
+      if (gone) { return; }
+      window.addEventListener('wheel', hide, { passive: true, once: true });
+      window.addEventListener('touchmove', hide, { passive: true, once: true });
+    }, 700);
   }
 
   function bump(entry, card) {
