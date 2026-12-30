@@ -31,7 +31,7 @@
  
 'use strict';
 
-var VERSION = '21';
+var VERSION = '22';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -65,6 +65,7 @@ var CORE_ALL = [
   'boot-route.js',
   'boot-intro.js',
   'quran-cache.js',
+  'salah-times.js',
   'track.js',
   'insights.js',
   'he/daily.js',

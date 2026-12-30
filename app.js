@@ -1227,6 +1227,64 @@
 
    
 
+
+  /* ---- أذكار الوقت: الصباح / المساء / النوم ----
+     التاب في الشريط السفلي بيغيّر اسمه وأيقونته والقسم اللي بيفتحه حسب وقت اليوم:
+     من الفجر للعصر «أذكار الصباح»، من العصر للعشاء «أذكار المساء»،
+     من العشاء للفجر «أذكار النوم». المواقيت بتتحسب من مكان المستخدم لو محدّد
+     في صفحة المواقيت (salah.place.v1)، وإلا ساعات ثابتة ٥ / ١٥ / ١٩. */
+  var PHASE_FIXED = { fajr: 5, asr: 15, isha: 19 };
+  var PHASE_ICON = {
+    morning: '<path d="M3.4 18.4h17.2"/><path d="M7 18.4a5 5 0 0 1 10 0"/><path d="M12 4.4v2.4"/><path d="M5.6 7.9l1.6 1.6"/><path d="M18.4 7.9l-1.6 1.6"/>',
+    evening: '<path d="M3.4 18.4h17.2"/><path d="M7 18.4a5 5 0 0 1 10 0"/><path d="M12 3.6v6.2"/><path d="M9.6 7.6 12 10l2.4-2.4"/>',
+    sleep: '<path d="M19.9 14.3A8.3 8.3 0 0 1 9.7 4.1 8.5 8.5 0 1 0 19.9 14.3Z"/>'
+  };
+  var PHASE_LABEL = { morning: 'أذكار الصباح', evening: 'أذكار المساء', sleep: 'أذكار النوم' };
+  var PHASE_VIEW = { morning: 'morning', evening: 'evening', sleep: 'cat11' };
+
+  function readStore(key) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+
+  function phaseNow(date) {
+    date = date || new Date();
+    var forced = (location.search.match(/[?&]phase=(morning|evening|sleep)/) || [])[1];
+    if (forced) { return { key: forced, view: PHASE_VIEW[forced], label: PHASE_LABEL[forced], src: 'forced' }; }
+    var place = readStore('salah.place.v1');
+    var opts = readStore('salah.opts.v1') || {};
+    if (place && typeof place.lat === 'number' && typeof place.lon === 'number' && window.SalahTimes) {
+      try {
+        var t = window.SalahTimes.dayTimes(date, place,
+          window.SalahTimes.methodById(opts.method || 'egypt'), opts.asr === 2 ? 2 : 1);
+        if (t && t.fajr && t.asr && t.isha) {
+          var ts = date.getTime(), key;
+          if (ts < +t.fajr || ts >= +t.isha) { key = 'sleep'; }
+          else if (ts < +t.asr) { key = 'morning'; }
+          else { key = 'evening'; }
+          return { key: key, view: PHASE_VIEW[key], label: PHASE_LABEL[key], src: 'prayer',
+                   fajr: +t.fajr, asr: +t.asr, isha: +t.isha };
+        }
+      } catch (e) {}
+    }
+    var h = date.getHours() + date.getMinutes() / 60;
+    var key2 = (h >= PHASE_FIXED.fajr && h < PHASE_FIXED.asr) ? 'morning'
+             : (h >= PHASE_FIXED.asr && h < PHASE_FIXED.isha) ? 'evening' : 'sleep';
+    return { key: key2, view: PHASE_VIEW[key2], label: PHASE_LABEL[key2], src: 'fixed' };
+  }
+
+  function applyPhase(ph) {
+    var tab = document.getElementById('tab-morning');
+    if (!tab) { return; }
+    tab.setAttribute('data-view', ph.view);
+    tab.setAttribute('aria-label', ph.label);
+    tab.setAttribute('title', ph.label);
+    var icon = tab.querySelector('.tabbar__icon');
+    if (icon) { icon.innerHTML = PHASE_ICON[ph.key]; }
+    var lbl = tab.querySelector('.tabbar__label');
+    if (lbl) { lbl.setAttribute('data-i18n', ph.label); lbl.textContent = ph.label; }
+    state.phase = ph;
+  }
+
   function setView(view) {
     if (ensureDay()) { paintAll(); }
     if (!isView(view)) { return; }
@@ -1241,9 +1299,9 @@
     /* التبويب النشط في الشريط السفلي: قسم الأذكار (صباح/مساء) أو الأقسام.
        تبويب الأذكار في الشريط بيفضل مضيء في الصباح والمساء الاتنين،
        والورقة بتوضّح القسم اللي انت فيه. */
-    var mark = (view === 'morning' || view === 'evening') ? view
-             : (section || HUBS[view] ? 'sections' : null);
-    var adhkarOn = (view === 'morning' || view === 'evening');
+    var phaseView = (state.phase && state.phase.view) || 'morning';
+    var adhkarOn = (view === 'morning' || view === 'evening' || view === phaseView);
+    var mark = adhkarOn ? phaseView : (section || HUBS[view] ? 'sections' : null);
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
       var on = mark !== null && t.getAttribute('data-view') === mark;
@@ -1369,7 +1427,27 @@
   }
   I18N.start(applyLang);
   var startHash = (location.hash || '').replace(/^#/, '');
-  if (isView(startHash)) { state.view = startHash; }
+  var phase = phaseNow();
+  applyPhase(phase);
+  window.__adhkarPhase = phase;
+  var forcedPhase = /[?&]phase=(morning|evening|sleep)/.test(location.search);
+  var explicitHash = startHash && !forcedPhase && !(window.__bootDefaultHash && startHash === 'morning');
+  if (isView(startHash) && explicitHash) { state.view = startHash; }
+  else if (!explicitHash) { state.view = phase.view; }
   setView(state.view);
+
+  /* لو الوقت اتغيّر والصفحة مفتوحة: نحدّث التاب، ولو المستخدم واقف على تاب الأذكار ننقله للقسم الجديد */
+  function phaseTick() {
+    var next = phaseNow();
+    var prev = state.phase || {};
+    if (next.key === prev.key && next.view === prev.view) { return; }
+    var wasOnAdhkar = (state.view === prev.view || state.view === 'morning' || state.view === 'evening');
+    applyPhase(next);
+    window.__adhkarPhase = next;
+    if (wasOnAdhkar) { setView(next.view); }
+    else { setView(state.view); }
+  }
+  setInterval(phaseTick, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { phaseTick(); } });
   window.addEventListener('hashchange', fromHash);
 })();
