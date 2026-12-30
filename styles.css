@@ -3836,10 +3836,8 @@ body.is-sheet-open { overflow: hidden; }
   z-index: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
   margin-top: -1.05rem;
-  padding: 1.6rem 1.05rem 0.85rem;
+  padding: 1.55rem 1.05rem 1rem;
   border: 1px solid var(--line-gold);
   border-top: 0;
   border-radius: 0 0 var(--radius) var(--radius);
@@ -3860,15 +3858,16 @@ body.is-sheet-open { overflow: hidden; }
 }
 .reveal__next {
   appearance: none;
-  min-height: 40px;
-  padding: 0.5rem 0.95rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--line-gold);
   border-radius: 999px;
   background: var(--gold-wash);
   color: var(--ivory);
   font-family: var(--ui);
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
 }
 .reveal__next:hover { background: var(--gold-wash-strong); }

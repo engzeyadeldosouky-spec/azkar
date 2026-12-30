@@ -545,20 +545,16 @@
     var barH = bar ? bar.getBoundingClientRect().height : 0;
     var limit = window.innerHeight - barH - 10;
     var rb = box.getBoundingClientRect();
-    var delta = 0;
-    if (rb.bottom > limit) { delta = rb.bottom - limit; }
-    else if (rb.top < 10) { delta = rb.top - 10; }
-    if (!delta) { return; }
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { window.scrollBy({ top: delta, behavior: reduce ? 'auto' : 'smooth' }); }
-    catch (e) { window.scrollBy(0, delta); }
-    /* لو الحركة الناعمة ما وصلتش، نثبّتها فورًا */
-    setTimeout(function () {
-      var r2 = box.getBoundingClientRect();
-      if (!box.parentNode || (r2.bottom <= limit && r2.top >= 0)) { return; }
-      var d2 = r2.bottom > limit ? r2.bottom - limit : r2.top;
-      window.scrollBy(0, d2);
-    }, 420);
+    /* في نص الشاشة المتاحة، مش ملزوق في حد الشريط */
+    var want = ((window.innerHeight - barH) / 2) - (rb.height / 2);
+    var delta = Math.round(rb.top - want);
+    if (Math.abs(delta) < 8) { return; }
+    if (rb.bottom - delta > limit) { delta = rb.bottom - limit; }
+    var base = window.pageYOffset || document.documentElement.scrollTop;
+    try { window.scrollTo({ top: Math.max(0, base + delta), behavior: 'auto' }); }
+    catch (e) { window.scrollTo(0, Math.max(0, base + delta)); }
+    var r2 = box.getBoundingClientRect();
+    if (r2.bottom > limit) { window.scrollBy(0, r2.bottom - limit); }
   }
 
   function revealDone(card) {
@@ -567,8 +563,7 @@
     var box = document.createElement('div');
     box.className = 'reveal';
     box.setAttribute('role', 'status');
-    box.innerHTML = '<p class="reveal__text">تمّ الذكر</p>' +
-      '<button class="reveal__next" type="button">الذكر اللي بعده</button>';
+    box.innerHTML = '<button class="reveal__next" type="button">الذكر اللي بعده</button>';
     card.parentNode.insertBefore(box, card.nextSibling);
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
