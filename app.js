@@ -456,7 +456,7 @@
     reset.hidden = true;
     reset.addEventListener('click', function () {
       setCount(entry.n, 0);
-      live.textContent = T('أُعيد عدّاد الذكر رقم {n}', { n: fmt(entry.n) });
+      live.textContent = T('أُعيد عدّاد الذكر رقم {n}', { n: fmt(cards.indexOf(card) + 1) });
     });
 
     foot.appendChild(repeat);
@@ -508,7 +508,7 @@
     r.hit.setAttribute('aria-label', T(
       finished ? 'الذكر {n} من {total}، يُكرَّر {count} مرة، تمّ'
                : 'الذكر {n} من {total}، يُكرَّر {count} مرة، بقي {left}',
-      { n: fmt(entry.n), total: fmt(entries().length), count: fmt(entry.count), left: fmt(left) }));
+      { n: fmt(r.index + 1), total: fmt(entries().length), count: fmt(entry.count), left: fmt(left) }));
   }
 
    
@@ -716,17 +716,32 @@
     return p;
   }
 
+  var VISIBLE_LIMIT = 10;
+  var expanded = {};
+
+  /* عدد الكروت الظاهرة: 10، أو لحد آخر ذكر فيه تقدّم محفوظ */
+  function visibleCount(list) {
+    var limit = VISIBLE_LIMIT;
+    var map = bucket(state.section);
+    for (var i = 0; i < list.length; i++) {
+      var d = map[list[i].n];
+      if (typeof d === 'number' && d > 0 && i + 1 > limit) { limit = i + 1; }
+    }
+    return Math.min(limit, list.length);
+  }
+
   function render() {
     panel.textContent = '';
     cards = [];
     var list = entries();
+    var show = expanded[state.section] ? list.length : visibleCount(list);
     var meta = SECTION_MAP[state.section];
     var note = meta && meta.note;
     var countless = !!(meta && meta.countless);
     var prog = document.querySelector('.progress');
     if (prog) { prog.hidden = countless; }
     var frag = document.createDocumentFragment();
-    for (var i = 0; i < list.length; i++) {
+    for (var i = 0; i < show; i++) {
       var card = buildCard(list[i], i);
       if (!(list[i].names && list[i].names.length)) { cards.push(card); }
       frag.appendChild(card);
@@ -734,6 +749,17 @@
         var noteEl = buildNote(note);
         if (noteEl) { frag.appendChild(noteEl); }
       }
+    }
+    if (show < list.length) {
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'list__more';
+      more.textContent = T('أكمل بقية الأذكار ({n})', { n: fmt(list.length - show) });
+      more.addEventListener('click', function () {
+        expanded[state.section] = true;
+        render();
+      });
+      frag.appendChild(more);
     }
     panel.appendChild(frag);
     panel.setAttribute('aria-labelledby', document.getElementById('tab-' + state.section) ? 'tab-' + state.section : 'tab-sections');

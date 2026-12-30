@@ -3884,3 +3884,21 @@ body.is-sheet-open { overflow: hidden; }
   font-size: 0.82rem;
   font-weight: 600;
 }
+
+/* زرار كشف بقية الأذكار */
+.list__more {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.2rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--line-gold);
+  border-radius: var(--radius);
+  background: var(--gold-wash);
+  color: var(--gold);
+  font-family: var(--ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.list__more:hover { background: var(--gold-wash-strong); color: var(--ivory); }
