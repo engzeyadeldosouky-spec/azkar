@@ -879,9 +879,9 @@
       change.setAttribute('data-i18n', label);
       if (on) {
         change.style.display = 'none';
-        fetch('/api/admin/session', { credentials: 'same-origin' }).then(function (r) {
-          if (r.ok) { change.style.display = ''; }
-        }).catch(function () { });
+        /* ما بنسألش عن جلسة الأدمن من صفحة الزوار: كانت بتطلّع خطأ 401 في الكونسول لكل زائر.
+           لينك التغيير بيظهر من صفحة الإدارة نفسها. */
+        change.style.display = 'none';
       } else {
         change.style.display = '';
       }
