@@ -1548,9 +1548,23 @@
   on('dl', function (ev) {
     if (!ev || !ev.url) { return; }
     delete downloading[ev.url];
-    if (ev.failed) { toast(T('تعذّر التحميل. تحقّق من الاتصال.')); }
-    else if (ev.removed) { toast(T('حُذف التحميل')); }
-    else { toast(T('حُمّل الدرس')); }
+    /* فشل التحميل للأوفلاين ما بيطلعش أي رسالة — بيعيد المحاولة في الخلفية ويسكت */
+    if (ev.failed) {
+      dlTries[ev.url] = (dlTries[ev.url] || 0) + 1;
+      if (dlTries[ev.url] <= 5) {
+        (function (key) {
+          setTimeout(function () {
+            var l2 = current.lesson;
+            if (l2 && l2.key === key && !isDownloaded(key)) { Engine.download(l2.audio, key); }
+          }, Math.min(60000, 5000 * dlTries[ev.url]));
+        })(ev.url);
+      }
+    } else if (ev.removed) {
+      toast(T('حُذف التحميل'));
+    } else {
+      dlTries[ev.url] = 0;
+      toast(T('حُمّل الدرس'));
+    }
     if (current.lesson && current.lesson.key === ev.url) { paintDownloadButton(ev.url); }
     if (pendingPlay && pendingPlay.key === ev.url) {
       var want = pendingPlay;
@@ -1558,8 +1572,7 @@
       delete downloading[ev.url];
       paintPlayProgress(ev.url, null);
       if (ev.failed || ev.removed) {
-        streamNow(current.lesson && current.lesson.key === want.key ? current.lesson : null,
-          T('تعذّر التحميل — بنشغّل من النت.'));
+        streamNow(current.lesson && current.lesson.key === want.key ? current.lesson : null, null);
       } else if (current.lesson && current.lesson.key === want.key) {
         var e2 = entryFor(want.key);
         var p2 = (e2.finished || !e2.pos) ? 0 : e2.pos;
@@ -1576,6 +1589,7 @@
   /* التحميل قبل التشغيل: بننزّل الملف كله الأول، بنسبة حقيقية من البايتات،
      وبعدها بنشغّل من النسخة المحلية. لو فشل، بنرجّع زرار التشغيل ونقول للمستخدم. */
   var pendingPlay = null;
+  var dlTries = {};
 
   function pctText(r) {
     return fmt(Math.round(Math.min(1, Math.max(0, r)) * 100)) + '٪';
@@ -1632,7 +1646,7 @@
       var got = downloading[l.key];
       if (got === undefined) { return; }
       if (got > 0.01) { return; }
-      streamNow(l, T('التحميل بطيء — بنشغّل من النت لحد ما يخلص.'));
+      streamNow(l, null);
     }, 4000);
   }
 
