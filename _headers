@@ -10,7 +10,7 @@
 # المصادر الجديدة (١٦ ديسمبر ٢٠٢٦): js-de.sentry-cdn.com (سكريبت التحميل) و
 # browser.sentry-cdn.com (حزمة الـSDK اللي بيجيبها) و
 # o4512610899787776.ingest.de.sentry.io لرصد أخطاء الصفحة (Sentry)،
-# و eu-assets.i.posthog.com و eu.i.posthog.com لتحليلات الزيارة (PostHog).
+# (اتشال PostHog في ٣٠ ديسمبر ٢٠٢٦ بطلب المستخدم.)
 # الاتنين بيتحمّلوا من insights.js على نسخة Cloudflare بس.
 
 /*
