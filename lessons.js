@@ -413,9 +413,12 @@
       function begin(src) {
         if (MS) { MS.meta(title, course); }
         if (webKey !== key || webSrc !== src) {
+          var oldBlob = webBlob;
           webKey = key;
           webSrc = src;
-          if (webBlob) { try { URL.revokeObjectURL(webBlob); } catch (e) {   } webBlob = null; }
+          webBlob = (src && src.indexOf('blob:') === 0) ? src : null;
+          /* ما نلغييش الـblob اللي بنشغّله دلوقتي */
+          if (oldBlob && oldBlob !== webBlob) { try { URL.revokeObjectURL(oldBlob); } catch (e) {   } }
           el.src = src;
           el.load();
         }
@@ -437,8 +440,7 @@
         window.caches.open(CACHE).then(function (c) { return c.match(cachedKey(key)); }).then(function (hit) {
           if (!hit) { begin(url); return; }
           return hit.blob().then(function (blob) {
-            webBlob = URL.createObjectURL(blob);
-            begin(webBlob);
+            begin(URL.createObjectURL(blob));
           });
         }).catch(function () { begin(url); });
       } else {
