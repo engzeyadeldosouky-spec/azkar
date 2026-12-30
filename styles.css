@@ -419,10 +419,12 @@ body {
   font-family: "Scheherazade New", "Noto Naskh Arabic", var(--dhikr);
   font-weight: 400;
   font-size: clamp(1.28rem, 1.05rem + 1.05vw, 1.62rem);
-  line-height: 2.3;
+  /* مساحة أكبر بين السطور: التشكيل والمدود بتطلع فوق الحروف وبتلمس السطر اللي فوق */
+  line-height: 2.62;
+  letter-spacing: normal;
   color: var(--ink);
   text-align: start;
-  word-spacing: 0.06em;
+  word-spacing: 0.1em;
   text-wrap: pretty;
 }
 
@@ -769,7 +771,7 @@ body {
   .masthead__note { font-size: 0.78rem; }
   .switch { width: 100%; justify-content: center; }
   .switch__btn { flex: 1; padding: 0.6rem 0.6rem; font-size: 0.86rem; }
-  .card__text { font-size: 1.3rem; line-height: 2.3; }
+  .card__text { font-size: 1.3rem; line-height: 2.62; }
   .progress__head { flex-wrap: wrap; gap: 0.2rem 1rem; }
   .progress__numbers { font-size: 0.74rem; }
 }
@@ -941,8 +943,8 @@ body {
 .ayah-end {
   position: relative;
   display: inline-block;
-  /* علامة الآية بتاخد عرضها من الحرف نفسه */
-  margin-inline: 0.12em;
+  /* علامة الآية بتاخد عرضها من الحرف نفسه، وبينها وبين الكلمة مساحة */
+  margin-inline: 0.3em;
   white-space: nowrap;
 }
 .ayah-end > b {
