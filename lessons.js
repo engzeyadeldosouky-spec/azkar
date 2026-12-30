@@ -1612,6 +1612,15 @@
     if (why) { toast(why); }
   }
 
+  /* التشغيل من المصادر على طول (المرايا الأول)، والتحميل للأوفلاين بيكمّل في الخلفية */
+  function playFromSources(l) {
+    if (!l) { return; }
+    var e = entryFor(l.key);
+    var start = (e.finished || !e.pos) ? 0 : e.pos;
+    Engine.load(l.audio, l.key, lessonName(l), courseTitleOf(current.courseId), start, true, sourcesOf(l));
+    updatePlayer({ url: l.key, pos: start, dur: parseDuration(l.duration) * 1000, playing: true });
+  }
+
   function startDownloadThenPlay(l) {
     pendingPlay = { key: l.key, n: l.n };
     downloading[l.key] = 0;
@@ -1633,7 +1642,15 @@
     var st = Engine.state() || {};
     if (st && st.playing) { Engine.pause(); return; }
     if (downloading[l.key] !== undefined) { return; }
-    if (!isDownloaded(l.key)) { startDownloadThenPlay(l); return; }
+    if (!isDownloaded(l.key)) {
+      if (downloading[l.key] === undefined) {
+        downloading[l.key] = 0;
+        paintDownloadButton(l.key);
+        Engine.download(l.audio, l.key);
+      }
+      playFromSources(l);
+      return;
+    }
     retriedOnce = false;
     if (!isStale(l)) { Engine.play(); return; }
     refresh(false).then(function (ok) {
