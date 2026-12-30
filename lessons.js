@@ -789,8 +789,11 @@
     }
     
  
+    /* الوضع العام: مفيش بوابة كود خالص على الصفحة.
+       الأكواد المحفوظة في KV ما بتتمسحش، وبوابة الأدمن شغالة زي ما هي.
+       الوضع القديم (مش api) لسه بيعرض مدخل الكود عشان ما يتقفلش على حد. */
     var entry = document.getElementById('ls-code-entry');
-    if (on) {
+    if (!on) {
       if (!entry) {
         entry = document.createElement('button');
         entry.type = 'button';
