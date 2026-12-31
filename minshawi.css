@@ -1386,3 +1386,35 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 @media (min-width: 40rem) {
   .mnsh-secthero { inline-size: 150px; margin-inline-end: 20px; }
 }
+
+/* ---------- v95: رأس «تلاوات مختارة» عمودين — الصورة في عمود وكل الكلام في العمود التاني، مفيش التفاف تحتها ---------- */
+.mnsh-secthero {
+  float: none;
+  margin: 0;
+  text-align: center;
+}
+.mnsh-tilawat.is-huwayni {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+}
+.mnsh-tilawat.is-huwayni > .mnsh-secthero { grid-column: 1; grid-row: 1 / span 2; }
+.mnsh-tilawat.is-huwayni > .mnsh-sechead { grid-column: 2; grid-row: 1; }
+.mnsh-tilawat.is-huwayni > .mnsh-desc { grid-column: 2; grid-row: 2; }
+.mnsh-tilawat.is-huwayni > .mnsh-list,
+.mnsh-tilawat.is-huwayni > .mnsh-empty { grid-column: 1 / -1; }
+.mnsh-huwayni__name {
+  margin: 2px 0 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+.mnsh-huwayni__name span { font-weight: 400; font-size: 0.72rem; color: var(--ink-faint); margin-inline-start: 6px; }
+@media (min-width: 40rem) {
+  .mnsh-tilawat.is-huwayni { column-gap: 20px; }
+  .mnsh-huwayni__name { font-size: 0.95rem; }
+}
+@media (max-width: 39.99rem) {
+  .mnsh-tilawat.is-huwayni > .mnsh-desc .mnsh-desc__short { font-size: 0.78rem; line-height: 1.85; }
+}

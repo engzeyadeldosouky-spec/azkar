@@ -57,6 +57,7 @@
     title: document.getElementById('mnsh-list-title'),
     count: document.getElementById('mnsh-count'),
     secthero: document.getElementById('mnsh-secthero'),
+    tilawat: document.querySelector('.mnsh-tilawat'),
     desc: document.getElementById('mnsh-desc'),
     introImg: document.getElementById('mnsh-intro-img'),
     list: document.getElementById('mnsh-list'),
@@ -249,7 +250,8 @@
     var info = SITE_DESC[state.section];
     var desc = '';
     if (info) {
-      desc = '<p class="mnsh-desc__short">' + info.short + '</p>' +
+      desc = (state.section === 'mukhtara' && !q ? '<p class="mnsh-huwayni__name">الشيخ أبو إسحاق الحويني <span>رحمه الله</span></p>' : '') +
+        '<p class="mnsh-desc__short">' + info.short + '</p>' +
         
         '<div class="mnsh-desc__more" id="mnsh-desc-more" data-open="false"><p>' + info.long + '</p></div>' +
         '<button class="mnsh-desc__toggle" type="button" aria-expanded="false" aria-controls="mnsh-desc-more">اقرأ المزيد</button>';
@@ -266,15 +268,15 @@
     if (el.imgCap) { el.imgCap.textContent = ''; el.imgCap.hidden = true; }
     if (el.hero) { el.hero.classList.remove('is-huwayni'); }
 
-    /* v94: صورة الشيخ أبو إسحاق على جنب رأس القسم في «تلاوات مختارة» — نفس إطار وصورة الهيرو بالظبط */
+    /* v94/v95: صورة الشيخ أبو إسحاق في عمود على جنب رأس القسم، وكل الكلام في العمود التاني */
+    if (el.tilawat) { el.tilawat.classList.toggle('is-huwayni', state.section === 'mukhtara' && !q); }
     if (el.secthero) {
       if (state.section === 'mukhtara' && !q) {
         el.secthero.innerHTML = '<span class="mnsh-arch">' +
           '<img class="mnsh-arch__img mnsh-arch__img--huwayni" src="mnsh-huwayni-360.webp" ' +
           'srcset="mnsh-huwayni-360.webp 1x, mnsh-huwayni-720.webp 2x" width="360" height="270" ' +
           'alt="الشيخ أبو إسحاق الحويني رحمه الله">' +
-          '</span>' +
-          '<span class="mnsh-secthero__cap"><b>أبو إسحاق الحويني</b>رحمه الله</span>';
+          '</span>';
         el.secthero.hidden = false;
       } else {
         el.secthero.hidden = true;
