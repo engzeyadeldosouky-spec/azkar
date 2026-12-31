@@ -62,8 +62,10 @@
         return;
       }
 
+      var n = entry.muts.length;
       box.appendChild(el('p', 'mt-intro',
-        'الآية دي (الظاهرة فوق) بتتشابه مع ' + entry.muts.length + ' موضع. قارنهم بالترتيب.'));
+        n === 1 ? 'الآية دي (الظاهرة فوق) ليها موضع واحد متشابه معاها. قارنهم بالترتيب.'
+                : 'الآية دي (الظاهرة فوق) بتتشابه مع ' + n + ' مواضع. قارنهم بالترتيب.'));
 
       var list = el('div', 'mt-list');
       entry.muts.forEach(function (group) {

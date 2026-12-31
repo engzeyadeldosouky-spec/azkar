@@ -159,7 +159,8 @@
   /* صفّ الأقسام: التجويد / المتشابهات — بيبدّل جسم اللوحة */
   var SECTIONS = [
     { id: 'tajweed', name: 'التجويد' },
-    { id: 'mutashabih', name: 'المتشابهات' }
+    { id: 'mutashabih', name: 'المتشابهات' },
+    { id: 'fadl', name: 'فضل السورة' }
   ];
 
   var sect = el('div', 'ap__sect');
@@ -284,6 +285,8 @@
       window.BayanTajweed.render(sectBody, current.text, current.surah, current.ayah);
     } else if (mode === 'mutashabih' && window.BayanMutashabih) {
       window.BayanMutashabih.render(sectBody, current.surah, current.ayah);
+    } else if (mode === 'fadl' && window.BayanFadl) {
+      window.BayanFadl.render(sectBody, current.surah);
     }
   }
 

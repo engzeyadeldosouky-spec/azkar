@@ -152,3 +152,53 @@
   margin: 0;
 }
 .mt-item.is-here { border-color: rgba(23, 39, 74, 0.35); background: #FBF6EA; }
+
+/* فضل السورة */
+.fd-list { display: grid; gap: 10px; }
+.fd-card {
+  border: 1px solid rgba(176, 141, 79, 0.22);
+  background: #fff;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+.fd-text {
+  margin: 0;
+  direction: rtl;
+  text-align: right;
+  font-size: 0.92rem;
+  line-height: 1.95;
+  color: #17274A;
+}
+.fd-text.is-clip {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fd-more {
+  margin-top: 6px;
+  border: 0;
+  background: transparent;
+  color: #7A5E22;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+.fd-foot {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.fd-ref { font-size: 0.78rem; color: #7A5E22; font-weight: 600; }
+.fd-grades { display: flex; flex-wrap: wrap; gap: 4px; }
+.fd-grade {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(23, 39, 74, 0.07);
+  color: #3a3a36;
+}

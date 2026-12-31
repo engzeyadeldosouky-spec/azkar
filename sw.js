@@ -31,7 +31,7 @@
  
 'use strict';
 
-var VERSION = '47';
+var VERSION = '48';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -83,6 +83,7 @@ var CORE_ALL = [
   'tajweed.css',
   'tajweed.js',
   'mutashabih.js',
+  'fadl.js',
   'tilawa.min.js',
 
   'minshawi.html',
