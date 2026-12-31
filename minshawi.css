@@ -1270,3 +1270,5 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 }
 /* الصورة جوه القوس بهوامش صغيرة زي المرجع */
 .mnsh-arch__img { transform: scale(0.93); transform-origin: 50% 60%; }
+/* الصورة: قطع نضيف من تحت من غير تلاشي أبيض */
+.mnsh-arch__img { object-position: 50% 44%; transform: scale(0.97); transform-origin: 50% 50%; }
