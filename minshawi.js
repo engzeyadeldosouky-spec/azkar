@@ -60,7 +60,6 @@
     secsCount: document.getElementById('mnsh-secs-count'),
     hero: document.getElementById('mnsh-hero'),
     imgCap: document.getElementById('mnsh-img-cap'),
-    more: document.getElementById('mnsh-more'),
     stats: document.getElementById('mnsh-stats'),
     title: document.getElementById('mnsh-list-title'),
     count: document.getElementById('mnsh-count'),
@@ -216,7 +215,6 @@
     return bits.join(' · ');
   }
 
-  var PAGE = 8;
 
   function durText(a) {
     return a.d ? ar(String(a.d)) : '';
@@ -274,7 +272,8 @@
     if (el.imgCap) { el.imgCap.textContent = ''; el.imgCap.hidden = true; }
     if (el.hero) { el.hero.classList.remove('is-huwayni'); }
 
-    var limit = q ? rows.length : Math.max(state.limit || PAGE, 1);
+    /* v93: كل التلاوات ظاهرة — مفيش «المزيد» ولا قصّ للقائمة */
+    var limit = rows.length;
     var key = savedKey();
     if (key) {
       for (var k = 0; k < rows.length; k++) {
@@ -297,7 +296,6 @@
     });
     el.list.innerHTML = html;
     el.empty.hidden = rows.length > 0;
-    if (el.more) { el.more.hidden = q ? true : shown.length >= rows.length; }
   }
 
   function loadQuran(cb) {
@@ -487,7 +485,6 @@
     var b = ev.target.closest('[data-sec]');
     if (!b) { return; }
     state.section = b.getAttribute('data-sec');
-    state.limit = PAGE;
     previewVerses();
     Array.prototype.forEach.call(el.links.querySelectorAll('[data-sec]'), function (c) {
       c.setAttribute('aria-current', c === b ? 'true' : 'false');
@@ -617,12 +614,6 @@
       });
     }
 
-    if (el.more) {
-      el.more.addEventListener('click', function () {
-        state.limit = (state.limit || PAGE) + 20;
-        render();
-      });
-    }
 
     var share = document.getElementById('mnsh-share');
     if (share) {
