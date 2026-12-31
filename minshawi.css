@@ -1446,3 +1446,22 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 }
 /* رأس «تلاوات مختارة» رجع نص بس */
 .mnsh-tilawat.is-huwayni { display: block; }
+
+/* ---------- v100: على الموبايل الهيرو عمودين زي الديسكتوب — الكلام شمال والصورة يمين ---------- */
+@media (max-width: 39.99rem) {
+  /* الصورة بترجع تعوم على اليمين (بداية السطر في RTL) والكلام بيلف على شمالها */
+  .mnsh-hero__media {
+    float: inline-start;
+    width: 122px;
+    margin: 2px 0 4px;
+    margin-inline-end: 10px;
+  }
+  .mnsh-hero__kicker,
+  .mnsh-hero__name,
+  .mnsh-hero__mercy,
+  .mnsh-hero__years { text-align: start; }
+  .mnsh-hero__name { font-size: 20px; line-height: 1.32; white-space: normal; }
+  .mnsh-bio__text { text-align: start; font-size: 12.4px; line-height: 1.9; }
+  .mnsh-hero__bio { margin-top: 6px; }
+  .mnsh-hero__actions { clear: both; }
+}
