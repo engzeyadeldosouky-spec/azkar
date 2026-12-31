@@ -1186,3 +1186,13 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
   .mnsh-hero__actions { max-width: none; margin-inline-end: 0; margin-top: 14px; }
   .mnsh-hero__actions .mnsh-btn { padding: 0 14px; font-size: 0.9rem; }
 }
+
+/* ---------- v76: فقرة الهيرو وحجم الصورة زي هيرو الموقع الرسمي ---------- */
+/* مقاس صورة الهيرو عند الموقع الرسمي: 280px على 1440 و150px على 390 */
+.mnsh-hero__media { width: 150px; }
+@media (max-width: 39.99rem) {
+  .mnsh-hero__media { width: 150px; }
+}
+@media (min-width: 62rem) {
+  .mnsh-hero__media { width: 280px; margin-inline-end: 20px; }
+}
