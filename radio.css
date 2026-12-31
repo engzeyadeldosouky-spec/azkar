@@ -308,3 +308,11 @@ body.has-radio { padding-bottom: calc(4.4rem + var(--radio-strip-h) + env(safe-a
   .radio-strip__sub { display: block; margin: 0; font-size: 0.68rem; }
   .radio-station-btn { font-size: 11px; padding: 6px 12px; }
 }
+
+/* على الموبايل: نشيل شارة «بث مباشر» عشان اسم الإذاعة يبان كامل */
+@media (max-width: 40rem) {
+  .radio-strip__top { display: none; }
+  .radio-strip__title { font-size: 0.8rem; }
+  .radio-strip__vol { display: none; }
+  .radio-station-btn { font-size: 9px; padding: 4px 7px; }
+}
