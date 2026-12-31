@@ -31,7 +31,7 @@
  
 'use strict';
 
-var VERSION = '41';
+var VERSION = '42';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
@@ -78,6 +78,8 @@ var CORE_ALL = [
   'quran.min.js',
   'quran-page.css',
   'quran-page.js',
+  'ayah-panel.css',
+  'ayah-panel.js',
   'tilawa.min.js',
 
   'minshawi.html',

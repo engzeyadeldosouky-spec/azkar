@@ -1,0 +1,284 @@
+/* لوحة الآية: نص الآية + تبويبات التفاسير + تعريف كل كتاب.
+   الشكل على نفس ورقة المصحف (كريمي/ذهبي) عشان يبان جزء من الصفحة. */
+
+.ap {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.ap[hidden] { display: none; }
+
+.ap__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 9, 30, 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.ap__sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 88vh;
+  max-height: 88dvh;
+  padding: 0.85rem 0.9rem calc(0.8rem + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #FBF7EC 0%, #F5EEDD 100%);
+  border: 1px solid rgba(176, 141, 79, 0.55);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -20px 50px -24px rgba(0, 0, 0, 0.8);
+  color: #17274A;
+  overflow: hidden;
+  animation: ap-up 220ms ease-out;
+}
+
+@keyframes ap-up {
+  from { transform: translateY(2rem); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap__sheet { animation: none; }
+}
+
+.ap__grip {
+  width: 2.6rem;
+  height: 4px;
+  margin: 0 auto 0.55rem;
+  border-radius: 999px;
+  background: rgba(23, 39, 74, 0.18);
+}
+
+.ap__head,
+.ap__ayah,
+.ap__acts,
+.ap__tabs,
+.ap__foot { flex: none; }
+
+.ap__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-bottom: 0.45rem;
+}
+
+.ap__eyebrow {
+  margin: 0;
+  font-family: var(--dhikr);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #7A5E22;
+}
+
+.ap__close {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(23, 39, 74, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #4A4433;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.ap__close:hover { background: #fff; color: #17274A; }
+
+.ap__ayah {
+  margin: 0;
+  padding: 0.5rem 0.65rem 0.6rem;
+  border: 1px solid rgba(176, 141, 79, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  font-family: "KFGQPC Hafs", var(--dhikr);
+  font-size: 1.22rem;
+  line-height: 2.05;
+  color: #17274A;
+  text-align: center;
+  max-height: 8.5rem;
+  overflow-y: auto;
+}
+
+.ap__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.ap__act {
+  appearance: none;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(23, 39, 74, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #4A4433;
+  font-family: var(--ui);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.ap__act:hover { background: #fff; color: #17274A; border-color: rgba(176, 141, 79, 0.5); }
+.ap__act:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.8); outline-offset: 2px; }
+
+.ap__tabs {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0.6rem -0.9rem 0;
+  padding: 0.15rem 0.9rem 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ap__tabs::-webkit-scrollbar { display: none; }
+
+.ap__tab {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgba(23, 39, 74, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #4A4433;
+  font-family: var(--ui);
+  font-size: 0.73rem;
+  cursor: pointer;
+}
+.ap__tab.is-on {
+  border-color: rgba(176, 141, 79, 0.75);
+  background: rgba(197, 164, 109, 0.3);
+  color: #17274A;
+  font-weight: 600;
+}
+.ap__tab:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.8); outline-offset: 2px; }
+
+.ap__info {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.ap__infobtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.1rem;
+  cursor: pointer;
+}
+.ap__infobtn:hover .ap__info { opacity: 1; background: rgba(176, 141, 79, 0.25); }
+
+.ap__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem 0.1rem 0.2rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ap__text {
+  margin: 0;
+  font-family: var(--dhikr);
+  font-size: 1.02rem;
+  line-height: 1.95;
+  color: #1B2A4A;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ap__state {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.2rem 0;
+  font-family: var(--ui);
+  font-size: 0.8rem;
+  color: #7A7059;
+}
+.ap__state--err { color: #9B2C2C; }
+
+.ap__retry {
+  appearance: none;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid rgba(23, 39, 74, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #17274A;
+  font-family: var(--ui);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.ap__foot {
+  margin: 0.35rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px dashed rgba(23, 39, 74, 0.16);
+  font-family: var(--ui);
+  font-size: 0.64rem;
+  line-height: 1.7;
+  color: #8A7F63;
+}
+.ap__foot a { color: #7A5E22; }
+
+/* تعريف الكتاب */
+.ap__about {
+  margin: 0.1rem 0 0.2rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid rgba(176, 141, 79, 0.4);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+}
+.ap__about[hidden] { display: none; }
+.ap__about h3 {
+  margin: 0 0 0.2rem;
+  font-family: var(--dhikr);
+  font-size: 0.98rem;
+  color: #17274A;
+}
+.ap__about p {
+  margin: 0.15rem 0 0;
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  line-height: 1.8;
+  color: #4A4433;
+}
+.ap__about .ap__author { color: #7A5E22; font-weight: 600; }
+
+@media (min-width: 48rem) {
+  .ap { align-items: center; padding: 1.5rem; }
+  .ap__sheet {
+    max-width: 44rem;
+    max-height: 84vh;
+    border-bottom: 1px solid rgba(176, 141, 79, 0.55);
+    border-radius: 20px;
+    padding: 1rem 1.2rem 0.9rem;
+  }
+  .ap__tabs { margin: 0.7rem -1.2rem 0; padding: 0.15rem 1.2rem 0.5rem; }
+  .ap__text { font-size: 1.08rem; }
+}
+
+body.ap-open { overflow: hidden; }
