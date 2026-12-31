@@ -341,3 +341,78 @@
   line-height: 1.85;
   color: var(--ink-faint);
 }
+
+/* عنوان الحديث + علامة الحفظ */
+.ward__htitle {
+  font-family: var(--dhikr);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 0.15rem 0 0.5rem;
+}
+.ward__mem {
+  margin-inline-start: auto;
+  font-family: var(--ui);
+  font-size: 0.68rem;
+  border: 1px solid var(--line-gold);
+  background: transparent;
+  color: var(--ink-faint);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.ward__mem.is-on { background: rgba(10, 123, 69, 0.14); border-color: rgba(10, 123, 69, 0.45); color: #0A7B45; }
+
+/* الإسناد الثابت في خطوات الإخفاء */
+.ward__isnad--static {
+  display: block;
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed rgba(176, 141, 79, 0.25);
+}
+
+/* الفهرس */
+.ward__idx { margin-top: 1.2rem; border-top: 1px solid var(--line-gold); padding-top: 0.9rem; }
+.ward__idx > summary {
+  cursor: pointer;
+  font-family: var(--ui);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.ward__idx > summary::-webkit-details-marker { display: none; }
+.ward__idx-n { font-size: 0.72rem; color: var(--ink-faint); }
+.ward__idx-list { list-style: none; margin: 0.7rem 0 0; padding: 0; display: grid; gap: 6px; }
+.ward__idx-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: right;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line-gold);
+  border-radius: 10px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.ward__idx-item.is-on { border-color: rgba(10, 123, 69, 0.5); color: var(--ink); }
+.ward__idx-num {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(176, 141, 79, 0.16);
+  font-size: 0.72rem;
+  color: #7A5E22;
+}
+.ward__idx-item.is-on .ward__idx-num { background: rgba(10, 123, 69, 0.18); color: #0A7B45; }
+.ward__idx-txt { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--dhikr); }
+.ward__idx-mark { flex: 0 0 auto; color: #0A7B45; font-weight: 700; }

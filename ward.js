@@ -111,6 +111,7 @@
       st = { v: 1, items: {}, streak: { last: null, count: 0 }, session: null };
     }
     if (!st.items || typeof st.items !== 'object') { st.items = {}; }
+    if (!st.mem || typeof st.mem !== 'object') { st.mem = {}; }
     if (!st.streak || typeof st.streak !== 'object') { st.streak = { last: null, count: 0 }; }
     return st;
   }
@@ -162,6 +163,7 @@
     var due = [];
     var fresh = [];
     ITEMS.forEach(function (it) {
+      if (st.mem && st.mem[it.id]) { return; }
       var s = st.items[it.id];
       if (s && s.due) { if (s.due <= today) { due.push(it); } }
       else { fresh.push(it); }
@@ -225,7 +227,7 @@
    
 
   var el = {};
-  var ui = { toast: '' };
+  var ui = { toast: '', browse: null };
 
   function $(id) { return document.getElementById(id); }
 
@@ -285,8 +287,10 @@
     }
     var st = load();
     var session = ensureSession(st);
+    if (ui.browse) { renderBrowse(st); renderIndex(st); return; }
     renderHeader(st, session);
     renderStage(st, session);
+    renderIndex(st);
   }
 
   function renderHeader(st, session) {
@@ -335,16 +339,20 @@
     html += '<p class="ward__tagrow"><span class="ward__tag">' + item.kind + '</span>';
     if (item.count) { html += '<span class="ward__count">تُقال ' + ar(item.count) + ' مرات</span>'; }
     if (current.kind === 'review') { html += '<span class="ward__count">· مراجعة</span>'; }
-    html += '<span class="ward__step">' + stepLabel(current.step) + '</span></p>';
+    html += '<span class="ward__step">' + stepLabel(current.step) + '</span>';
+    html += memBtn(item); 
+    html += '</p>';
 
     if (current.step === 0) {
+      html += '<h2 class="ward__htitle">' + hadithTitle(item) + '</h2>';
       html += textHtml(item);
       html += sourceHtml(item);
       html += explainHtml(item);
       html += '<div class="ward__actions"><button class="ward__btn ward__btn--main" type="button" data-act="to-words">تمام، أخفي الكلمات</button></div>';
     } else if (current.step === 1) {
+      if (item.isnad) { html += '<p class="ward__isnad ward__isnad--static">' + item.isnad + '</p>'; }
       html += '<p class="ward__words" id="ward-words">';
-      words(item.text).forEach(function (w, k) {
+      words(item.matn || item.text).forEach(function (w, k) {
         html += '<button class="ward__word' + (k === 0 ? '' : ' is-hidden') + '" type="button" data-w="' + k + '">' + w + '</button> ';
       });
       html += '</p>';
@@ -355,6 +363,7 @@
         '<button class="ward__btn ward__btn--main" type="button" data-act="to-veil">أخفِ النص كله</button>' +
         '</div>';
     } else if (current.step === 2) {
+      if (item.isnad) { html += '<p class="ward__isnad ward__isnad--static">' + item.isnad + '</p>'; }
       html += '<div id="ward-veil-slot">' + veilHtml() + '</div>';
       html += sourceHtml(item);
       html += explainHtml(item);
@@ -437,6 +446,99 @@
     renderStage(st, session);
   }
 
+
+  function memBtn(item) {
+    var on = !!(load().mem && load().mem[item.id]);
+    return '<button class="ward__mem' + (on ? ' is-on' : '') + '" type="button" data-act="mem" data-id="' +
+      item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      (on ? '✓ محفوظ' : 'علّمه محفوظ') + '</button>';
+  }
+
+  function setMem(id, on) {
+    var st = load();
+    if (on) { st.mem[id] = todayKey(); } else { delete st.mem[id]; }
+    save(st);
+    return st;
+  }
+
+  function ordinal(n) {
+    var names = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+    return n <= 10 ? names[n - 1] : ar(n);
+  }
+
+  function hadithTitle(item) {
+    var n = Number(String(item.id).replace('nawawi-', ''));
+    return 'الحديث ' + ordinal(n);
+  }
+
+  function renderBrowse(st) {
+    var item = BY_ID[ui.browse];
+    if (!item) { ui.browse = null; render(); return; }
+    if (el.title) { el.title.textContent = WARD_NAME; }
+    if (el.bar) { el.bar.style.width = '100%'; }
+    if (el.line) { el.line.textContent = hadithTitle(item) + ' · من الفهرس'; }
+
+    var idx = ITEMS.indexOf(item);
+    var html = '<div class="ward__card">';
+    html += '<p class="ward__tagrow"><span class="ward__tag">الأربعون النووية</span>' + memBtn(item) + '</p>';
+    html += '<h2 class="ward__htitle">' + hadithTitle(item) + '</h2>';
+    html += textHtml(item);
+    html += sourceHtml(item);
+    html += explainHtml(item);
+    html += '<div class="ward__actions">' +
+      (idx > 0 ? '<button class="ward__btn ward__btn--ghost" type="button" data-nav="prev">السابق</button>' : '') +
+      (idx < ITEMS.length - 1 ? '<button class="ward__btn ward__btn--ghost" type="button" data-nav="next">التالي</button>' : '') +
+      '<button class="ward__btn ward__btn--main" type="button" data-act="back-today">رجوع لورد اليوم</button>' +
+      '</div></div>';
+    el.stage.innerHTML = html;
+
+    el.stage.querySelectorAll('[data-act]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var act = btn.getAttribute('data-act');
+        if (act === 'back-today') { ui.browse = null; render(); return; }
+        if (act === 'mem') {
+          var on = btn.classList.contains('is-on');
+          setMem(item.id, !on);
+          renderBrowse(load());
+        }
+      });
+    });
+    el.stage.querySelectorAll('[data-nav]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var k = ITEMS.indexOf(item) + (btn.getAttribute('data-nav') === 'next' ? 1 : -1);
+        if (k >= 0 && k < ITEMS.length) { ui.browse = ITEMS[k].id; renderBrowse(load()); }
+      });
+    });
+  }
+
+  function renderIndex(st) {
+    var box = $('ward-index');
+    if (!box) { return; }
+    var done = 0;
+    var html = '<details class="ward__idx"><summary>فهرس الأحاديث <span class="ward__idx-n">' +
+      ar(Object.keys(st.mem).filter(function (k) { return BY_ID[k]; }).length) + ' من ' + ar(ITEMS.length) + ' محفوظ</span></summary>' +
+      '<ol class="ward__idx-list">';
+    ITEMS.forEach(function (it) {
+      var on = !!(st.mem && st.mem[it.id]);
+      if (on) { done++; }
+      var n = Number(String(it.id).replace('nawawi-', ''));
+      var head = (it.matn || it.text).split(/\s+/).slice(0, 5).join(' ');
+      html += '<li><button class="ward__idx-item' + (on ? ' is-on' : '') + '" type="button" data-open="' + it.id + '">' +
+        '<span class="ward__idx-num">' + ar(n) + '</span>' +
+        '<span class="ward__idx-txt">' + head + '…</span>' +
+        '<span class="ward__idx-mark" aria-hidden="true">' + (on ? '✓' : '') + '</span></button></li>';
+    });
+    html += '</ol></details>';
+    box.innerHTML = html;
+    box.querySelectorAll('[data-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ui.browse = btn.getAttribute('data-open');
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
   function bindStage(st, session, current, item) {
     var stage = el.stage;
     bindMore(st, session);
@@ -444,12 +546,20 @@
     stage.querySelectorAll('[data-act]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var act = btn.getAttribute('data-act');
+        if (act === 'mem') {
+          var mid = btn.getAttribute('data-id');
+          var on = btn.classList.contains('is-on');
+          setMem(mid, !on);
+          ui.toast = !on ? 'تمام، اتحفظ — اتشال من ورد اليوم.' : 'رجّعناه لورد.';
+          render();
+          return;
+        }
         if (act === 'to-words') { ui.toast = ''; setStep(st, session, current, 1); }
         else if (act === 'to-veil') { ui.toast = ''; setStep(st, session, current, 2); }
         else if (act === 'reveal-veil') {
           var slot = $('ward-veil-slot');
           if (slot) {
-            slot.innerHTML = textHtml(item);
+            slot.innerHTML = '<p class="ward__text"><span class="ward__matn">' + (item.matn || item.text) + '</span></p>';
             var actions = stage.querySelector('.ward__actions');
             if (actions) {
               actions.innerHTML = '<button class="ward__btn ward__btn--main" type="button" data-act="to-grade">قيّم نفسك</button>';
