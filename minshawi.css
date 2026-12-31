@@ -1307,14 +1307,11 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 }
 .mnsh-arch::before { background: var(--mnsh-portrait-bg); }
 
-/* ---------- v88: صورة جامع ورا الصورة + مفيش فراغ تحت الصورة ----------
-   الخلفية: "Istanbul, Blue Mosque" by Arian Zwegers — CC BY 2.0
-   https://www.flickr.com/photos/67769030@N07/6488850547 (via Openverse)
-   الملف: mnsh-mosque-bg.webp (مصغّر ومغمّق شوية) */
+/* ---------- v90: نقش إسلامي خفيف ورا الصورة (SVG مرسوم عندنا) ---------- */
 .mnsh-arch {
   --mnsh-portrait-bg:
-    linear-gradient(180deg, rgba(17, 26, 36, 0.52) 0%, rgba(17, 26, 36, 0.66) 55%, rgba(17, 26, 36, 0.78) 100%),
-    url("mnsh-mosque-bg.webp") center 62% / cover no-repeat;
+    url("mnsh-pattern.svg") center / 132px 132px repeat,
+    radial-gradient(120% 85% at 50% 8%, #223040 0%, #182430 55%, #111a24 100%);
 }
 /* الصورة تملأ القوس لآخره من غير شريط فاضي تحت — بنسبة الصورة نفسها */
 .mnsh-arch__img { aspect-ratio: 427 / 372; object-position: 50% 100%; transform: scale(0.965); transform-origin: 50% 100%; }
@@ -1334,3 +1331,13 @@ html.mnsh-anim.mnsh-anim-in .mnsh-hero > * {
     transition: none !important;
   }
 }
+
+/* ---------- v90: حركات اللمس زي الموقع المرجعي (0.18s + رفعة خفيفة) ---------- */
+.mnsh-btn--gold:hover { transform: translateY(-1px); }
+.mnsh-chip:hover { transform: translateY(-2px); }
+.mnsh-player__btn--main:hover { transform: scale(1.05); }
+.mnsh-btn:focus-visible,
+.mnsh-chip:focus-visible,
+.mnsh-row:focus-visible,
+.mnsh-player__btn:focus-visible,
+.mnsh-top__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }

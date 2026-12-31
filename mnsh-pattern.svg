@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132">
+  <defs>
+    <g id="s8">
+      <rect x="-27" y="-27" width="54" height="54" fill="none" stroke="#C5A46D" stroke-width="1.1"/>
+      <rect x="-27" y="-27" width="54" height="54" fill="none" stroke="#C5A46D" stroke-width="1.1" transform="rotate(45)"/>
+      <circle r="9" fill="none" stroke="#C5A46D" stroke-width="1.1"/>
+    </g>
+  </defs>
+  <g opacity="0.17">
+    <use href="#s8" x="66" y="66"/>
+    <use href="#s8" x="0" y="0"/>
+    <use href="#s8" x="132" y="0"/>
+    <use href="#s8" x="0" y="132"/>
+    <use href="#s8" x="132" y="132"/>
+  </g>
+</svg>
