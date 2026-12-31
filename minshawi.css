@@ -1316,28 +1316,14 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 /* الصورة تملأ القوس لآخره من غير شريط فاضي تحت — بنسبة الصورة نفسها */
 .mnsh-arch__img { aspect-ratio: 427 / 372; object-position: 50% 100%; transform: scale(0.965); transform-origin: 50% 100%; }
 
-/* ---------- v89: ظهور الهيرو أول ما الصفحة تفتح (زي الموقع المرجعي) ---------- */
-html.mnsh-anim .mnsh-hero > * { opacity: 0; transform: translateY(28px); }
-html.mnsh-anim.mnsh-anim-in .mnsh-hero > * {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+/* ---------- v91: ظهور الهيرو أول ما الصفحة تفتح (CSS خالص، زي الموقع المرجعي) ---------- */
+@keyframes mnsh-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+.mnsh-hero > * {
+  animation: mnsh-rise 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) 0.06s both;
 }
 @media (prefers-reduced-motion: reduce) {
-  html.mnsh-anim .mnsh-hero > *,
-  html.mnsh-anim.mnsh-anim-in .mnsh-hero > * {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+  .mnsh-hero > * { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
-
-/* ---------- v90: حركات اللمس زي الموقع المرجعي (0.18s + رفعة خفيفة) ---------- */
-.mnsh-btn--gold:hover { transform: translateY(-1px); }
-.mnsh-chip:hover { transform: translateY(-2px); }
-.mnsh-player__btn--main:hover { transform: scale(1.05); }
-.mnsh-btn:focus-visible,
-.mnsh-chip:focus-visible,
-.mnsh-row:focus-visible,
-.mnsh-player__btn:focus-visible,
-.mnsh-top__btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
