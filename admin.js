@@ -298,15 +298,17 @@
         }).join('');
         if (!rows) { rows = '<tr><td colspan="4" class="empty">مفيش أجهزة في آخر دقيقتين.</td></tr>'; }
 
+        /* مكان الجهاز بيتعرض من السجل نفسه وبس. مفيش إحداثيات بتتجمع من
+           ٣١ ديسمبر ٢٠٢٦، فالسجلات الجديدة هتقول «غير متاح»، وما بنستنتجش
+           مكان من المدينة: المدينة تقدير من الشبكة، مش مكان الجهاز. */
         var devs = (res.d.devices || []).map(function (x) {
           var city = GEO_CITY[x.c] || x.c || '—';
           var country = GEO_COUNTRY[x.k] || x.k || '—';
-
-          if (x.pl) { city = x.pl; country = ''; }
+          var place = x.pl ? '<td>' + esc(x.pl) + '</td>' : '<td class="empty">غير متاح</td>';
           var seen = x.active ? '<span class="on-now">نشط الآن</span>' : '<span class="seen">' + esc(ago(x.l)) + '</span>';
-          return '<tr><td class="ltr">#' + ar(x.n) + '</td><td>' + esc(city) + '</td><td>' + esc(country) + '</td><td>' + seen + '</td><td class="ltr">' + ar(x.pv) + '</td></tr>';
+          return '<tr><td class="ltr">#' + ar(x.n) + '</td><td>' + esc(city) + '</td><td>' + esc(country) + '</td>' + place + '<td>' + seen + '</td><td class="ltr">' + ar(x.pv) + '</td></tr>';
         }).join('');
-        if (!devs) { devs = '<tr><td colspan="5" class="empty">مفيش أجهزة مسجّلة بعد.</td></tr>'; }
+        if (!devs) { devs = '<tr><td colspan="6" class="empty">مفيش أجهزة مسجّلة بعد.</td></tr>'; }
         box.innerHTML =
           '<div class="geo__nums">' +
             '<div class="geo__num"><b>' + ar(res.d.now) + '</b><span>يتصفحون الآن</span></div>' +
@@ -315,10 +317,11 @@
           '</div>' +
           '<button class="ghost" type="button" id="geo-refresh">تحديث</button>' +
           '<h3 class="geo__h">الأجهزة</h3>' +
-          '<table><thead><tr><th>#</th><th>المدينة</th><th>البلد</th><th>آخر ظهور</th><th>زيارات</th></tr></thead><tbody>' + devs + '</tbody></table>' +
+          '<table><thead><tr><th>#</th><th>المدينة</th><th>البلد</th><th>مكان الجهاز</th><th>آخر ظهور</th><th>زيارات</th></tr></thead><tbody>' + devs + '</tbody></table>' +
           '<h3 class="geo__h">المدن</h3>' +
           '<table><thead><tr><th>المدينة</th><th>البلد</th><th>أجهزة</th><th>آخر ظهور</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-          '<p class="geo__foot">الرقم بيتحسب من عنوان الاتصال (هاش على الخادم، والعنوان نفسه ما بيتخزّنش)، فمتصفحين على نفس الاتصال ليهم نفس الرقم. «نشط الآن» = ظهر في آخر دقيقتين، والنبضة كل ٤٥ ثانية والصفحة مفتوحة. المدينة تقدير من مزوّد الإنترنت، فممكن تطلع مدينة تانية أو مدينة المزوّد.</p>';
+          '<p class="geo__foot">الرقم بيتحسب من عنوان الاتصال (هاش على الخادم، والعنوان نفسه ما بيتخزّنش)، فمتصفحين على نفس الاتصال ليهم نفس الرقم. «نشط الآن» = ظهر في آخر دقيقتين، والنبضة كل ٤٥ ثانية والصفحة مفتوحة.</p>' +
+          '<p class="geo__foot">المدينة والبلد تقدير تقريبي من شبكة كلاودفلير (مكان الاتصال عند المزوّد)، مش إحداثيات الجهاز ولا موقعه الفعلي، فممكن تطلع مدينة تانية أو مدينة المزوّد. «مكان الجهاز» بيتعرض من السجلات القديمة اللي فيها مكان محفوظ، والجديد بيقول «غير متاح»: الموقع ما بقاش بيتجمع، وما فيش استنتاج بديل من المدينة.</p>';
         $('geo-refresh').addEventListener('click', function () { loadGeo(true); });
       })
       .catch(function () {
