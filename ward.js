@@ -51,23 +51,6 @@
 
 
 
-  /* فصل الإسناد عن المتن: المتن يبدأ من ذكر النبي ﷺ في آخر السلسلة.
-     لو ملقيناش علامة واضحة، النصّ كله يتحسب متن — مش بنقصّ من عندنا. */
-  var MATN_MARKERS = [
-    'قَالَ رَسُولُ اللَّهِ', 'قَالَ رَسُولُ اللَّه', 'أَنَّ رَسُولَ اللَّهِ', 'أَنَّ رَسُولَ اللَّه',
-    'عَنِ النَّبِيِّ', 'عَنِ النَّبِيّ', 'أَنَّ النَّبِيَّ', 'أَنَّ النَّبِيّ', 'قَالَ النَّبِيُّ', 'قَالَ النَّبِيّ'
-  ];
-  function splitHadith(text) {
-    var t = String(text || '');
-    var best = -1;
-    for (var i = 0; i < MATN_MARKERS.length; i++) {
-      var idx = t.indexOf(MATN_MARKERS[i]);
-      if (idx > 40 && (best === -1 || idx < best)) { best = idx; }
-    }
-    if (best === -1) { return { isnad: '', matn: t }; }
-    return { isnad: t.slice(0, best), matn: t.slice(best) };
-  }
-
   function textHtml(item, cls) {
     var open = '<p class="ward__text' + (cls ? ' ' + cls : '') + '">';
     var matn = item.matn || item.text;
@@ -454,11 +437,6 @@
 
   
  
-  function moreLeft(session) {
-    var left = MAX_EXTRA - (session.extras || 0);
-    return left > 0 && !!extraPick(load(), session) ? left : 0;
-  }
-
   function moreHtml(st, session) {
     var left = MAX_EXTRA - (session.extras || 0);
     if (left <= 0) { return ''; }

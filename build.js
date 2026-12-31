@@ -21,7 +21,16 @@ var lightningcss = require('lightningcss');
 
 var ROOT = __dirname;
 
-/* الملفات التي تحمّلها الصفحات بصيغة .min.js. المصدر ← الناتج. */
+/* الملفات التي تحمّلها الصفحات بصيغة .min.js. المصدر ← الناتج.
+
+   ملاحظة: اسم الناتج مش دايمًا <المصدر>.min.js. صفحة الدروس بتحمّل
+   lessons.v2.min.js من lessons.js، ولو سبنا الاسم الافتراضي كان الفحص بيدوّر
+   على lessons.min.js (مش موجود) فيفشل على main النضيف، وlessons.v2.min.js
+   يفضل من غير أي فحص. الأسماء المختلفة بتتكتب في OUTPUT_NAME. */
+var OUTPUT_NAME = {
+  lessons: 'lessons.v2.min.js'
+};
+
 var FILES = [
   'app',
   'i18n',
@@ -58,7 +67,7 @@ var failed = [];
 var built = [];
 
 function sourcePath(name) { return path.join(ROOT, name + '.js'); }
-function targetPath(name) { return path.join(ROOT, name + '.min.js'); }
+function targetPath(name) { return path.join(ROOT, OUTPUT_NAME[name] || (name + '.min.js')); }
 
 async function build(name) {
   var source = fs.readFileSync(sourcePath(name), 'utf8');
@@ -167,4 +176,9 @@ function main() {
   next();
 }
 
-main();
+/* لما بيتطلب من اختبار أو سكربت، ما بنشغّلش البناء: بنسلّم القوائم بس. */
+if (require.main === module) {
+  main();
+} else {
+  module.exports = { FILES: FILES, OUTPUT_NAME: OUTPUT_NAME, CSS_FILES: CSS_FILES };
+}

@@ -634,26 +634,6 @@
   var advanceTimer = null;
 
    
-  function stickyTop() {
-    var h = 0;
-    var nodes = document.querySelectorAll('header, .masthead, .switch, .pbar, .player-bar');
-    for (var i = 0; i < nodes.length; i++) {
-      var cs = window.getComputedStyle(nodes[i]);
-      if (cs.position !== 'sticky' && cs.position !== 'fixed') { continue; }
-      var r = nodes[i].getBoundingClientRect();
-      if (r.height > 0 && r.top < window.innerHeight * 0.5 && r.bottom > 0) {
-        h = Math.max(h, r.bottom);
-      }
-    }
-    return Math.round(h);
-  }
-
-  function stillThere(card) {
-    var r = card.getBoundingClientRect();
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    return r.bottom > 0 && r.top < vh;
-  }
-
   function setCount(n, value) {
     if (value <= 0) {
       delete bucket(state.section)[n];
@@ -815,10 +795,6 @@
     el.onload = done;
     el.onerror = done;
     document.head.appendChild(el);
-  }
-
-  function needTranslation() {
-    try { return !!(I18N && I18N.lang && I18N.lang() !== 'ar'); } catch (e) { return false; }
   }
 
   function afterQuranLoaded(after) {

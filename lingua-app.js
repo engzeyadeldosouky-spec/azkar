@@ -603,20 +603,6 @@ function wordsHtml(text, lang, ctx){
   }
   return h;
 }
-function typeOut(el, text, lang, done){
-  var words = String(text||'').split(/\s+/).filter(Boolean);
-  if(words.length < 2){ el.innerHTML = wordsHtml(text, lang, text); if(done) done(); return; }
-  var step = Math.max(16, Math.min(46, 620 / words.length));
-  var i = 0, acc = '';
-  el.textContent = '';
-  var tm = setInterval(function(){
-    acc += (i ? ' ' : '') + words[i];
-    el.textContent = acc;
-    i++;
-    if(i >= words.length){ clearInterval(tm); el.innerHTML = wordsHtml(text, lang, text); if(done) done(); }
-  }, step);
-}
-
  
 async function callWorker(body, ms){
   var ctl = new AbortController();

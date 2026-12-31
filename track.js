@@ -8,6 +8,13 @@
   var host = location.hostname || '';
   if (!/(^|\.)binyan\.pages\.dev$/i.test(host)) { return; }
 
+  /* احترام اختيار الزائر: لو مفعّل «لا تتعقّبني» أو Global Privacy Control،
+     ما بنبعتش أي شيء خالص. ده كان ناقص: ما كانش فيه أي طريقة لتعطيل العدّاد. */
+  try {
+    if (navigator.doNotTrack === '1' || window.doNotTrack === '1' ||
+        navigator.msDoNotTrack === '1' || navigator.globalPrivacyControl === true) { return; }
+  } catch (e) {   }
+
   var EP = '/api/track';
   
 
@@ -66,27 +73,16 @@
   var DEV = { o: osFamily(), s: screenKey(), z: tzKey() };
 
 
-  function placeFix() {
-    var keys = ['salah.place.v1', 'qibla.place.v1'];
-    for (var i = 0; i < keys.length; i++) {
-      try {
-        var raw = window.localStorage.getItem(keys[i]);
-        if (!raw) { continue; }
-        var p = JSON.parse(raw);
-        if (!p || typeof p.lat !== 'number' || typeof p.lon !== 'number') { continue; }
-        if (p.kind !== 'geo' && p.kind !== 'manual') { continue; }
-        return { la: p.lat.toFixed(2), lo: p.lon.toFixed(2) };
-      } catch (e) {   }
-    }
-    return null;
-  }
-
-
   function send(payload) {
+    /* ما فيش إحداثيات هنا بقصد.
+
+       قبل كده كان بيتبعت مكان الزائر المحفوظ (خط العرض والطول بخانتين
+       عشريتين، يعني حدود كيلومتر) مع كل زيارة، ومعاها معرّف دائم ومقاس
+       الشاشة والمنطقة الزمنية. صفحة الخصوصية كانت بتقول إن المكان بيتخزّن
+       عند الزائر مش عندنا. المدينة اللي في لوحة geo بتيجي من كلاودفلير نفسها
+       (cf.city)، مش من هنا، فما فيش حاجة في اللوحة اتأثرت. */
     try {
       payload.o = DEV.o; payload.s = DEV.s; payload.z = DEV.z;
-      var fix = placeFix();
-      if (fix) { payload.la = fix.la; payload.lo = fix.lo; }
     } catch (e) {   }
     try {
       var body = JSON.stringify(payload);

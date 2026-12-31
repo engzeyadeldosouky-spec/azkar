@@ -33,6 +33,17 @@
 
 # عامل الخدمة (sw.js): ملف بيتغيّر لوحده، وكاش HTTP ممكن يثبّت نسخة قديمة منه
 # لمدّة تصل إلى ٢٤ ساعة، فبنمنع الكاش هنا ونسيبه يتأكّد من الشبكة في كل مرة.
+# صفحات الإدارة ما تتخزّنش في أي كاش، لا في المتصفح ولا في أي وسيط.
+# القاعدة العامة فوق بتحط max-age=0; must-revalidate، وده مش كفاية لصفحة
+# فيها بيانات زوّار وأرقام دخول: no-store بيمنع الحفظ من الأصل.
+/admin.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/admin-geo.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
 /version.json
   Cache-Control: no-store
 

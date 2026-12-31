@@ -1005,16 +1005,6 @@
     return { state: 'new', pos: 0, dur: dur, left: dur };
   }
 
-  function stateText(st) {
-    if (st.state === 'done') { return T('خلصت'); }
-    if (st.state === 'part') {
-      return st.left > 0
-        ? T('وقفت عند {t} · باقي {r}', { t: timeText(st.pos / 1000), r: timeText(st.left / 1000) })
-        : T('وقفت عند {t}', { t: timeText(st.pos / 1000) });
-    }
-    return T('لسه ما بدأتش');
-  }
-
   function savePositionsAndPaint() {
     savePositions();
     paintRowStates();
@@ -1613,7 +1603,6 @@
   /* التحميل قبل التشغيل، لكن من غير ما يقفل الطريق:
      لو التحميل ما جابش بايت في ٤ ثواني (شبكة بطيئة، iOS، كاش ممتلئ)، بنشغّل من النت
      على طول والتحميل بيكمّل في الخلفية. */
-  var streamTimer = 0;
   var streamed = {};
 
   function streamNow(l, why) {
@@ -1635,21 +1624,6 @@
     var start = (e.finished || !e.pos) ? 0 : e.pos;
     Engine.load(l.audio, l.key, lessonName(l), courseTitleOf(current.courseId), start, true, sourcesOf(l));
     updatePlayer({ url: l.key, pos: start, dur: parseDuration(l.duration) * 1000, playing: true });
-  }
-
-  function startDownloadThenPlay(l) {
-    pendingPlay = { key: l.key, n: l.n };
-    downloading[l.key] = 0;
-    paintPlayProgress(l.key, 0);
-    Engine.download(l.audio, l.key);
-    clearTimeout(streamTimer);
-    streamTimer = setTimeout(function () {
-      if (!pendingPlay || pendingPlay.key !== l.key) { return; }
-      var got = downloading[l.key];
-      if (got === undefined) { return; }
-      if (got > 0.01) { return; }
-      streamNow(l, null);
-    }, 4000);
   }
 
   function playCurrent() {
@@ -1954,7 +1928,7 @@
     codeChange.addEventListener('click', function () {
       
  
-      if (publicMode) { window.location.href = 'admin'; return; }
+      if (publicMode) { window.location.href = 'admin.html'; return; }
       showCode(false);
     });
   }

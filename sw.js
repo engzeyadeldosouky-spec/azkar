@@ -35,14 +35,21 @@ var VERSION = '73';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
-var SEEN_CACHE = 'binyan-seen-v' + VERSION;
+/* الكاش المحفوظ بالاستخدام مش مربوط بالنسخة.
+
+   قبل كده كان 'binyan-seen-v' + VERSION، وactivate بيمسح أي كاش binyan-*
+   مش من التلاتة الحاليين. يعني كل ترقية للعامل كانت بتمسح كل الصفحات
+   والملفات اللي حفظها الزائر، وده عكس اللي مكتوب في README حرفيًا. دلوقتي
+   الاسم ثابت، فالصفحات المحفوظة بتفضل بعد الترقية، وبتتحدّث من الشبكة في
+   أول فتح وهي متصلة (الشبكة أولًا). */
+var SEEN_CACHE = 'binyan-seen-v1';
 
  
 var STATE_CACHE = 'binyan-state-v1';
 
 var PAGE_WAIT = 5000;
 var FILE_WAIT = 3500;
-var SEEN_LIMIT = 80;
+var SEEN_LIMIT = 120;
 var FILE_MAX = 3 * 1024 * 1024;
 
 
@@ -127,7 +134,7 @@ var EXTRA = [
 
  
  
-var PRIVATE = [/\/admin(\.|$)/];
+var PRIVATE = [/\/admin(-|\.|$)/];
 
  
 
@@ -158,11 +165,16 @@ function addOne(cache, url) {
 
 
  
-  return fetch(new Request(url, { cache: 'reload' }))
-    .then(function (res) {
-      if (!res || !res.ok) { throw new Error('precache ' + url + ': ' + (res ? res.status : 'no response')); }
-      return clean(res).then(function (stored) { return cache.put(url, stored); });
-    })
+  function attempt() {
+    return fetch(new Request(url, { cache: 'reload' }))
+      .then(function (res) {
+        if (!res || !res.ok) { throw new Error('precache ' + url + ': ' + (res ? res.status : 'no response')); }
+        return clean(res).then(function (stored) { return cache.put(url, stored); });
+      });
+  }
+  return attempt().catch(function () {
+    return wait(400).then(attempt);
+  })
     .then(function () { return true; })
     .catch(function () { return false; });
 }
@@ -263,7 +275,7 @@ async function pageResponse(req, url) {
     if (res.ok) {
       
  
-      if (req.mode !== 'navigate') { await keep(SEEN_CACHE, req, res.clone()); }
+      if (storable(res)) { await keep(SEEN_CACHE, url.href, res.clone()); }
       return res;
     }
      
@@ -282,7 +294,7 @@ async function pageResponse(req, url) {
   try {
     var late = await net;
     if (late && late.ok) {
-      if (req.mode !== 'navigate') { await keep(SEEN_CACHE, req, late.clone()); }
+      if (storable(late)) { await keep(SEEN_CACHE, url.href, late.clone()); }
       return late;
     }
     if (late) { return late; }

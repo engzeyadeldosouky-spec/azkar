@@ -37,7 +37,7 @@
       root.classList.remove('intro-on');
       if (el.parentNode) { el.parentNode.removeChild(el); }
 
-      window.location.assign('minshawi');
+      window.location.assign('minshawi.html');
     }, FADE);
   }
 

@@ -353,26 +353,50 @@ function adminPing(code) {
    نفسه في كل طلب إداري، فالدالة لازم تعرفه عشان تحقنه. لو خزّنّاه سرًّا في
    إعدادات المشروع يبقى عندنا نسختين من السر لازم يتغيّروا مع بعض. الكوكي
    HttpOnly + SameSite=Strict + Path=/api/admin، فالصفحة ما تقراهاش. */
+/* عدّاد المحاولات. القاعدة: الحماية ما تفشلش مفتوحة.
+
+   قبل كده: لو KV مش مربوط، أو مفيش IP، أو KV رمى خطأ، كانت الدالة بتنفّذ
+   العملية عادي. وكمان الـcatch كان بيلف حوالين run() نفسها، فلو العملية رمت
+   خطأ (شبكة، مثلًا) كانت بتتنفّذ تاني مرة من غير ما تتحسب. يعني الحماية كانت
+   بتتحوّل لصفر حماية في أسوأ اللحظات.
+
+   دلوقتي:
+     - أي حالة مش قادرين نعدّ فيها (مفيش KV، مفيش IP، فشل قراءة أو كتابة) →
+       503 ورسالة واضحة، والطلب الحسّاس ما بيتنفّذش.
+     - العدّاد بيتزوّد قبل التنفيذ، وبيتصفّر بس لما العملية ترجّع 200.
+     - خطأ جوه run() بيطلع لفوق زي ما هو، وما بيعيدش التنفيذ.
+
+   المفتاح فيه اسم العملية كمان (bucket) عشان حدود الدخول وتغيير كلمة السر
+   ما يتحسبوش في بعض. وبيتخزّن IP في المفتاح بس، والـTTL ١٥ دقيقة، فما فيش
+   احتفاظ أطول من اللازم. */
+function rateUnavailable() {
+  return json({ ok: false, error: 'rate_limit_unavailable' }, 503, { 'Retry-After': '30' });
+}
+
 function limited(context, bucket, max, run) {
   var env = (context && context.env) || {};
   var kv = env.RATE;
   var request = context.request;
-  if (!kv || !request) { return run(); }
+  if (!kv || !request) { return rateUnavailable(); }
   var ip = String(request.headers.get('CF-Connecting-IP') || '').trim();
-  if (!ip) { return run(); }
+  if (!ip) { return rateUnavailable(); }
   var key = 'rl:' + bucket + ':' + ip;
   return kv.get(key).then(function (raw) {
     var n = Number(raw || 0);
-    if (n >= max) {
+    if (!isFinite(n) || n < 0) { n = 0; }
+    if (n >= max) { return false; }
+    return kv.put(key, String(n + 1), { expirationTtl: RATE_WINDOW }).then(function () { return true; });
+  }).then(function (counted) {
+    if (counted === false) {
       return json({ ok: false, error: 'too_many_attempts' }, 429, { 'Retry-After': String(RATE_WINDOW) });
     }
-    return kv.put(key, String(n + 1), { expirationTtl: RATE_WINDOW }).then(function () { return run(); }).then(function (res) {
+    return Promise.resolve(run()).then(function (res) {
       if (res && res.status === 200) {
         return kv.delete(key).then(function () { return res; }, function () { return res; });
       }
       return res;
     });
-  }).catch(function () { return run(); });
+  }, function () { return rateUnavailable(); });
 }
 
 function adminLogin(context, request) {
@@ -518,6 +542,10 @@ function publicStats(context) {
 
 var GEO_COOKIE = 'bn_geo';
 var GEO_PATH = '/api/admin/geo';
+var GEO_PREFIX = 'geo:';
+var GEO_AGE = 60 * 60 * 24 * 30;
+var GEO_RATE_MAX = 10;
+var GEO_PASS_RATE_MAX = 5;
 
 function geoRelay(hash) {
   return fetch(ANALYTICS_WORKER + '/api/geo?t=' + encodeURIComponent(hash), {
@@ -570,8 +598,71 @@ async function sha256hex(s) {
   return out;
 }
 
-function geoLogin(request) {
-  return request.json().then(function (body) {
+/* جلسة geo: توكن عشوائي في KV، والهاش ما يسيبش السيرفر.
+
+   قبل كده الكوكي كانت هي نفسها SHA-256 كلمة السر. يعني قيمة واحدة قابلة
+   لإعادة الاستخدام كرمز دخول، بلا انتهاء فعلي وبلا إبطال: اللي يشوفها مرة
+   يدخل بيه للأبد، وتغيير كلمة السر ما بيلغيهاش. وكمان كلمة السر الجديدة
+   نفسها كانت بتتبعت للعامل في الـURL.
+
+   دلوقتي: الكوكي توكن عشوائي ٢٥٦ بت (نفس TOKEN_RE بتاع الإدارة)، وسجل
+   الجلسة في KV فيه الهاش ووقت الانتهاء. الخروج بيمسح السجل من KV، وتغيير
+   كلمة السر بيلغي كل الجلسات القديمة ويفتح واحدة جديدة. */
+
+function geoToken(request) {
+  var raw = cookieValue(request, GEO_COOKIE);
+  if (!raw) { return ''; }
+  var value = raw;
+  try { value = decodeURIComponent(raw); } catch (e) { value = raw; }
+  value = value.trim();
+  return TOKEN_RE.test(value) ? value : '';
+}
+
+function geoSession(context, token) {
+  if (!token) { return Promise.resolve(''); }
+  var kv = kvStore(context);
+  if (!kv) { return Promise.resolve(''); }
+  return kv.get(GEO_PREFIX + token).then(function (raw) {
+    if (!raw) { return ''; }
+    var rec = null;
+    try { rec = JSON.parse(raw); } catch (e) { rec = null; }
+    if (!rec || !rec.h || !rec.exp || Number(rec.exp) < Date.now()) {
+      return kv.delete(GEO_PREFIX + token).then(function () { return ''; }, function () { return ''; });
+    }
+    return String(rec.h);
+  }).catch(function () { return ''; });
+}
+
+function geoNewSession(context, hash) {
+  var kv = kvStore(context);
+  if (!kv) { return Promise.resolve(''); }
+  var token = newToken();
+  var rec = JSON.stringify({ h: hash, exp: Date.now() + GEO_AGE * 1000 });
+  return kv.put(GEO_PREFIX + token, rec, { expirationTtl: GEO_AGE }).then(function () { return token; }, function () { return ''; });
+}
+
+function dropGeo(context, token) {
+  var kv = kvStore(context);
+  if (!kv || !token) { return Promise.resolve(); }
+  return kv.delete(GEO_PREFIX + token).catch(function () { });
+}
+
+/* إلغاء كل جلسات geo ما عدا التوكن اللي بنسلّمه دلوقتي. */
+function geoDropAll(context, keep) {
+  var kv = kvStore(context);
+  if (!kv) { return Promise.resolve(); }
+  return kv.list({ prefix: GEO_PREFIX }).then(function (out) {
+    var keys = (out && out.keys) || [];
+    return Promise.all(keys.map(function (one) {
+      if (!one || one.name === GEO_PREFIX + keep) { return null; }
+      return kv.delete(one.name).catch(function () { });
+    }));
+  }).catch(function () { });
+}
+
+function geoLogin(context, request) {
+  return readJson(request).then(function (body) {
+    if (body === null) { return json({ ok: false, error: 'bad_body' }, 400); }
     /* بنقبل code أو pass، عشان أي عميل خارجي يكتب اللي يريحه. */
     var code = String((body && (body.code || body.pass)) || '');
     if (!code) { return json({ ok: false, error: 'missing_code' }, 400); }
@@ -580,29 +671,56 @@ function geoLogin(request) {
       return fetch(ANALYTICS_WORKER + '/api/geo?t=' + encodeURIComponent(hash), { headers: { 'Accept': 'application/json' } })
         .then(function (res) {
           if (!res || !res.ok) { return json({ ok: false, error: 'bad_code' }, 403); }
-          return json({ ok: true }, 200, {
-            'Set-Cookie': cookieLine(GEO_COOKIE, hash, GEO_PATH, 60 * 60 * 24 * 30, 'Strict')
+          return geoNewSession(context, hash).then(function (token) {
+            if (!token) { return json({ ok: false, error: 'session_unavailable' }, 503); }
+            return json({ ok: true }, 200, {
+              'Set-Cookie': cookieLine(GEO_COOKIE, token, GEO_PATH, GEO_AGE, 'Strict')
+            });
           });
-        });
+        }, function () { return json({ ok: false, error: 'upstream' }, 502); });
     });
   });
 }
 
-function geoPassChange(request) {
-  var hash = cookieValue(request, GEO_COOKIE);
-  if (!hash) { return Promise.resolve(json({ ok: false, error: 'login_required' }, 401)); }
-  return request.json().then(function (body) {
-    var next = String((body && body.next) || '');
-    if (next.length < 6 || next.length > 64) { return json({ ok: false, error: 'bad_next' }, 400); }
-    var target = ANALYTICS_WORKER + '/api/geo/pass?t=' + encodeURIComponent(hash) + '&next=' + encodeURIComponent(next);
-    return fetch(target, { method: 'POST' }).then(function (res) {
-      if (!res || !res.ok) { return json({ ok: false, error: 'bad_pass' }, 403); }
-      return res.json().then(function (d) {
-        if (!d || !d.ok) { return json({ ok: false, error: 'failed' }, 502); }
-        return json({ ok: true }, 200, {
-          'Set-Cookie': cookieLine(GEO_COOKIE, d.t, GEO_PATH, 60 * 60 * 24 * 30, 'Strict')
-        });
-      });
+function geoPassChange(context, request) {
+  var token = geoToken(request);
+  if (!token) { return Promise.resolve(json({ ok: false, error: 'login_required' }, 401)); }
+  return geoSession(context, token).then(function (hash) {
+    if (!hash) {
+      return json({ ok: false, error: 'login_required' }, 401,
+        { 'Set-Cookie': clearLine(GEO_COOKIE, GEO_PATH, 'Strict') });
+    }
+    return readJson(request).then(function (body) {
+      if (body === null) { return json({ ok: false, error: 'bad_body' }, 400); }
+      var next = String((body && body.next) || '');
+      if (next.length < 6 || next.length > 64) { return json({ ok: false, error: 'bad_next' }, 400); }
+      /* الجزء الوحيد اللي لسه فيه سرّ في URL: عقد عامل التحليلات نفسه.
+         الطلب ده بين السيرفر والعامل بس، مش من المتصفح، فما بيظهرش في
+         تاريخ المتصفح ولا في التحليلات. إصلاحه محتاج تعديل العامل (هيدر أو
+         جسم POST)، والعامل مش في المستودع ده. متوثّق كـBLOCKED في التقرير. */
+      var target = ANALYTICS_WORKER + '/api/geo/pass?t=' + encodeURIComponent(hash) + '&next=' + encodeURIComponent(next);
+      return fetch(target, { method: 'POST' }).then(function (res) {
+        if (!res || !res.ok) { return json({ ok: false, error: 'bad_pass' }, 403); }
+        return res.json().then(function (d) {
+          if (!d || !d.ok) { return json({ ok: false, error: 'failed' }, 502); }
+          var freshHash = String(d.t || '');
+          if (!/^[a-f0-9]{64}$/.test(freshHash)) {
+            /* العامل غيّر كلمة السر بس ما رجّعش هاش جديد: بنقفل كل الجلسات
+               ونطلب دخول من جديد بدل ما نسيب جلسة قديمة شغالة. */
+            return geoDropAll(context, '').then(function () {
+              return json({ ok: true, reauth: true }, 200, { 'Set-Cookie': clearLine(GEO_COOKIE, GEO_PATH, 'Strict') });
+            });
+          }
+          return geoNewSession(context, freshHash).then(function (fresh) {
+            if (!fresh) { return json({ ok: false, error: 'session_unavailable' }, 503); }
+            return geoDropAll(context, fresh).then(function () {
+              return json({ ok: true }, 200, {
+                'Set-Cookie': cookieLine(GEO_COOKIE, fresh, GEO_PATH, GEO_AGE, 'Strict')
+              });
+            });
+          });
+        }, function () { return json({ ok: false, error: 'bad_upstream' }, 502); });
+      }, function () { return json({ ok: false, error: 'upstream' }, 502); });
     });
   });
 }
@@ -666,8 +784,21 @@ export function onRequest(context) {
   if (path === LESSONS_PATH && method === 'GET') { run = lessonsCatalog(request); }
   else if (path === LESSONS_PATH + '/session' && method === 'POST') { run = limited(context, 'lessons', LESSONS_RATE_MAX, function () { return lessonsLogin(request); }); }
   else if (path === LESSONS_PATH + '/session' && method === 'GET') {
-    var token = cookieValue(request, LESSONS_COOKIE);
-    return json({ ok: !!token }, 200);
+    /* وجود الكوكي مش دليل صلاحية: التوكن ممكن يكون منتهي أو ملغي عند العامل.
+       بنسأل العامل عن التوكن نفسه، وبنمسح الكوكي بس لما العامل يرفضه صراحةً
+       (401/403). لو العامل واقع أو الشبكة اتقطعت، بنقول «مش عارفين» بدل ما
+       نطرد المستخدم من غير سبب. */
+    var lessonToken = cookieValue(request, LESSONS_COOKIE);
+    if (!lessonToken) { return json({ ok: false }, 200); }
+    run = upstream('/list', { 'X-Lesson-Session': lessonToken }).then(function (res) {
+      if (res && res.ok) { return json({ ok: true }, 200); }
+      if (res && (res.status === 401 || res.status === 403)) {
+        return json({ ok: false }, 200, { 'Set-Cookie': clearLine(LESSONS_COOKIE, LESSONS_PATH) });
+      }
+      return json({ ok: false, unknown: true }, 200);
+    }, function () {
+      return json({ ok: false, unknown: true }, 200);
+    });
   } else if (path === LESSONS_PATH + '/session' && method === 'DELETE') {
     return json({ ok: true }, 200, { 'Set-Cookie': clearLine(LESSONS_COOKIE, LESSONS_PATH) });
   } else if (path === ADMIN_PATH + '/session' && method === 'POST') { run = limited(context, 'admin', ADMIN_RATE_MAX, function () { return adminLogin(context, request); }); }
@@ -681,15 +812,28 @@ export function onRequest(context) {
   else if (path === ADMIN_PATH + '/lessons') { run = withAdmin(context, request, function () { return adminLessons(request, url); }); }
   else if (path === '/api/public-stats' && method === 'GET') { run = publicStats(context); }
   else if (path === GEO_PATH && method === 'GET') {
-    var geoHash = cookieValue(request, GEO_COOKIE);
-    if (!geoHash) { return json({ ok: false, error: 'login_required' }, 401); }
-    run = geoRelay(geoHash);
+    var geoCookieToken = geoToken(request);
+    if (!geoCookieToken) { return json({ ok: false, error: 'login_required' }, 401); }
+    run = geoSession(context, geoCookieToken).then(function (geoHash) {
+      if (!geoHash) {
+        return json({ ok: false, error: 'login_required' }, 401,
+          { 'Set-Cookie': clearLine(GEO_COOKIE, GEO_PATH, 'Strict') });
+      }
+      return geoRelay(geoHash);
+    });
   }
-  else if (path === GEO_PATH + '/session' && method === 'POST') { run = geoLogin(request); }
+  else if (path === GEO_PATH + '/session' && method === 'POST') {
+    run = limited(context, 'geo-login', GEO_RATE_MAX, function () { return geoLogin(context, request); });
+  }
   else if (path === GEO_PATH + '/session' && method === 'DELETE') {
-    return json({ ok: true }, 200, { 'Set-Cookie': clearLine(GEO_COOKIE, GEO_PATH, 'Strict') });
+    /* الخروج بيمسح سجل الجلسة من KV، مش الكوكي بس */
+    return dropGeo(context, geoToken(request)).then(function () {
+      return json({ ok: true }, 200, { 'Set-Cookie': clearLine(GEO_COOKIE, GEO_PATH, 'Strict') });
+    });
   }
-  else if (path === GEO_PATH + '/pass' && method === 'POST') { run = geoPassChange(request); }
+  else if (path === GEO_PATH + '/pass' && method === 'POST') {
+    run = limited(context, 'geo-pass', GEO_PASS_RATE_MAX, function () { return geoPassChange(context, request); });
+  }
   else if (path === '/api/audio' && (method === 'GET' || method === 'HEAD')) { run = audioProxy(request, url); }
   else if (path === '/api/track' && method === 'POST') { run = trackProxy(request); }
   else if (path === '/api/tilawa-download' && method === 'GET') { run = tilawaDownload(url); }
@@ -697,7 +841,9 @@ export function onRequest(context) {
   else if (path === ADMIN_PATH + '/visitors' && method === 'GET') { run = withAdmin(context, request, function () { return analytics(request, url, '/api/visitors'); }); }
   else { return json({ ok: false, error: 'not_found' }, 404); }
 
-  return run.catch(function (err) {
-    return json({ ok: false, error: 'upstream', message: String((err && err.message) || err).slice(0, 200) }, 502);
+  /* ما بنرجّعش نص الاستثناء للعميل: فيه مسارات وأسماء داخلية، والعميل مش
+     محتاجها. التفصيل بيبقى في سجلات الدالة بس. */
+  return Promise.resolve(run).catch(function () {
+    return json({ ok: false, error: 'upstream' }, 502);
   });
 }
