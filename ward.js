@@ -583,8 +583,8 @@
     var html = '<div class="ward__cheer">';
     html += '<p class="ward__cheer-h">التشجيع</p>';
     html += '<div class="ward__stats">' +
-      '<div class="ward__stat"><b>' + ar(streak) + '</b><span>' + (streak === 1 ? 'يوم متتابع' : 'أيام متتابعة') + '</span></div>' +
-      '<div class="ward__stat"><b>' + ar(mem) + ' / ' + ar(ITEMS.length) + '</b><span>محفوظ من الأربعين</span></div>' +
+      '<div class="ward__stat"><b>' + ar(streak) + '</b><span>' + (streak === 0 ? 'يوم' : (streak === 1 ? 'يوم متتابع' : 'أيام متتابعة')) + '</span></div>' +
+      '<div class="ward__stat"><b>' + ar(mem) + ' / ' + ar(ITEMS.length) + '</b><span>محفوظ من ' + ar(ITEMS.length) + '</span></div>' +
       '</div>';
     html += '<div class="ward__cheer-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>';
     html += '<blockquote class="ward__cheer-q"><p>' + CHEER_HADITH.text + '</p>' +
