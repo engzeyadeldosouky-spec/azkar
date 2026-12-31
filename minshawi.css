@@ -15,12 +15,13 @@ body.mnsh {
   padding-bottom: 1.6rem;
 }
 
-/* مساحة تحت المحتوى: شريط التنقّل + شريط الإذاعة + حبّات الإذاعة + شريط المشغّل */
+/* المساحة السفلية = شريط التنقّل + شريط الإذاعة + حبّات الإذاعة اللي بتطفو فوقه
+   + شريط المشغّل، كل واحد بارتفاعه الكامل عشان مفيش حاجة تتغطّى. */
 body.mnsh.has-radio {
-  padding-bottom: calc(5rem + var(--radio-strip-h, 4.5rem) + 2.4rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--tabbar-h, 4.875rem) + var(--radio-strip-h, 4.5rem) + 2.6rem + env(safe-area-inset-bottom));
 }
 body.mnsh.has-radio.has-player {
-  padding-bottom: calc(5rem + var(--radio-strip-h, 4.5rem) + 2.4rem + 4.7rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--tabbar-h, 4.875rem) + var(--radio-strip-h, 4.5rem) + 3.1rem + var(--mnsh-player-h, 4.5rem) + 0.9rem + env(safe-area-inset-bottom));
 }
 
 /* ---------- الشريط العلوي ---------- */
@@ -167,21 +168,33 @@ body.mnsh.has-radio.has-player {
 .mnsh-arch {
   display: block;
   position: relative;
-  padding: 4px;
+  padding: 5px;
   border: 1px solid var(--line-gold);
-  border-radius: 50% 50% 9px 9px / 44% 44% 9px 9px;
-  background: linear-gradient(180deg, rgba(197, 164, 109, 0.16), rgba(24, 35, 45, 0.28));
-  box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.95);
+  border-radius: 50% 50% 10px 10px / 47% 47% 10px 10px;
+  background: linear-gradient(180deg, #F7F2E8 0%, #E6DDCB 100%);
+  box-shadow: 0 16px 32px -22px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(197, 164, 109, 0.35);
+  overflow: hidden;
+}
+
+.mnsh-arch::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(197, 164, 109, 0.55);
+  border-radius: 50% 50% 8px 8px / 47% 47% 8px 8px;
+  pointer-events: none;
 }
 
 .mnsh-arch__img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   aspect-ratio: 143 / 158;
   object-fit: cover;
-  object-position: 50% 20%;
-  border-radius: 50% 50% 7px 7px / 44% 44% 7px 7px;
+  object-position: 50% 27%;
+  border-radius: 50% 50% 8px 8px / 47% 47% 8px 8px;
+  transform: scale(1.06);
+  transform-origin: 50% 22%;
 }
 
 .mnsh-arch__cap {
@@ -762,14 +775,15 @@ html[data-theme="light"] .mnsh-theme__sun { display: block; }
 /* ---------- شريط المشغّل الثابت ---------- */
 
 .mnsh-player {
+  --mnsh-player-h: 4.5rem;
   position: fixed;
   inset-inline: 0;
-  bottom: calc(var(--tabbar-h, 4.875rem) + var(--radio-strip-h, 4.5rem) + 2.6rem + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h, 4.875rem) + var(--radio-strip-h, 4.5rem) + 3.1rem + env(safe-area-inset-bottom));
   z-index: 28;
   background: #1b2836;
   border-top: 1px solid var(--line-soft);
-  box-shadow: 0 -16px 32px -24px rgba(0, 0, 0, 0.95);
-  padding-bottom: 2px;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -18px 36px -24px rgba(0, 0, 0, 0.95);
 }
 .mnsh-player[hidden] { display: none; }
 
@@ -778,7 +792,7 @@ html[data-theme="light"] .mnsh-theme__sun { display: block; }
   align-items: stretch;
   gap: 0;
   height: 14px;
-  padding: 5px 12px;
+  padding: 5px 0;
   cursor: pointer;
   touch-action: none;
 }
@@ -795,8 +809,8 @@ html[data-theme="light"] .mnsh-theme__sun { display: block; }
 .mnsh-player__row {
   display: flex;
   align-items: center;
-  gap: 3px;
-  padding: 4px 12px 8px;
+  gap: 4px;
+  padding: 6px 14px 10px;
 }
 
 .mnsh-player__info {
@@ -849,8 +863,8 @@ html[data-theme="light"] .mnsh-theme__sun { display: block; }
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 33px;
+  height: 33px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -861,8 +875,8 @@ html[data-theme="light"] .mnsh-theme__sun { display: block; }
   transition: color 160ms ease, background-color 160ms ease;
 }
 .mnsh-player__btn svg {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -873,15 +887,15 @@ html[data-theme="light"] .mnsh-theme__sun { display: block; }
 .mnsh-player__btn:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 1px; }
 
 .mnsh-player__btn--main {
-  width: 42px;
-  height: 42px;
-  margin: 0 2px;
+  width: 48px;
+  height: 48px;
+  margin: 0 3px;
   background: var(--gold);
   color: #18232D;
   box-shadow: 0 10px 22px -14px rgba(197, 164, 109, 0.95);
 }
 .mnsh-player__btn--main:hover { background: #d0b17f; color: #18232D; }
-.mnsh-player__btn--main svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.mnsh-player__btn--main svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
 .mnsh-player__pause { display: none; }
 .mnsh-player__btn--main.is-playing .mnsh-player__play { display: none; }
 .mnsh-player__btn--main.is-playing .mnsh-player__pause { display: block; }
@@ -930,6 +944,7 @@ html[data-theme="light"] .mnsh-player__wave i { background: rgba(24, 35, 45, 0.1
 html[data-theme="light"] .mnsh-player__btn:hover { background: rgba(24, 35, 45, 0.06); }
 html[data-theme="light"] .mnsh-chip { background: rgba(255, 255, 255, 0.85); }
 html[data-theme="light"] .mnsh-row__art { background-color: rgba(24, 35, 45, 0.05); }
+html[data-theme="light"] .mnsh-arch { background: linear-gradient(180deg, #FFFFFF 0%, #F1EADA 100%); }
 html[data-theme="light"] .mnsh-hero { box-shadow: 0 18px 40px -34px rgba(24, 35, 45, 0.55); }
 html[data-theme="light"] .mnsh-hero::after { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85); }
 html[data-theme="light"] .mnsh-btn--gold { color: #18232D; }
