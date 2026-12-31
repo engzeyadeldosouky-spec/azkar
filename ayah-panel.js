@@ -256,17 +256,25 @@
 
   function cacheKey(slug, s, a) { return slug + '|' + s + '|' + a; }
 
-  function fetchOne(url) {
+  function getJson(url) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
     return fetch(url, { mode: 'cors', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
       .then(function (res) {
         if (timer) { clearTimeout(timer); }
-        if (!res.ok) { throw new Error('HTTP ' + res.status); }
+        if (!res.ok) {
+          var e = new Error('HTTP ' + res.status);
+          e.status = res.status;
+          throw e;
+        }
         return res.json();
       })
       .then(function (data) {
-        if (!data || typeof data.text !== 'string' || !data.text.trim()) { throw new Error('empty'); }
+        if (!data || typeof data.text !== 'string' || !data.text.trim()) {
+          var e2 = new Error('empty');
+          e2.status = 0;
+          throw e2;
+        }
         return data.text;
       })
       .catch(function (err) {
@@ -288,24 +296,34 @@
 
     setState('بيحمّل تفسير ' + edition.name + '…', false);
 
-    var idx = 0;
-    function attempt() {
-      var url = CDN[idx] + '/tafsir/' + edition.slug + '/' + s + '/' + a + '.json';
-      return fetchOne(url).then(function (text) {
-        if (myId !== reqId) { return; }
-        mem[key] = text;
-        var dd = loadDisk();
-        dd[key] = text;
-        saveDisk();
-        textEl.textContent = text;
-      }).catch(function () {
-        if (myId !== reqId) { return; }
-        idx++;
-        if (idx < CDN.length) { return attempt(); }
-        setState('تعذّر تحميل التفسير. تأكّد من الاتصال بالإنترنت.', true);
-      });
+    var rel = edition.slug + '/' + s + '/' + a;
+
+    function done(text) {
+      if (myId !== reqId) { return; }
+      mem[key] = text;
+      var dd = loadDisk();
+      dd[key] = text;
+      saveDisk();
+      textEl.textContent = text;
     }
-    attempt();
+
+    function viaCdn(i, lastErr) {
+      if (i >= CDN.length) { return Promise.reject(lastErr || new Error('cdn')); }
+      return getJson(CDN[i] + '/tafsir/' + rel + '.json')
+        .then(done)
+        .catch(function (err) { return viaCdn(i + 1, err); });
+    }
+
+    /* الطلب الأول من نفس الأصل (Cloudflare Pages Function). لو الوسيط مش
+       موجود — زي نسخة GitHub Pages — بنجيب من المصدر مباشرة. */
+    getJson('/api/tafsir/' + rel).then(done).catch(function (err) {
+      /* أي فشل من الوسيط (مش موجود، أو المصدر واقع) → نجيب من المصدر مباشرة */
+      return viaCdn(0, err);
+    }).catch(function (err) {
+      if (myId !== reqId) { return; }
+      var why = err && err.message ? ' · ' + err.message : '';
+      setState('تعذّر تحميل التفسير. تأكّد من الاتصال بالإنترنت' + why, true);
+    });
   }
 
   /* ---------- فتح/غلق ---------- */

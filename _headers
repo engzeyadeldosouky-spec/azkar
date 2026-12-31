@@ -13,8 +13,9 @@
 # (اتشال PostHog في ٣٠ ديسمبر ٢٠٢٦ بطلب المستخدم.)
 #
 # *.jsdelivr.net و raw.githubusercontent.com (٣١ ديسمبر ٢٠٢٦): لوحة الآية في
-# صفحة القرآن بتجيب نصوص التفاسير من مستودع spa5k/tafsir_api عند الطلب
-# (jsDelivr ولو وقع بيرجع لـraw.githubusercontent).
+# صفحة القرآن بتجيب نصوص التفاسير من مستودع spa5k/tafsir_api. الطلب بقى
+# من نفس الأصل عبر /api/tafsir (Functions)، والمصدرين دول بقوا احتياط
+# بس للنسخ اللي ما فيهاش Functions (نسخة GitHub Pages).
 # radio.alhuwayni.com (٣٠ ديسمبر ٢٠٢٦): بثّ إذاعتي الحويني والمنشاوي وشريط
 # «اللي يُبثّ الآن»، من مؤسسة الشيخ الحويني — media-src للصوت وconnect-src للعنوان.
 # الاتنين بيتحمّلوا من insights.js على نسخة Cloudflare بس.
