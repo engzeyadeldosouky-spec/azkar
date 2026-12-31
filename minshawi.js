@@ -58,6 +58,8 @@
     count: document.getElementById('mnsh-count'),
     desc: document.getElementById('mnsh-desc'),
     introImg: document.getElementById('mnsh-intro-img'),
+    name: document.getElementById('mnsh-name'),
+    bio: document.getElementById('mnsh-bio'),
     list: document.getElementById('mnsh-list'),
     empty: document.getElementById('mnsh-empty'),
     q: document.getElementById('mnsh-q'),
@@ -233,6 +235,10 @@
     });
   }
 
+  /* v99: بنحفظ نص هيرو المنشاوي الأصلي مرة واحدة عشان نرجّعه لما نخرج من «تلاوات مختارة» */
+  var MNS_NAME = el.name ? el.name.textContent : '';
+  var MNS_BIO = el.bio ? el.bio.innerHTML : '';
+
   function render() {
     var q = state.q.trim();
     var sec = sectionById(state.section);
@@ -246,11 +252,14 @@
     el.count.textContent = ar(rows.length) + ' تسجيلًا';
 
     var info = SITE_DESC[state.section];
+    /* v99: في «تلاوات مختارة» الاسم والوصف طلعوا للهيرو تحت الصورة، فالرأس بيفضل العنوان والعدد بس */
+    var secMukhtara = state.section === 'mukhtara' && !q;
     var desc = '';
-    if (info) {
+    if (secMukhtara) {
+      desc = '';
+    } else if (info) {
       /* v96: الوصف كامل ظاهر على طول — مفيش سطر مختصر مكرر ولا «اقرأ المزيد» */
-      desc = (state.section === 'mukhtara' && !q ? '<p class="mnsh-huwayni__name">الشيخ أبو إسحاق الحويني <span>رحمه الله</span></p>' : '') +
-        '<p class="mnsh-desc__long">' + info.long + '</p>';
+      desc = '<p class="mnsh-desc__long">' + info.long + '</p>';
     } else if (sec && sec.desc) {
       desc = '<p>' + sec.desc + '</p>';
     }
@@ -258,16 +267,23 @@
 
     /* صورة الشيخ ثابتة في كل الأقسام — القسم بيتغيّر مش صاحب الصفحة */
     /* v98: الصورة بتتبع القسم — المنشاوي في الصفحة، وأبو إسحاق أول ما «تلاوات مختارة» تفتح */
-    var secMukhtara = state.section === 'mukhtara' && !q;
     if (el.introImg) {
       el.introImg.src = secMukhtara ? 'mnsh-huwayni-720.webp' : 'mnsh-portrait-studio.webp';
       el.introImg.alt = secMukhtara ? 'الشيخ أبو إسحاق الحويني رحمه الله' : 'الشيخ محمد صديق المنشاوي';
     }
+    /* v99: السطر اللي كان تحت الصورة اتشال — الاسم بقى تحتها في نص الهيرو نفسه، مفيش تكرار */
     if (el.imgCap) {
-      el.imgCap.textContent = secMukhtara ? 'الشيخ أبو إسحاق الحويني — رحمه الله' : '';
-      el.imgCap.hidden = !secMukhtara;
+      el.imgCap.textContent = '';
+      el.imgCap.hidden = true;
     }
     if (el.hero) { el.hero.classList.toggle('is-huwayni', secMukhtara); }
+    /* v99: نص الهيرو كمان بيتبع القسم — اسم أبو إسحاق ووصف «تلاوات مختارة» مكان اسم المنشاوي وسيرته */
+    if (el.name) { el.name.textContent = secMukhtara ? 'الشيخ أبو إسحاق الحويني' : MNS_NAME; }
+    if (el.bio) {
+      el.bio.innerHTML = secMukhtara
+        ? '<p class="mnsh-bio__text">' + SITE_DESC.mukhtara.long + '</p>'
+        : MNS_BIO;
+    }
     if (secMukhtara && !state.huwayniPre) {
       state.huwayniPre = true;
       var pre = new Image(); pre.src = 'mnsh-huwayni-720.webp';

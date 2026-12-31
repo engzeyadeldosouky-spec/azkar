@@ -1430,6 +1430,11 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 /* الصورة العادية (المنشاوي) زي ما هي، وصورة أبو إسحاق في نفس القوس بنفس الحجم */
 .mnsh-hero.is-huwayni #mnsh-intro-img { transform: none; object-position: 50% 42%; }
 .mnsh-hero.is-huwayni .mnsh-arch__cap { color: var(--gold); font-size: 0.7rem; }
+
+/* ---------- v99: الهيرو في حالة «تلاوات مختارة» — مفيش «القارئ الشيخ» ولا سنين حياة المنشاوي، والاسم بيلف لو طال ---------- */
+.mnsh-hero.is-huwayni .mnsh-hero__kicker,
+.mnsh-hero.is-huwayni .mnsh-hero__years { display: none; }
+.mnsh-hero.is-huwayni .mnsh-hero__name { white-space: normal; }
 /* المسافة بعد الصورة تتقلّص — اللي بعدها يبدأ على طول */
 .mnsh-hero__media { margin-bottom: 4px; }
 .mnsh-hero__kicker { margin-top: 0; }
