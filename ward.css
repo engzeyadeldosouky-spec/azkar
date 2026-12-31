@@ -332,3 +332,12 @@
   .ward__gloss div { grid-template-columns: 1fr; gap: 0.15rem; }
   .ward__step { width: 100%; margin-inline-start: 0; }
 }
+
+/* التخريج: سطر صغير تحت المصدر */
+.ward__takhrij {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  line-height: 1.85;
+  color: var(--ink-faint);
+}
