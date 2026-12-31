@@ -182,15 +182,24 @@ jobs:
           PREVIEW_URL: ${{ steps.preview.outputs.preview_url }}
         run: |
           set -euo pipefail
+          # Cloudflare Pages بيرجّع 308 من /x.html لـ/x (pretty URLs)، فالفحص
+          # بيتبع التحويل وبقبل 2xx و3xx كنجاح. قبل كده كان بيقف على 308
+          # ويقول إن الصفحة مش موجودة وهي بتفتح عادي بعد التحويل.
           for path in / /ward.html /admin.html /lessons.html /api/public-stats; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' -H 'cache-control: no-cache' "$PREVIEW_URL$path")
+            code=$(curl -sL --max-redirs 5 -o /dev/null -w '%{http_code}' -H 'cache-control: no-cache' "$PREVIEW_URL$path")
             echo "$path → $code"
-            if [ "$path" != "/api/public-stats" ] && [ "$code" != "200" ]; then
-              echo "::error::preview build did not serve $path (HTTP $code)"
-              exit 1
+            if [ "$path" = "/api/public-stats" ]; then
+              continue
             fi
+            case "$code" in
+              2*|3*) ;;
+              *)
+                echo "::error::preview build did not serve $path (HTTP $code)"
+                exit 1
+                ;;
+            esac
           done
-          csp=$(curl -sI -H 'cache-control: no-cache' "$PREVIEW_URL/" | tr -d '\r' | grep -i '^content-security-policy:' || true)
+          csp=$(curl -sIL --max-redirs 5 -H 'cache-control: no-cache' "$PREVIEW_URL/" | tr -d '\r' | grep -i '^content-security-policy:' || true)
           if [ -z "$csp" ]; then
             echo "::error::preview build served no Content-Security-Policy; _headers did not reach the deployment"
             exit 1
