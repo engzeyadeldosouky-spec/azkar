@@ -541,6 +541,21 @@
 
   var audioCtx = null;
 
+  /* نقرة عدّ الذكر: قطرة ماء (اختيار زياد، ٣١ ديسمبر ٢٠٢٦).
+     ساين صاعد ٥٢٠→١٥٠٠ هرتز في ٣٥ مللي، وبعده هبوط ناعم لحد ١٠٠ مللي،
+     والمدة الكلية ١٢٠ مللي. المستوى ٠.١٢ — أعلى شوية من القديم (٠.٠٨٥)
+     عشان القطرة أنعم من التكة، ومن غير ما تبقى عالية على الودن. */
+  var DROP = {
+    type: 'sine',
+    f0: 520,
+    f1: 1500,
+    rise: 0.035,
+    attack: 0.002,
+    decay: 0.100,
+    total: 0.120,
+    level: 0.12
+  };
+
   function tick() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -550,16 +565,16 @@
       var t0 = audioCtx.currentTime;
       var osc = audioCtx.createOscillator();
       var gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1180, t0);
-      osc.frequency.exponentialRampToValueAtTime(760, t0 + 0.05);
+      osc.type = DROP.type;
+      osc.frequency.setValueAtTime(DROP.f0, t0);
+      osc.frequency.exponentialRampToValueAtTime(DROP.f1, t0 + DROP.rise);
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.085, t0 + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+      gain.gain.exponentialRampToValueAtTime(DROP.level, t0 + DROP.attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + DROP.decay);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(t0);
-      osc.stop(t0 + 0.075);
+      osc.stop(t0 + DROP.total);
     } catch (e) {   }
   }
 
