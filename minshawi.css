@@ -1418,3 +1418,10 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 @media (max-width: 39.99rem) {
   .mnsh-tilawat.is-huwayni > .mnsh-desc .mnsh-desc__short { font-size: 0.78rem; line-height: 1.85; }
 }
+
+/* ---------- v96: الوصف كامل ظاهر على طول — مفيش سطر مختصر مكرر ولا «اقرأ المزيد» ---------- */
+.mnsh-desc__long { font-size: 17px; line-height: 2; margin: 0; }
+@media (max-width: 53.75rem) {
+  .mnsh-desc__long { font-size: 14px; line-height: 1.9; }
+  .mnsh-tilawat.is-huwayni .mnsh-desc__long { font-size: 13.2px; line-height: 1.85; }
+}

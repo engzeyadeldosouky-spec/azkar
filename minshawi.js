@@ -250,11 +250,9 @@
     var info = SITE_DESC[state.section];
     var desc = '';
     if (info) {
+      /* v96: الوصف كامل ظاهر على طول — مفيش سطر مختصر مكرر ولا «اقرأ المزيد» */
       desc = (state.section === 'mukhtara' && !q ? '<p class="mnsh-huwayni__name">الشيخ أبو إسحاق الحويني <span>رحمه الله</span></p>' : '') +
-        '<p class="mnsh-desc__short">' + info.short + '</p>' +
-        
-        '<div class="mnsh-desc__more" id="mnsh-desc-more" data-open="false"><p>' + info.long + '</p></div>' +
-        '<button class="mnsh-desc__toggle" type="button" aria-expanded="false" aria-controls="mnsh-desc-more">اقرأ المزيد</button>';
+        '<p class="mnsh-desc__long">' + info.long + '</p>';
     } else if (sec && sec.desc) {
       desc = '<p>' + sec.desc + '</p>';
     }
