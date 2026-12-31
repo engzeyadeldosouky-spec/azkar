@@ -1233,3 +1233,13 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 }
 /* الاقتصاص الجديد للصورة القديمة على كل المقاسات */
 .mnsh-arch__img { transform: none; object-position: 50% 14%; }
+
+/* ---------- v80: «رحمه الله» وسنوات الحياة في سطر واحد + السيرة لفوق ---------- */
+.mnsh-hero__mercy { display: inline-block; margin: 3px 8px 0 0; }
+.mnsh-hero__years { display: inline-block; margin: 3px 0 0; }
+.mnsh-hero__bio { margin-top: 2px; }
+@media (max-width: 39.99rem) {
+  .mnsh-hero__mercy { margin: 2px 8px 0 0; }
+  .mnsh-hero__years { margin: 2px 0 0; }
+  .mnsh-hero__bio { margin-top: 2px; }
+}
