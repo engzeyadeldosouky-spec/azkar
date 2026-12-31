@@ -1273,3 +1273,16 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 /* الصورة: قطع نضيف من تحت من غير تلاشي أبيض */
 .mnsh-arch__img { object-position: 50% 44%; transform: scale(0.97); transform-origin: 50% 50%; }
 .mnsh-arch__img { object-position: 50% 72%; }
+
+/* ---------- v85: تكبير الإطار والقوس والصورة جواه شوية ---------- */
+.mnsh-arch { padding: 5px; }
+.mnsh-arch::before { inset: 5px; }
+.mnsh-arch::after { inset: 5px; }
+.mnsh-arch__img { transform: scale(1); }
+@media (max-width: 39.99rem) {
+  .mnsh-hero__media { width: 170px; margin-inline-end: 10px; }
+  .mnsh-hero__name { font-size: 19px; }
+}
+@media (min-width: 62rem) {
+  .mnsh-hero__media { width: 350px; margin-inline-end: 26px; }
+}
