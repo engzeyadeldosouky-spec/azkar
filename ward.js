@@ -24,18 +24,19 @@
   var RAW = (window.WARD_ITEMS || []);
   var ITEMS = RAW.map(function (r) {
     return {
-      id: 'hadith-' + r[0],
-      kind: 'حديث',
+      id: 'nawawi-' + r[0],
+      kind: 'الأربعون النووية',
       text: r[1],
       count: null,
       source: r[2],
-      grade: r[3],
+      grade: r[3] || '',
       explain: {
-        meaning: r[4],
+        meaning: r[4] || '',
         words: r[5] || [],
-        why: r[6],
-        srcLabel: 'الموسوعة الحديثية — حديث ' + ar(r[0]),
-        srcUrl: 'https://hadeethenc.com/ar/browse/hadith/' + r[0]
+        why: r[6] || '',
+        srcLabel: r[7] ? 'الموسوعة الحديثية — حديث ' + ar(r[7]) : '',
+        srcUrl: r[7] ? 'https://hadeethenc.com/ar/browse/hadith/' + r[7] : '',
+        none: !r[7]
       }
     };
   });
@@ -129,9 +130,9 @@
   function freshToday(st) {
     var n = ITEMS.length;
     if (!n) { return null; }
-    var start = ((dayNumber() % n) + n) % n;
+    /* بالترتيب: أول حديث لسه مااتعملهوش، من أول السلسلة */
     for (var k = 0; k < n; k++) {
-      var it = ITEMS[(start + k) % n];
+      var it = ITEMS[k];
       if (!st.items[it.id]) { return it; }
     }
     return null;
@@ -142,11 +143,10 @@
   function extraPick(st, session) {
     var n = ITEMS.length;
     if (!n) { return null; }
-    var start = ((dayNumber() % n) + n) % n;
     var inQueue = {};
     session.queue.forEach(function (q) { inQueue[q.id] = true; });
-    for (var k = 1; k <= n; k++) {
-      var it = ITEMS[(start + k) % n];
+    for (var k = 0; k < n; k++) {
+      var it = ITEMS[k];
       if (st.items[it.id] || inQueue[it.id]) { continue; }
       return it;
     }
@@ -231,7 +231,11 @@
   function explainHtml(item) {
     var ex = item.explain || {};
     var hasWords = ex.words && ex.words.length;
-    if (!ex.meaning && !hasWords && !ex.why) { return ''; }
+    if (!ex.meaning && !hasWords && !ex.why) {
+      return '<details class="ward__explain"><summary>اشرح</summary><div class="ward__explain-body">' +
+        '<p>مفيش شرح للحديث ده في الموسوعة الحديثية (المصدر المتاح عندنا) — بنعرض نصّه وتخريجه بس، ' +
+        'ومنكتبش شرح من عندنا.</p></div></details>';
+    }
     var html = '<details class="ward__explain"><summary>اشرح</summary><div class="ward__explain-body">';
     if (ex.meaning) {
       html += '<p class="ward__label">المعنى</p><p>' + ex.meaning + '</p>';
@@ -256,7 +260,7 @@
   }
 
   function sourceHtml(item) {
-    var bits = '<b>' + item.grade + '</b> · ' + item.source;
+    var bits = (item.grade ? '<b>' + item.grade + '</b> · ' : '') + item.source;
     if (item.fadl) { bits += '<br>الفضل: ' + item.fadl; }
     return '<p class="ward__source">' + bits + '</p>';
   }
@@ -288,9 +292,9 @@
       : '<i aria-hidden="true"></i>لسه مفيش سلسلة';
 
     if (total) {
-      el.line.textContent = ar(Math.min(done + 1, total)) + ' من ' + ar(total) + ' في ورد النهاردة';
+      el.line.textContent = ar(Math.min(done + 1, total)) + ' من ' + ar(total) + ' في ورد اليوم';
     } else {
-      el.line.textContent = 'مفيش ورد النهاردة';
+      el.line.textContent = 'مفيش ورد لليوم';
     }
   }
 
@@ -371,7 +375,7 @@
       var s = st.items[it.id];
       if (s && s.due) { if (!next || s.due < next) { next = s.due; } }
     });
-    var html = '<div class="ward__done"><h2>خلصت ورد النهاردة</h2>';
+    var html = '<div class="ward__done"><h2>خلصت ورد اليوم</h2>';
     html += '<p>مفيش جديد ولا مراجعة كمان. الباقي بكرة، من غير ما تحمل همّ حاجة.</p>';
     if (next && next > todayKey()) { html += '<p>أقرب مراجعة: ' + prettyDate(next) + '.</p>'; }
     html += '<button class="ward__btn ward__btn--ghost" type="button" data-act="again">افتح الصفحة تاني</button>';
