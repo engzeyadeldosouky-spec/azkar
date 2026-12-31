@@ -1327,3 +1327,30 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 @media (prefers-reduced-motion: reduce) {
   .mnsh-hero > * { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+/* ---------- v92: إطار القوس أخف وأهدأ — خط أرفع وذهبي مهدّى بدل الحافة اللامعة ---------- */
+.mnsh-arch {
+  padding: 3px;
+  border: 1px solid rgba(197, 164, 109, 0.26);
+  background: linear-gradient(150deg,
+    rgba(224, 206, 172, 0.60) 0%,
+    rgba(197, 164, 109, 0.48) 38%,
+    rgba(170, 146, 104, 0.44) 66%,
+    rgba(212, 192, 158, 0.56) 100%);
+  box-shadow: 0 14px 28px -26px rgba(0, 0, 0, 0.75);
+}
+.mnsh-arch::before { inset: 3px; }
+.mnsh-arch::after { inset: 3px; border-color: rgba(197, 164, 109, 0.18); }
+
+/* ---------- v92b: الشيخ يبان جوه الصفحة — ظل تلامس ونَفَس ضوء ورا الكتفين ---------- */
+.mnsh-arch::before {
+  background:
+    radial-gradient(62% 46% at 50% 92%, rgba(197, 164, 109, 0.16) 0%, rgba(197, 164, 109, 0.05) 45%, transparent 72%),
+    var(--mnsh-portrait-bg);
+}
+.mnsh-arch__img {
+  filter:
+    drop-shadow(0 0 7px rgba(255, 226, 178, 0.34))
+    drop-shadow(0 5px 9px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 18px 30px rgba(0, 0, 0, 0.42));
+}
