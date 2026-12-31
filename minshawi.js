@@ -56,8 +56,6 @@
     stats: document.getElementById('mnsh-stats'),
     title: document.getElementById('mnsh-list-title'),
     count: document.getElementById('mnsh-count'),
-    secthero: document.getElementById('mnsh-secthero'),
-    tilawat: document.querySelector('.mnsh-tilawat'),
     desc: document.getElementById('mnsh-desc'),
     introImg: document.getElementById('mnsh-intro-img'),
     list: document.getElementById('mnsh-list'),
@@ -260,29 +258,12 @@
 
     /* صورة الشيخ ثابتة في كل الأقسام — القسم بيتغيّر مش صاحب الصفحة */
     if (el.introImg) {
-      el.introImg.src = 'mnsh-portrait-studio.webp';
-      el.introImg.alt = 'الشيخ محمد صديق المنشاوي';
+      el.introImg.src = 'mnsh-huwayni-720.webp';
+      el.introImg.alt = 'الشيخ أبو إسحاق الحويني';
     }
     if (el.imgCap) { el.imgCap.textContent = ''; el.imgCap.hidden = true; }
     if (el.hero) { el.hero.classList.remove('is-huwayni'); }
 
-    /* v94/v95: صورة الشيخ أبو إسحاق في عمود على جنب رأس القسم، وكل الكلام في العمود التاني */
-    if (el.tilawat) { el.tilawat.classList.toggle('is-huwayni', state.section === 'mukhtara' && !q); }
-    if (el.secthero) {
-      if (state.section === 'mukhtara' && !q) {
-        el.secthero.innerHTML = '<span class="mnsh-arch">' +
-          '<img class="mnsh-arch__img mnsh-arch__img--huwayni" src="mnsh-huwayni-360.webp" ' +
-          'srcset="mnsh-huwayni-360.webp 1x, mnsh-huwayni-720.webp 2x" width="360" height="270" ' +
-          'alt="الشيخ أبو إسحاق الحويني رحمه الله">' +
-          '</span>';
-        el.secthero.hidden = false;
-      } else {
-        el.secthero.hidden = true;
-        el.secthero.innerHTML = '';
-      }
-    }
-
-    /* v93: كل التلاوات ظاهرة — مفيش «المزيد» ولا قصّ للقائمة */
     var limit = rows.length;
     var key = savedKey();
     if (key) {

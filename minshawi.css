@@ -1425,3 +1425,17 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
   .mnsh-desc__long { font-size: 14px; line-height: 1.9; }
   .mnsh-tilawat.is-huwayni .mnsh-desc__long { font-size: 13.2px; line-height: 1.85; }
 }
+
+/* ---------- v97: صورة الشيخ أبو إسحاق في الهيرو مكان صورة المنشاوي، والقسم من غير صورة ---------- */
+#mnsh-intro-img { transform: none; object-position: 50% 42%; }
+/* المسافة بعد الصورة تتقلّص — اللي بعدها يبدأ على طول */
+.mnsh-hero__media { margin-bottom: 4px; }
+.mnsh-hero__kicker { margin-top: 0; }
+@media (max-width: 39.99rem) {
+  .mnsh-hero__media { margin: 0 auto 4px; }
+}
+@media (min-width: 62rem) {
+  .mnsh-hero__media { margin-bottom: 0; }
+}
+/* رأس «تلاوات مختارة» رجع نص بس */
+.mnsh-tilawat.is-huwayni { display: block; }
