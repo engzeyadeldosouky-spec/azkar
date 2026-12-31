@@ -31,7 +31,7 @@
  
 'use strict';
 
-var VERSION = '62';
+var VERSION = '65';
 
  
 var CORE_CACHE = 'binyan-core-v' + VERSION;
