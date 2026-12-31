@@ -156,6 +156,28 @@
   acts.appendChild(saveBtn);
   sheet.appendChild(acts);
 
+  /* صفّ الأقسام: التجويد / المتشابهات — بيبدّل جسم اللوحة */
+  var SECTIONS = [
+    { id: 'tajweed', name: 'التجويد' },
+    { id: 'mutashabih', name: 'المتشابهات' }
+  ];
+
+  var sect = el('div', 'ap__sect');
+  sect.setAttribute('role', 'group');
+  sect.setAttribute('aria-label', 'أقسام الآية');
+  var sectBtns = {};
+  SECTIONS.forEach(function (sc) {
+    var b = el('button', 'ap__sectbtn', sc.name);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () {
+      setMode(mode === sc.id ? 'tafsir' : sc.id);
+    });
+    sect.appendChild(b);
+    sectBtns[sc.id] = b;
+  });
+  sheet.appendChild(sect);
+
   var tabs = el('div', 'ap__tabs');
   tabs.setAttribute('role', 'tablist');
   sheet.appendChild(tabs);
@@ -166,8 +188,11 @@
   var textEl = el('p', 'ap__text');
   textEl.dir = 'rtl';
   textEl.lang = 'ar';
+  var sectBody = el('div', 'ap__sectbody');
+  sectBody.hidden = true;
   body.appendChild(about);
   body.appendChild(textEl);
+  body.appendChild(sectBody);
   sheet.appendChild(body);
 
   var foot = el('p', 'ap__foot');
@@ -231,9 +256,42 @@
     about.appendChild(el('p', null, edition.desc));
   }
 
+  var mode = 'tafsir';
+
+  function paintSect() {
+    SECTIONS.forEach(function (sc) {
+      var on = mode === sc.id;
+      sectBtns[sc.id].classList.toggle('is-on', on);
+      sectBtns[sc.id].setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var on = mode !== 'tafsir';
+    sectBody.hidden = !on;
+    about.hidden = on ? true : about.hidden;
+    textEl.hidden = on;
+    foot.hidden = on;
+    tabs.classList.toggle('ap__tabs--dim', on);
+  }
+
+  function setMode(next) {
+    mode = next;
+    reqId++;
+    paintSect();
+    if (mode === 'tafsir') { loadTafsir(); return; }
+    body.scrollTop = 0;
+    sectBody.textContent = '';
+    if (!current) { return; }
+    if (mode === 'tajweed' && window.BayanTajweed) {
+      window.BayanTajweed.render(sectBody, current.text, current.surah, current.ayah);
+    } else if (mode === 'mutashabih' && window.BayanMutashabih) {
+      window.BayanMutashabih.render(sectBody, current.surah, current.ayah);
+    }
+  }
+
   function selectEdition(ed, showAbout) {
     edition = ed;
     remember(ed.id);
+    mode = 'tafsir';
+    paintSect();
     paintTabs();
     paintAbout(!!showAbout);
     loadTafsir();
@@ -354,6 +412,8 @@
     for (var i = 0; i < EDITIONS.length; i++) {
       if (EDITIONS[i].id === saved) { edition = EDITIONS[i]; }
     }
+    mode = 'tafsir';
+    paintSect();
     paintTabs();
     body.scrollTop = 0;
     root.hidden = false;

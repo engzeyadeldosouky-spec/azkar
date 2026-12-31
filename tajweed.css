@@ -1,0 +1,154 @@
+/* قسم التجويد الملوّن جوّه لوحة الآية: نصّ ملوّن + مفتاح ألوان + شرح الأحكام. */
+
+.tj-ayah {
+  direction: rtl;
+  text-align: right;
+  font-family: "KFGQPC Hafs", var(--dhikr, "Amiri");
+  font-size: var(--quran-fs, 1.5rem);
+  line-height: 2.35;
+  color: #17274A;
+  background: #FBF6EA;
+  border: 1px solid rgba(176, 141, 79, 0.35);
+  border-radius: 14px;
+  padding: 14px 16px 18px;
+  margin: 4px 0 10px;
+  word-spacing: 0.06em;
+}
+
+.tjw {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0 1px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease;
+}
+.tjw:hover { background: rgba(176, 141, 79, 0.14); }
+.tjw.is-on { background: rgba(176, 141, 79, 0.28); box-shadow: inset 0 -2px 0 rgba(122, 94, 34, 0.6); }
+.tjw:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.85); outline-offset: 1px; }
+
+.tj-c0 { color: #9a1040; }
+.tj-c1 { color: #ff1f3a; }
+.tj-c2 { color: #ff7a1a; }
+.tj-c3 { color: #c89112; }
+.tj-c4 { color: #c89112; }
+.tj-c5 { color: #8c8a8b; }
+.tj-c6 { color: #c89112; }
+.tj-c7 { color: #8c8a8b; }
+.tj-c8 { color: #8c8a8b; }
+.tj-c9 { color: #8c8a8b; }
+.tj-c10 { color: #8c8a8b; }
+.tj-c11 { color: #8c8a8b; }
+.tj-c12 { color: #8c8a8b; }
+.tj-c13 { color: #4a8a5f; }
+.tj-c14 { color: #4a8a5f; }
+.tj-c15 { color: #8c8a8b; }
+.tj-c16 { color: #4a8a5f; }
+.tj-c17 { color: #264f86; }
+.tj-c18 { color: #0b86c4; }
+.tj-c19 { color: #4a8a5f; }
+.tj-c20 { color: #4a8a5f; }
+
+.tj-hint {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  color: #6b6a63;
+}
+
+.tj-playall {
+  border: 1px solid rgba(176, 141, 79, 0.5);
+  background: #fff;
+  color: #17274A;
+  font: inherit;
+  font-size: 0.84rem;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.tj-playall.is-on { background: #17274A; color: #fff; border-color: #17274A; }
+
+.tj-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.tj-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(176, 141, 79, 0.1);
+  border: 1px solid rgba(176, 141, 79, 0.22);
+  color: #3a3a36;
+}
+
+.tj-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+}
+
+.tj-rules {
+  display: grid;
+  gap: 8px;
+}
+.tj-rule {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgba(176, 141, 79, 0.18);
+}
+.tj-rule .tj-dot { margin-top: 6px; }
+.tj-rule__body { display: flex; flex-direction: column; gap: 2px; }
+.tj-rule__body strong { font-size: 0.92rem; color: #17274A; }
+.tj-rule__body span { font-size: 0.84rem; line-height: 1.6; color: #4a4a45; }
+
+.tj-src {
+  margin: 12px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: #8a8779;
+}
+.tj-src a { color: #7A5E22; }
+
+.tj-state {
+  margin: 8px 0;
+  font-size: 0.9rem;
+  color: #6b6a63;
+}
+.tj-state--err { color: #9B2C2C; }
+.tj-empty { margin: 8px 0; font-size: 0.88rem; color: #6b6a63; }
+
+/* المتشابهات */
+.mt-intro { margin: 0 0 10px; font-size: 0.86rem; color: #6b6a63; line-height: 1.7; }
+.mt-list { display: grid; gap: 10px; }
+.mt-item {
+  border: 1px solid rgba(176, 141, 79, 0.22);
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.mt-ref {
+  display: block;
+  font-size: 0.76rem;
+  color: #7A5E22;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+.mt-text {
+  direction: rtl;
+  text-align: right;
+  font-family: "KFGQPC Hafs", var(--dhikr, "Amiri");
+  font-size: 1.12rem;
+  line-height: 2.05;
+  color: #17274A;
+  margin: 0;
+}
+.mt-item.is-here { border-color: rgba(23, 39, 74, 0.35); background: #FBF6EA; }

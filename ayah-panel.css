@@ -282,3 +282,37 @@
 }
 
 body.ap-open { overflow: hidden; }
+
+/* صفّ الأقسام: التجويد / المتشابهات */
+.ap__sect {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ap__sect::-webkit-scrollbar { display: none; }
+
+.ap__sectbtn {
+  flex: none;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(176, 141, 79, 0.45);
+  background: transparent;
+  color: #17274A;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ap__sectbtn:hover { background: rgba(176, 141, 79, 0.12); }
+.ap__sectbtn.is-on { background: #17274A; border-color: #17274A; color: #fff; }
+.ap__sectbtn:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.8); outline-offset: 2px; }
+
+.ap__sectbody { display: block; }
+.ap__sectbody[hidden] { display: none; }
+
+.ap__tabs--dim .ap__tab { opacity: 0.55; }
+.ap__tabs--dim .ap__tab.is-on { opacity: 1; }
