@@ -97,10 +97,21 @@
   <section class="mnsh-hero" id="mnsh-hero" aria-labelledby="mnsh-name">
     <div class="mnsh-hero__media">
       <span class="mnsh-arch">
-        <img class="mnsh-arch__img" id="mnsh-intro-img" src="mnsh-huwayni-720.webp" alt="الشيخ أبو إسحاق الحويني" width="720" height="540">
+        <img class="mnsh-arch__img" id="mnsh-intro-img" src="mnsh-portrait-studio.webp" alt="الشيخ محمد صديق المنشاوي" width="556" height="514">
       </span>
       <span class="mnsh-arch__cap" id="mnsh-img-cap" hidden></span>
     </div>
+    <script>
+      /* v98: لو الصفحة فتحت على «تلاوات مختارة» من الأول، الصورة تبقى صورة الشيخ أبو إسحاق من غير وميض */
+      (function () {
+        var m = /[?&]sec=([a-z0-9-]+)/.exec(location.search);
+        if (!m || m[1] !== 'mukhtara') { return; }
+        var img = document.getElementById('mnsh-intro-img');
+        var hero = document.getElementById('mnsh-hero');
+        if (img) { img.src = 'mnsh-huwayni-720.webp'; img.alt = 'الشيخ أبو إسحاق الحويني رحمه الله'; }
+        if (hero) { hero.classList.add('is-huwayni'); }
+      })();
+    </script>
     <p class="mnsh-hero__kicker" data-i18n="القارئ الشيخ">القارئ الشيخ</p>
     <h1 class="mnsh-hero__name" id="mnsh-name">محمد صديق المنشاوي</h1>
     <p class="mnsh-hero__mercy">رحمه الله</p>

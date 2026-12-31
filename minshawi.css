@@ -1427,7 +1427,9 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 }
 
 /* ---------- v97: صورة الشيخ أبو إسحاق في الهيرو مكان صورة المنشاوي، والقسم من غير صورة ---------- */
-#mnsh-intro-img { transform: none; object-position: 50% 42%; }
+/* الصورة العادية (المنشاوي) زي ما هي، وصورة أبو إسحاق في نفس القوس بنفس الحجم */
+.mnsh-hero.is-huwayni #mnsh-intro-img { transform: none; object-position: 50% 42%; }
+.mnsh-hero.is-huwayni .mnsh-arch__cap { color: var(--gold); font-size: 0.7rem; }
 /* المسافة بعد الصورة تتقلّص — اللي بعدها يبدأ على طول */
 .mnsh-hero__media { margin-bottom: 4px; }
 .mnsh-hero__kicker { margin-top: 0; }

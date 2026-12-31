@@ -257,12 +257,21 @@
     el.desc.innerHTML = q ? '' : desc;
 
     /* صورة الشيخ ثابتة في كل الأقسام — القسم بيتغيّر مش صاحب الصفحة */
+    /* v98: الصورة بتتبع القسم — المنشاوي في الصفحة، وأبو إسحاق أول ما «تلاوات مختارة» تفتح */
+    var secMukhtara = state.section === 'mukhtara' && !q;
     if (el.introImg) {
-      el.introImg.src = 'mnsh-huwayni-720.webp';
-      el.introImg.alt = 'الشيخ أبو إسحاق الحويني';
+      el.introImg.src = secMukhtara ? 'mnsh-huwayni-720.webp' : 'mnsh-portrait-studio.webp';
+      el.introImg.alt = secMukhtara ? 'الشيخ أبو إسحاق الحويني رحمه الله' : 'الشيخ محمد صديق المنشاوي';
     }
-    if (el.imgCap) { el.imgCap.textContent = ''; el.imgCap.hidden = true; }
-    if (el.hero) { el.hero.classList.remove('is-huwayni'); }
+    if (el.imgCap) {
+      el.imgCap.textContent = secMukhtara ? 'الشيخ أبو إسحاق الحويني — رحمه الله' : '';
+      el.imgCap.hidden = !secMukhtara;
+    }
+    if (el.hero) { el.hero.classList.toggle('is-huwayni', secMukhtara); }
+    if (secMukhtara && !state.huwayniPre) {
+      state.huwayniPre = true;
+      var pre = new Image(); pre.src = 'mnsh-huwayni-720.webp';
+    }
 
     var limit = rows.length;
     var key = savedKey();
