@@ -89,6 +89,15 @@
 }
 .reader .ghost:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.8); outline-offset: 2px; }
 
+.qfs-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex: 1 0 100%;
+  margin-top: 0.1rem;
+}
+
 /* زرار حجم الخط */
 .qfs {
   display: inline-flex;

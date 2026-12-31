@@ -291,9 +291,11 @@
     markAyah(Number(li.getAttribute('data-surah')), Number(li.getAttribute('data-ayah')));
   });
 
-  bookmarkHere.addEventListener('click', function () {
-    if (current) { markAyah(current, 1); }
-  });
+  if (bookmarkHere) {
+    bookmarkHere.addEventListener('click', function () {
+      if (current) { markAyah(current, 1); }
+    });
+  }
 
   prevBtn.addEventListener('click', function () {
     if (current > 1) { location.hash = '#s' + (current - 1); }
