@@ -459,6 +459,15 @@
   function setMem(id, on) {
     var st = load();
     if (on) { st.mem[id] = todayKey(); } else { delete st.mem[id]; }
+    /* اللي بيتعلّم عليه محفوظ بيتحوّل في ورد اليوم من «جديد» لـ«مراجعة» */
+    var q = st.session && st.session.queue;
+    if (Array.isArray(q)) {
+      q.forEach(function (x) {
+        if (x.id !== id) { return; }
+        if (on && x.kind === 'new' && !x.done) { x.kind = 'review'; }
+        if (!on && x.kind === 'review') { x.kind = 'new'; }
+      });
+    }
     save(st);
     return st;
   }
