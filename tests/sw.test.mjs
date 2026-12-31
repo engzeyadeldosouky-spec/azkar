@@ -2,7 +2,15 @@
    صفحة لم تُفتح، ترقية العامل، API بلا نت، وامتلاء الكاش. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { makeSw, ORIGIN, SCOPE } from './sw-harness.mjs';
+
+/* رقم النسخة بنقراه من sw.js نفسه بدل ما يكون مثبّت هنا،
+   عشان كل ترقية للعامل ما تكسرش الاختبارات. */
+const SW_SRC = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'sw.js'), 'utf8');
+const VERSION = (SW_SRC.match(/var VERSION = '([^']+)'/) || [null, ''])[1];
+const CORE = 'binyan-core-v' + VERSION;
 
 async function boot(sw) {
   const i = sw.install();
@@ -15,7 +23,7 @@ async function boot(sw) {
 test('التثبيت بيحفظ النواة في كاش النسخة', async () => {
   const sw = makeSw();
   await boot(sw);
-  const core = sw.cacheContent('binyan-core-v72');
+  const core = sw.cacheContent(CORE);
   assert.ok(core.has(SCOPE), 'الصفحة الرئيسية لازم تكون في النواة');
   assert.ok(core.has(SCOPE + 'offline.html'));
   assert.ok(core.has(SCOPE + 'quran.html'));
@@ -96,30 +104,28 @@ test('ملف ثابت بيتحفظ ويتخدم بلا نت', async () => {
 });
 
 test('ترقية العامل بتمسح النسخة القديمة وبتحافظ على المحفوظ بالاستخدام', async () => {
-  const v72 = makeSw();
-  await boot(v72);
-  const ev = v72.navigate('ward.html');
+  const old = makeSw();
+  await boot(old);
+  const ev = old.navigate('ward.html');
   await (await ev.response()).text();
   await ev.done();
-  assert.ok(v72.cacheContent('binyan-seen-v1').has(SCOPE + 'ward.html'));
+  assert.ok(old.cacheContent('binyan-seen-v1').has(SCOPE + 'ward.html'));
 
   /* نسخة جديدة من نفس الملف: بنغيّر رقم النسخة زي ما بيحصل في نشر جديد */
-  const fs = await import('node:fs');
-  const path = await import('node:path');
-  const src = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'sw.js'), 'utf8')
-    .replace("var VERSION = '72';", "var VERSION = '73';");
-  assert.ok(src.includes("'73'"), 'النسخة اتغيّرت في مصدر الاختبار');
+  const NEXT = String(Number(VERSION) + 1);
+  const src = SW_SRC.replace("var VERSION = '" + VERSION + "';", "var VERSION = '" + NEXT + "';");
+  assert.ok(src.includes("var VERSION = '" + NEXT + "';"), 'النسخة اتغيّرت في مصدر الاختبار');
 
-  const v73 = makeSw(src);
+  const upgraded = makeSw(src);
   /* بننقل نفس الـcache storage للنسخة الجديدة، وبنشغّل install + activate */
-  v73.stores.set('binyan-core-v72', v72.stores.get('binyan-core-v72'));
-  v73.stores.set('binyan-seen-v1', v72.stores.get('binyan-seen-v1'));
-  await boot(v73);
+  upgraded.stores.set(CORE, old.stores.get(CORE));
+  upgraded.stores.set('binyan-seen-v1', old.stores.get('binyan-seen-v1'));
+  await boot(upgraded);
 
-  const names = [...v73.stores.keys()];
-  assert.ok(names.includes('binyan-core-v73'), 'لازم كاش نواة جديد');
-  assert.equal(names.includes('binyan-core-v72'), false, 'النواة القديمة لازم تتمسح');
-  assert.ok(v73.cacheContent('binyan-seen-v1').has(SCOPE + 'ward.html'),
+  const names = [...upgraded.stores.keys()];
+  assert.ok(names.includes('binyan-core-v' + NEXT), 'لازم كاش نواة جديد');
+  assert.equal(names.includes(CORE), false, 'النواة القديمة لازم تتمسح');
+  assert.ok(upgraded.cacheContent('binyan-seen-v1').has(SCOPE + 'ward.html'),
     'الصفحات اللي حفظها الزائر لازم تفضل بعد الترقية');
 });
 
@@ -141,7 +147,7 @@ test('فشل تحميل ملف في التثبيت بيتجرّب تاني', asy
   const target = SCOPE + 'app.min.js';
   sw.net.failOnce.add(target);
   await boot(sw);
-  assert.ok(sw.cacheContent('binyan-core-v72').has(target), 'المحاولة التانية لازم تنجح');
+  assert.ok(sw.cacheContent(CORE).has(target), 'المحاولة التانية لازم تنجح');
 });
 
 test('ملف ناقص من النواة بيفشل التثبيت برسالة تسمّيه', async () => {
