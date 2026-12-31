@@ -564,3 +564,29 @@
   color: var(--ink-faint);
 }
 .ward__ibn-src a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line); }
+
+/* ── v68: نظافة صف العنوان والأزرار ── */
+.ward__tagrow { row-gap: 6px; }
+.ward__step { order: 3; width: 100%; margin-inline-start: 0; text-align: start; }
+.ward__mem { margin-inline-start: auto; }
+.ward__toast:empty { display: none; }
+.ward__navrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 1rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line-soft);
+}
+.ward__navbtn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--ui);
+  font-size: 0.76rem;
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.ward__navbtn:hover { border-color: var(--line-gold); color: var(--gold); }
+.ward__navbtn:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }

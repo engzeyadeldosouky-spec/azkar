@@ -13,8 +13,7 @@
 
    
   var LONGDESC = {
-    mukhtara: '<p>نخبةٌ من أجود تلاوات الشيخ المنشاوي رحمه الله، اختارها المحدِّث الشيخ أبو إسحاق الحويني رحمه الله، الذي كان من أعرف الناس بتلاواته وأشدِّهم تعلُّقًا بها، وكان يحبُّ أن يستمع إليها دون أن يملَّ من تكرارها، حتى بقي أثرُ سماعها ظاهرًا في صوته هو نفسه.</p>' +
-      '<p>وللشيخ المنشاوي بابٌ خاص ضمن سيرة الشيخ أبي إسحاق الحويني رحمه الله، على <a href="https://www.alhuwayni.com" target="_blank" rel="noopener noreferrer">alhuwayni.com</a>.</p>'
+    mukhtara: '<p>تلاواتٌ اختارها الشيخ أبو إسحاق الحويني رحمه الله من أجود ما سمعه للشيخ المنشاوي.</p>'
   };
 
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -212,16 +211,13 @@
     var desc = LONGDESC[state.section] || (sec && sec.desc ? '<p>' + sec.desc + '</p>' : '');
     el.desc.innerHTML = q ? '' : desc;
 
-    var huw = state.section === 'mukhtara';
+    /* صورة الشيخ ثابتة في كل الأقسام — القسم بيتغيّر مش صاحب الصفحة */
     if (el.introImg) {
-      el.introImg.src = huw ? 'mnsh-huwayni.jpg' : 'mnsh-portrait.jpg';
-      el.introImg.alt = huw ? 'الشيخ أبو إسحاق الحويني' : 'الشيخ محمد صديق المنشاوي';
+      el.introImg.src = 'mnsh-portrait.jpg';
+      el.introImg.alt = 'الشيخ محمد صديق المنشاوي';
     }
-    if (el.imgCap) {
-      el.imgCap.textContent = huw ? 'الشيخ أبو إسحاق الحويني' : '';
-      el.imgCap.hidden = !huw;
-    }
-    if (el.hero) { el.hero.classList.toggle('is-huwayni', huw); }
+    if (el.imgCap) { el.imgCap.textContent = ''; el.imgCap.hidden = true; }
+    if (el.hero) { el.hero.classList.remove('is-huwayni'); }
 
     var limit = q ? rows.length : Math.max(state.limit || PAGE, 1);
     var key = savedKey();

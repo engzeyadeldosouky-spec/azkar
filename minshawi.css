@@ -996,3 +996,33 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 @media (prefers-reduced-motion: reduce) {
   .mnsh-btn, .mnsh-chip, .mnsh-row, .mnsh-theme__knob { transition: none; }
 }
+
+/* ---------- v68: إصلاحات صفحة المنشاوي ---------- */
+
+/* ١) شرائح الأقسام: تلفّ بدل ما تتقطع على حافة الصفحة */
+.mnsh-chips {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin-inline: 0;
+  padding-inline: 0;
+  scroll-snap-type: none;
+}
+
+/* ٢) عنوان القسم و«المزيد» في ناحية واحدة بدل ما يتباعدوا لحافتين */
+.mnsh-sechead { justify-content: flex-start; align-items: center; gap: 8px; }
+.mnsh-sechead__meta { margin-inline-start: 2px; }
+.mnsh-more {
+  margin-inline-start: 6px;
+  padding: 3px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.mnsh-more:hover { border-color: var(--line-gold); background: rgba(197, 164, 109, 0.08); }
+
+/* ٣) الموبايل: السيرة تحت الصورة بعرض كامل بدل عمود ضيّق جانبها */
+@media (max-width: 39.99rem) {
+  .mnsh-hero__bio { clear: both; margin-top: 10px; }
+  .mnsh-bio__text { font-size: 0.8rem; line-height: 1.95; }
+}
