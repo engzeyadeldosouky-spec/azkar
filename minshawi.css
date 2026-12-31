@@ -1243,3 +1243,30 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
   .mnsh-hero__years { margin: 2px 0 0; }
   .mnsh-hero__bio { margin-top: 2px; }
 }
+
+/* ---------- v81: الصورة مفرّغة على خلفية الكارت + إطار ذهبي متدرّج بدرجة #C5A46D ---------- */
+.mnsh-arch {
+  padding: 4px;
+  border: 1px solid rgba(197, 164, 109, 0.7);
+  background: linear-gradient(150deg, #F0DEB6 0%, #C5A46D 32%, #8B7137 56%, #DDC28C 80%, #B99A5F 100%);
+  box-shadow: 0 18px 34px -22px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.mnsh-arch::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: 0;
+  border-radius: 50% 50% 8px 8px / 47% 47% 8px 8px;
+  background: radial-gradient(120% 85% at 50% 8%, #223040 0%, #182430 55%, #111a24 100%);
+}
+.mnsh-arch::after { inset: 4px; z-index: 2; border-color: rgba(197, 164, 109, 0.45); }
+.mnsh-arch__img {
+  position: relative;
+  z-index: 1;
+  object-fit: contain;
+  object-position: 50% 42%;
+  transform: none;
+  background: transparent;
+}
+/* الصورة جوه القوس بهوامش صغيرة زي المرجع */
+.mnsh-arch__img { transform: scale(0.93); transform-origin: 50% 60%; }

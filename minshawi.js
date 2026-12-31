@@ -268,7 +268,7 @@
 
     /* صورة الشيخ ثابتة في كل الأقسام — القسم بيتغيّر مش صاحب الصفحة */
     if (el.introImg) {
-      el.introImg.src = 'mnsh-portrait-studio.jpg';
+      el.introImg.src = 'mnsh-portrait-studio.webp';
       el.introImg.alt = 'الشيخ محمد صديق المنشاوي';
     }
     if (el.imgCap) { el.imgCap.textContent = ''; el.imgCap.hidden = true; }
