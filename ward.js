@@ -33,6 +33,7 @@
       isnad: r[8] || '',
       matn: r[9] || '',
       takhrij: r[10] || '',
+      takhrijSrc: r[11] || '',
       explain: {
         meaning: r[4] || '',
         words: r[5] || [],
@@ -75,6 +76,18 @@
         '<span class="ward__matn">' + matn + '</span></p>';
     }
     return open + '<span class="ward__matn">' + matn + '</span></p>';
+  }
+
+  /* ترتيب البطاقة: المتن ← الإسناد ← التخريج ← الشرح */
+  function sectionsHtml(item) {
+    var matn = item.matn || item.text;
+    var h = '<div class="ward__sec"><p class="ward__seclabel">المتن</p>' +
+      '<p class="ward__text"><span class="ward__matn">' + matn + '</span></p></div>';
+    if (item.isnad) {
+      h += '<div class="ward__sec ward__sec--isnad"><p class="ward__seclabel">الإسناد</p>' +
+        '<p class="ward__isnad">' + item.isnad + '</p></div>';
+    }
+    return h;
   }
 
   function ar(n) {
@@ -270,8 +283,12 @@
   function sourceHtml(item) {
     var bits = (item.grade ? '<b>' + item.grade + '</b> · ' : '') + item.source;
     if (item.takhrij) { bits += '<span class="ward__takhrij">' + item.takhrij.replace(/^\.\s*/, '') + '</span>'; }
+    if (item.takhrijSrc) {
+      bits += '<span class="ward__takhrijsrc">التخريج من ' +
+        '<a href="' + item.takhrijSrc + '" target="_blank" rel="noopener noreferrer">الموسوعة الحديثية — الدرر السنية</a></span>';
+    }
     if (item.fadl) { bits += '<br>الفضل: ' + item.fadl; }
-    return '<p class="ward__source">' + bits + '</p>';
+    return '<p class="ward__source"><span class="ward__seclabel">التخريج</span>' + bits + '</p>';
   }
 
   function stepLabel(step) {
@@ -288,10 +305,11 @@
     }
     var st = load();
     var session = ensureSession(st);
-    if (ui.browse) { renderBrowse(st); renderIndex(st); return; }
+    if (ui.browse) { renderBrowse(st); renderIndex(st); renderCheer(st); return; }
     renderHeader(st, session);
     renderStage(st, session);
     renderIndex(st);
+    renderCheer(st);
   }
 
   function renderHeader(st, session) {
@@ -346,7 +364,7 @@
 
     if (current.step === 0) {
       html += '<h2 class="ward__htitle">' + hadithTitle(item) + '</h2>';
-      html += textHtml(item);
+      html += sectionsHtml(item);
       html += sourceHtml(item);
       html += explainHtml(item);
       html += '<div class="ward__actions"><button class="ward__btn ward__btn--main" type="button" data-act="to-words">تمام، أخفي الكلمات</button></div>';
@@ -493,7 +511,7 @@
     var html = '<div class="ward__card">';
     html += '<p class="ward__tagrow"><span class="ward__tag">الأربعون النووية</span>' + memBtn(item) + '</p>';
     html += '<h2 class="ward__htitle">' + hadithTitle(item) + '</h2>';
-    html += textHtml(item);
+    html += sectionsHtml(item);
     html += sourceHtml(item);
     html += explainHtml(item);
     html += '<div class="ward__actions">' +
@@ -548,6 +566,31 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
+  }
+
+  /* التشجيع: السلسلة + المحفوظ من ٤٣ + حديث في فضل الحفظ بنسبه */
+  var CHEER_HADITH = {
+    text: 'نَضَّرَ اللَّهُ امْرَأً سَمِعَ مِنَّا شَيْئًا فَبَلَّغَهُ كَمَا سَمِعَ، فَرُبَّ مُبَلَّغٍ أَوْعَى مِنْ سَامِعٍ',
+    src: 'رواه الترمذي (٢٦٥٧) عن عبد الله بن مسعود، وقال: حديث حسن صحيح. وصححه الألباني.'
+  };
+
+  function renderCheer(st) {
+    var box = $('ward-cheer');
+    if (!box) { return; }
+    var streak = (st.streak && st.streak.count) || 0;
+    var mem = Object.keys(st.mem || {}).filter(function (k) { return BY_ID[k]; }).length;
+    var pct = ITEMS.length ? Math.round((mem / ITEMS.length) * 100) : 0;
+    var html = '<div class="ward__cheer">';
+    html += '<p class="ward__cheer-h">التشجيع</p>';
+    html += '<div class="ward__stats">' +
+      '<div class="ward__stat"><b>' + ar(streak) + '</b><span>' + (streak === 1 ? 'يوم متتابع' : 'أيام متتابعة') + '</span></div>' +
+      '<div class="ward__stat"><b>' + ar(mem) + ' / ' + ar(ITEMS.length) + '</b><span>محفوظ من الأربعين</span></div>' +
+      '</div>';
+    html += '<div class="ward__cheer-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>';
+    html += '<blockquote class="ward__cheer-q"><p>' + CHEER_HADITH.text + '</p>' +
+      '<cite>' + CHEER_HADITH.src + '</cite></blockquote>';
+    html += '</div>';
+    box.innerHTML = html;
   }
 
   function bindStage(st, session, current, item) {

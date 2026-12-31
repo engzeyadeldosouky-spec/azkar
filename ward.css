@@ -437,3 +437,107 @@
   touch-action: manipulation;
 }
 .ward__nextword:active { background: rgba(197, 164, 109, 0.24); }
+
+/* ── v62: ترتيب البطاقة بالمتن والإسناد والتخريج، وقسم التشجيع ── */
+.ward__sec { margin: 0.9rem 0 0; }
+.ward__sec:first-of-type { margin-top: 1.1rem; }
+.ward__seclabel {
+  display: block;
+  margin: 0 0 0.35rem;
+  font-family: var(--ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+}
+.ward__sec .ward__seclabel { color: var(--ink-faint); }
+.ward__sec--isnad {
+  border-top: 1px solid var(--line-soft);
+  padding-top: 0.7rem;
+}
+.ward__sec--isnad .ward__isnad { margin: 0; }
+.ward__source .ward__seclabel { margin-bottom: 0.3rem; }
+.ward__takhrijsrc {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+}
+.ward__takhrijsrc a {
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.ward__cheer {
+  margin: 1.2rem 0 0;
+  padding: 1rem 0.9rem 1.1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.ward__cheer-h {
+  margin: 0 0 0.8rem;
+  font-family: var(--ui);
+  font-size: 0.82rem;
+  color: var(--gold);
+}
+.ward__stats { display: flex; gap: 0.6rem; }
+.ward__stat {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.6rem 0.5rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: center;
+}
+.ward__stat b {
+  display: block;
+  font-family: var(--ui);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ward__stat span {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--ui);
+  font-size: 0.66rem;
+  color: var(--ink-faint);
+}
+.ward__cheer-bar {
+  height: 5px;
+  margin: 0.85rem 0 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.ward__cheer-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--gold);
+  transition: width 0.35s ease;
+}
+.ward__cheer-q {
+  margin: 1rem 0 0;
+  padding: 0.8rem 0.9rem;
+  border-right: 2px solid var(--gold);
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 0 12px 12px 0;
+}
+.ward__cheer-q p {
+  margin: 0;
+  font-family: var(--quran, serif);
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--ink);
+}
+.ward__cheer-q cite {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--ui);
+  font-style: normal;
+  font-size: 0.7rem;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
