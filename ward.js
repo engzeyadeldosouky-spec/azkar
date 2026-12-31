@@ -252,12 +252,17 @@
   function explainHtml(item) {
     var ex = item.explain || {};
     var hasWords = ex.words && ex.words.length;
+    var ibn = ibnRajabHtml(item);
     if (!ex.meaning && !hasWords && !ex.why) {
-      return '<details class="ward__explain"><summary>اشرح</summary><div class="ward__explain-body">' +
-        '<p>مفيش شرح للحديث ده في الموسوعة الحديثية (المصدر المتاح عندنا) — بنعرض نصّه وتخريجه بس، ' +
+      if (ibn) {
+        return '<details class="ward__explain"><summary>الشرح</summary><div class="ward__explain-body">' +
+          ibn + '</div></details>';
+      }
+      return '<details class="ward__explain"><summary>الشرح</summary><div class="ward__explain-body">' +
+        '<p>مفيش شرح للحديث ده في الموسوعة الحديثية ولا في شرح ابن رجب — بنعرض نصّه وتخريجه بس، ' +
         'ومنكتبش شرح من عندنا.</p></div></details>';
     }
-    var html = '<details class="ward__explain"><summary>اشرح</summary><div class="ward__explain-body">';
+    var html = '<details class="ward__explain"><summary>الشرح</summary><div class="ward__explain-body">';
     if (ex.meaning) {
       html += '<p class="ward__label">المعنى</p><p>' + ex.meaning + '</p>';
     }
@@ -276,8 +281,24 @@
       html += '<p class="ward__explain-src">الشرح ومعاني الكلمات من <a href="' + ex.srcUrl +
               '" target="_blank" rel="noopener noreferrer">' + ex.srcLabel + '</a>.</p>';
     }
+    if (ibn) { html += ibn; }
     html += '</div></details>';
     return html;
+  }
+
+  /* اقتباس قصير من شرح ابن رجب، منسوب للكتاب والصفحة ولينك الصفحة على ذهبي */
+  var IBN_BOOK = { name: 'جامع العلوم والحكم', author: 'ابن رجب الحنبلي', tahqiq: 'تحقيق ماهر الفحل', bookUrl: 'https://thahabi.org/book/414' };
+  function ibnRajabHtml(item) {
+    var n = Number(String(item.id).replace('nawawi-', ''));
+    var row = (window.IBN_RAJAB || {})[n];
+    if (!row || !row.t) { return ''; }
+    var url = 'https://thahabi.org/book/414/read/' + row.p;
+    return '<div class="ward__ibn">' +
+      '<p class="ward__label">من شرح ابن رجب</p>' +
+      '<p class="ward__ibn-text">' + row.t + '</p>' +
+      '<p class="ward__ibn-src">' + IBN_BOOK.name + ' — ' + IBN_BOOK.author + '، ' + IBN_BOOK.tahqiq +
+      '، ص ' + ar(row.p) + ' · <a href="' + url + '" target="_blank" rel="noopener noreferrer">الصفحة على ذهبي</a></p>' +
+      '</div>';
   }
 
   function sourceHtml(item) {

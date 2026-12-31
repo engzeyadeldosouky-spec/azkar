@@ -541,3 +541,26 @@
   line-height: 1.7;
   color: var(--ink-faint);
 }
+
+/* ── v64: اقتباس شرح ابن رجب ── */
+.ward__ibn {
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 0.85rem;
+  border-right: 2px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  background: rgba(255, 255, 255, 0.025);
+}
+.ward__ibn-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.95;
+  color: var(--ink-soft);
+}
+.ward__ibn-src {
+  margin: 0.55rem 0 0;
+  font-family: var(--ui);
+  font-size: 0.7rem;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+.ward__ibn-src a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line); }
