@@ -7,6 +7,7 @@
 
   var CDN = [
     'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main',
+    'https://fastly.jsdelivr.net/gh/spa5k/tafsir_api@main',
     'https://raw.githubusercontent.com/spa5k/tafsir_api/main'
   ];
 

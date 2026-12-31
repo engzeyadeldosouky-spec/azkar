@@ -12,12 +12,15 @@
 # o4512610899787776.ingest.de.sentry.io لرصد أخطاء الصفحة (Sentry)،
 # (اتشال PostHog في ٣٠ ديسمبر ٢٠٢٦ بطلب المستخدم.)
 #
+# *.jsdelivr.net و raw.githubusercontent.com (٣١ ديسمبر ٢٠٢٦): لوحة الآية في
+# صفحة القرآن بتجيب نصوص التفاسير من مستودع spa5k/tafsir_api عند الطلب
+# (jsDelivr ولو وقع بيرجع لـraw.githubusercontent).
 # radio.alhuwayni.com (٣٠ ديسمبر ٢٠٢٦): بثّ إذاعتي الحويني والمنشاوي وشريط
 # «اللي يُبثّ الآن»، من مؤسسة الشيخ الحويني — media-src للصوت وconnect-src للعنوان.
 # الاتنين بيتحمّلوا من insights.js على نسخة Cloudflare بس.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://js-de.sentry-cdn.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' blob: https://radio.alhuwayni.com https://cdn.mp3quran.net https://everyayah.com https://azkar-lessons.engzeyadeldosouky-f17.workers.dev https://www.alminshawi.com https://drive.usercontent.google.com https://*.googleusercontent.com; connect-src 'self' https://radio.alhuwayni.com https://binyan-analytics.engzeyadeldosouky-f17.workers.dev https://azkar-lessons.engzeyadeldosouky-f17.workers.dev https://tarjama-llm.engzeyadeldosouky-f17.workers.dev https://dorar-hadith-proxy.engzeyadeldosouky-f17.workers.dev https://cdn.mp3quran.net https://cloudflareinsights.com https://clients5.google.com https://translate.googleapis.com https://api.mymemory.translated.net https://o4512610899787776.ingest.de.sentry.io https://js-de.sentry-cdn.com https://browser.sentry-cdn.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://js-de.sentry-cdn.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' blob: https://radio.alhuwayni.com https://cdn.mp3quran.net https://everyayah.com https://azkar-lessons.engzeyadeldosouky-f17.workers.dev https://www.alminshawi.com https://drive.usercontent.google.com https://*.googleusercontent.com; connect-src 'self' https://*.jsdelivr.net https://raw.githubusercontent.com https://radio.alhuwayni.com https://binyan-analytics.engzeyadeldosouky-f17.workers.dev https://azkar-lessons.engzeyadeldosouky-f17.workers.dev https://tarjama-llm.engzeyadeldosouky-f17.workers.dev https://dorar-hadith-proxy.engzeyadeldosouky-f17.workers.dev https://cdn.mp3quran.net https://cloudflareinsights.com https://clients5.google.com https://translate.googleapis.com https://api.mymemory.translated.net https://o4512610899787776.ingest.de.sentry.io https://js-de.sentry-cdn.com https://browser.sentry-cdn.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Robots-Tag: noai, noimageai
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
