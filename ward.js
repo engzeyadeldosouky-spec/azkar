@@ -277,6 +277,12 @@
   }
 
   function render() {
+    if (!ITEMS.length) {
+      var box = document.getElementById('ward-stage') || document.body;
+      box.innerHTML = '<div class="ward__card"><p class="ward__text">' +
+        '<span class="ward__matn">تعذّر تحميل الأحاديث. جرّب تحديث الصفحة.</span></p></div>';
+      return;
+    }
     var st = load();
     var session = ensureSession(st);
     renderHeader(st, session);
