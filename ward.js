@@ -45,6 +45,32 @@
    
 
 
+
+  /* فصل الإسناد عن المتن: المتن يبدأ من ذكر النبي ﷺ في آخر السلسلة.
+     لو ملقيناش علامة واضحة، النصّ كله يتحسب متن — مش بنقصّ من عندنا. */
+  var MATN_MARKERS = [
+    'قَالَ رَسُولُ اللَّهِ', 'قَالَ رَسُولُ اللَّه', 'أَنَّ رَسُولَ اللَّهِ', 'أَنَّ رَسُولَ اللَّه',
+    'عَنِ النَّبِيِّ', 'عَنِ النَّبِيّ', 'أَنَّ النَّبِيَّ', 'أَنَّ النَّبِيّ', 'قَالَ النَّبِيُّ', 'قَالَ النَّبِيّ'
+  ];
+  function splitHadith(text) {
+    var t = String(text || '');
+    var best = -1;
+    for (var i = 0; i < MATN_MARKERS.length; i++) {
+      var idx = t.indexOf(MATN_MARKERS[i]);
+      if (idx > 40 && (best === -1 || idx < best)) { best = idx; }
+    }
+    if (best === -1) { return { isnad: '', matn: t }; }
+    return { isnad: t.slice(0, best), matn: t.slice(best) };
+  }
+
+  function textHtml(text, cls) {
+    var parts = splitHadith(text);
+    var open = '<p class="ward__text' + (cls ? ' ' + cls : '') + '">';
+    if (!parts.isnad) { return open + '<span class="ward__matn">' + parts.matn + '</span></p>'; }
+    return open + '<span class="ward__isnad">' + parts.isnad + '</span>' +
+      '<span class="ward__matn">' + parts.matn + '</span></p>';
+  }
+
   function ar(n) {
     return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
   }
@@ -296,7 +322,7 @@
     html += '<span class="ward__step">' + stepLabel(current.step) + '</span></p>';
 
     if (current.step === 0) {
-      html += '<p class="ward__text">' + item.text + '</p>';
+      html += textHtml(item.text);
       html += sourceHtml(item);
       html += explainHtml(item);
       html += '<div class="ward__actions"><button class="ward__btn ward__btn--main" type="button" data-act="to-words">تمام، أخفي الكلمات</button></div>';
@@ -318,7 +344,7 @@
       html += explainHtml(item);
       html += '<div class="ward__actions"><button class="ward__btn ward__btn--main" type="button" data-act="reveal-veil">اكشف</button></div>';
     } else {
-      html += '<p class="ward__text ward__text--sm">' + item.text + '</p>';
+      html += textHtml(item.text, 'ward__text--sm');
       html += sourceHtml(item);
       html += explainHtml(item);
       html += '<div class="ward__grades">' +
@@ -407,7 +433,7 @@
         else if (act === 'reveal-veil') {
           var slot = $('ward-veil-slot');
           if (slot) {
-            slot.innerHTML = '<p class="ward__text">' + item.text + '</p>';
+            slot.innerHTML = textHtml(item.text);
             var actions = stage.querySelector('.ward__actions');
             if (actions) {
               actions.innerHTML = '<button class="ward__btn ward__btn--main" type="button" data-act="to-grade">قيّم نفسك</button>';
