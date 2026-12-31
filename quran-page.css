@@ -363,3 +363,22 @@ body.has-radio.has-tl {
     padding-bottom: calc(var(--tabbar-h, 4.875rem) + var(--radio-strip-h, 4.5rem) + 8.4rem + env(safe-area-inset-bottom));
   }
 }
+
+/* ---------- سطح المكتب: ورقة أوسع ومسافات متساوية ---------- */
+@media (min-width: 64rem) {
+  .reader {
+    max-width: 46rem;
+    margin-top: 1.5rem;
+    padding: 1.35rem 1.6rem 1.1rem;
+  }
+  .reader__head { gap: 0.3rem; padding: 0.2rem 0.4rem 0.85rem; }
+  .reader__title { font-size: 1.95rem; }
+  .reader__latin { font-size: 0.74rem; }
+  .reader__meta { margin-top: 0.3rem; }
+  .reader__tools { gap: 0.45rem; margin-top: 0.75rem; }
+  .reader .ghost { min-height: 38px; padding: 0.34rem 0.9rem; font-size: 0.78rem; }
+  .reader .basmala { margin-top: 0.5rem; }
+  .reader .verses { margin-top: 0.8rem; }
+  .reader .verse { padding: 0.5rem 0.7rem; border-radius: 12px; }
+  .reader .verse__text { line-height: 2.5; }
+}

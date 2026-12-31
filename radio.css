@@ -250,3 +250,33 @@ body.has-radio {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------- سطح المكتب: حبّات الإذاعة جوّه الشريط، مش طافية فوق المحتوى ---------- */
+@media (min-width: 64rem) {
+  .radio-strip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-inline: 18px;
+  }
+  .radio-strip__row {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 64px;
+    padding: 0;
+  }
+  .radio-strip__stations {
+    position: static;
+    inset-inline-end: auto;
+    bottom: auto;
+    order: -1;
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+  .radio-station-btn { font-size: 11.5px; padding: 7px 14px; }
+  .radio-strip__play-wrap { width: 58px; height: 58px; }
+  .radio-strip__ring { width: 58px; height: 58px; }
+  .radio-strip__play { width: 42px; height: 42px; }
+  /* الحبّات بقت جوّه الشريط، فمش محتاجين المساحة الزيادة بتاعتها */
+  body.has-radio { padding-bottom: calc(4.6rem + var(--radio-strip-h) + env(safe-area-inset-bottom)); }
+}
