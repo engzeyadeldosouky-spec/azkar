@@ -1196,3 +1196,40 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 @media (min-width: 62rem) {
   .mnsh-hero__media { width: 280px; margin-inline-end: 20px; }
 }
+
+/* ---------- v77: كارت المنشاوي مطابق للمرجع على 390 ---------- */
+/* الصورة أصغر شوية عشان الاسم يفضل سطر واحد جنبها */
+@media (max-width: 39.99rem) {
+  .mnsh-hero__media { width: 122px; margin-inline-end: 10px; }
+  /* الاسم سطر واحد ما يتقسمش */
+  .mnsh-hero__name { font-size: 21px; line-height: 1.3; white-space: nowrap; }
+  /* اللقب سطر لوحده فوق الاسم */
+  .mnsh-hero__kicker { font-size: 15px; line-height: 1.4; margin: 0 0 2px; }
+  .mnsh-hero__mercy { font-size: 12px; line-height: 1.4; margin: 3px 0 0; }
+  .mnsh-hero__years { font-size: 12.5px; line-height: 1.5; margin: 2px 0 0; }
+  /* السيرة بقياس المرجع */
+  .mnsh-bio__text { font-size: 12.8px; line-height: 1.95; }
+  .mnsh-bio__src { font-size: 10px; line-height: 1.5; }
+  /* الأزرار: أيقونة المراسلة زي المرجع + اقرأ السيرة + استمع الآن */
+  .mnsh-hero__actions .mnsh-btn { flex: 0 0 auto; font-size: 0.84rem; padding: 0 15px; height: 42px; }
+  .mnsh-hero__actions .mnsh-btn--gold { flex: 1 1 auto; }
+  .mnsh-hero__actions .mnsh-btn--mail { width: 42px; padding: 0; }
+  .mnsh-hero__actions .mnsh-btn--mail span { display: none; }
+}
+
+/* v77 تكميل: السيرة مضبوطة من الطرفين، والاسم 22px، والصورة 120px، والكارت لفوق شوية */
+@media (max-width: 39.99rem) {
+  .mnsh-hero { margin-top: 0; padding-top: 11px; }
+  .mnsh-hero__media { width: 120px; }
+  .mnsh-hero__name { font-size: 22px; }
+  .mnsh-bio__text { text-align: justify; }
+}
+
+/* v77 تكميل ٢: مقاس الصورة زي المرجع واقتصاص أوضح للوجه والصدر */
+@media (max-width: 39.99rem) {
+  .mnsh-hero__media { width: 132px; }
+  .mnsh-hero__name { font-size: 20px; }
+  .mnsh-arch__img { transform: none; object-position: 50% 14%; }
+}
+/* الاقتصاص الجديد للصورة القديمة على كل المقاسات */
+.mnsh-arch__img { transform: none; object-position: 50% 14%; }
