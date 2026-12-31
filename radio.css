@@ -291,7 +291,7 @@ body.has-radio {
   position: static;
   inset-inline-end: auto;
   bottom: auto;
-  order: 2;
+  order: -1;
   flex: 0 0 auto;
   gap: 5px;
 }
