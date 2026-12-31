@@ -52,9 +52,9 @@
       en: 'Text in the Madinah mushaf script \u2014 the King Fahd Complex for the Printing of the Holy Quran edition, KFGQPC Uthmani Hafs, reproduced unchanged. 114 surahs and 6,236 verses. Font: KFGQPC HAFS Uthmanic Script.',
       fr: 'Texte dans l\u2019écriture du mushaf de Médine \u2014 édition du Complexe du Roi Fahd pour l\u2019impression du Saint Coran, KFGQPC Uthmani Hafs, reproduit sans modification. 114 sourates et 6 236 versets. Police : KFGQPC HAFS Uthmanic Script.'
     },
-    '١١٤ سورة · ٦٢٣٦ آية · رسم مصحف المدينة. اضغط على أي آية ليُحفظ موضعك.': {
-      en: '114 surahs · 6,236 verses · Madinah mushaf script. Tap any verse to save your place.',
-      fr: '114 sourates · 6 236 versets · écriture du mushaf de Médine. Touchez un verset pour enregistrer votre position.'
+    '١١٤ سورة · ٦٢٣٦ آية · رسم مصحف المدينة. اضغط على أي آية لعرض تفسيرها.': {
+      en: '114 surahs · 6,236 verses · Madinah mushaf script. Tap any verse to see its tafsir.',
+      fr: '114 sourates · 6 236 versets · écriture du mushaf de Médine. Touchez un verset pour voir son tafsir.'
     },
     'المصحف كاملًا: ١١٤ سورة برسم مصحف المدينة النبوية، مع موضع محفوظ يعود إليه القارئ.': {
       en: 'The complete Quran: 114 surahs in the Madinah mushaf script, with a saved position the reader can return to.',

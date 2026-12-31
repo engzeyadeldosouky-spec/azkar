@@ -210,7 +210,7 @@
       li.setAttribute('data-ayah', String(ayahNum));
       li.setAttribute('tabindex', '0');
       li.setAttribute('role', 'button');
-      li.setAttribute('aria-label', T('الآية {n} — اضغط لحفظ الموضع', { n: fmt(ayahNum) }));
+      li.setAttribute('aria-label', T('الآية {n} — اضغط لعرض التفسير', { n: fmt(ayahNum) }));
 
       var p = document.createElement('p');
       p.className = 'verse__text';
