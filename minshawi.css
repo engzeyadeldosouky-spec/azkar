@@ -1156,3 +1156,33 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
   font-variant-numeric: tabular-nums;
 }
 .mnsh-sechead { flex-wrap: wrap; }
+
+/* ---------- v75: كارت المنشاوي بالشكل القديم ---------- */
+/* السيرة بترجع تلف حوالين الصورة زي الأصل، مش سطر كامل تحتها */
+.mnsh-hero__bio { clear: none; margin-top: 8px; }
+
+/* الاسم واللقب وسنوات الحياة متمركزين في عمود النص جنب الصورة */
+.mnsh-hero__kicker,
+.mnsh-hero__name,
+.mnsh-hero__mercy,
+.mnsh-hero__years { text-align: center; }
+
+/* الصورة ١٣٠px على الموبايل زي الكارت القديم */
+@media (max-width: 39.99rem) {
+  .mnsh-hero__media { width: 130px; margin-inline-end: 10px; }
+}
+
+/* الأزرار في صف واحد بعرض الكارت: المراسلة / اقرأ السيرة / استمع الآن */
+.mnsh-hero__actions { flex-wrap: nowrap; }
+.mnsh-hero__actions .mnsh-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 0.8rem; }
+.mnsh-hero__actions .mnsh-btn--mail svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 62rem) {
+  .mnsh-hero__actions { max-width: none; margin-inline-end: 0; margin-top: 14px; }
+  .mnsh-hero__actions .mnsh-btn { padding: 0 14px; font-size: 0.9rem; }
+}
