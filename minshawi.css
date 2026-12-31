@@ -1354,3 +1354,35 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
     drop-shadow(0 5px 9px rgba(0, 0, 0, 0.55))
     drop-shadow(0 18px 30px rgba(0, 0, 0, 0.42));
 }
+
+/* ---------- v94: صورة الشيخ أبو إسحاق في «تلاوات مختارة» — أصغر وعلى جنب، والكلام جنبها وتحتها ---------- */
+.mnsh-secthero {
+  float: inline-start;
+  inline-size: 118px;
+  margin: 2px 0 10px;
+  margin-inline-end: 14px;
+  text-align: center;
+}
+.mnsh-secthero[hidden] { display: none; }
+.mnsh-secthero .mnsh-arch { padding: 3px; }
+.mnsh-secthero .mnsh-arch__img {
+  aspect-ratio: 1 / 1;
+  object-position: 50% 18%;
+  transform: none;
+}
+.mnsh-secthero__cap {
+  display: block;
+  margin-top: 7px;
+  font-size: 0.66rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+}
+.mnsh-secthero__cap b {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+@media (min-width: 40rem) {
+  .mnsh-secthero { inline-size: 150px; margin-inline-end: 20px; }
+}
