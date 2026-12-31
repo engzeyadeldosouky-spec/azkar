@@ -1026,3 +1026,6 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
   .mnsh-hero__bio { clear: both; margin-top: 10px; }
   .mnsh-bio__text { font-size: 0.8rem; line-height: 1.95; }
 }
+
+/* السيرة تحت الصورة والاسم بعرض كامل على كل المقاسات — أنضف من الالتفاف حوالين الصورة */
+.mnsh-hero__bio { clear: both; }

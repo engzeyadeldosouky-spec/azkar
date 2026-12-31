@@ -590,3 +590,5 @@
 }
 .ward__navbtn:hover { border-color: var(--line-gold); color: var(--gold); }
 .ward__navbtn:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 2px; }
+.ward__navbtn[disabled] { opacity: 0.35; cursor: default; }
+.ward__navbtn[disabled]:hover { border-color: var(--line); color: var(--ink-soft); }

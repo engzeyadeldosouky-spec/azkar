@@ -420,9 +420,12 @@
         '</div>';
     }
 
+    var pos = ITEMS.indexOf(item);
+    var hasPrev = pos > 0;
+    var hasNext = pos > -1 && pos < ITEMS.length - 1;
     html += '<div class="ward__navrow">' +
-      '<button class="ward__navbtn" type="button" data-nav="prev" aria-label="الحديث السابق">‹ السابق</button>' +
-      '<button class="ward__navbtn" type="button" data-nav="next" aria-label="الحديث التالي">التالي ›</button>' +
+      '<button class="ward__navbtn" type="button" data-nav="prev" aria-label="الحديث السابق"' + (hasPrev ? '' : ' disabled') + '>‹ السابق</button>' +
+      '<button class="ward__navbtn" type="button" data-nav="next" aria-label="الحديث التالي"' + (hasNext ? '' : ' disabled') + '>التالي ›</button>' +
       '</div>';
     html += '<p class="ward__toast" role="status">' + ui.toast + '</p>';
     html += '</div>';
