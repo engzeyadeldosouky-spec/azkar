@@ -146,12 +146,13 @@
     var a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     return Math.round((a.getTime() - EPOCH.getTime()) / 86400000);
   }
-  function freshToday(st) {
+  function freshToday(st, skip) {
     var n = ITEMS.length;
     if (!n) { return null; }
-    /* بالترتيب: أول حديث لسه مااتعملهوش، من أول السلسلة */
+    /* بالترتيب: أول حديث لسه مااتعملهوش، من أول السلسلة — ومن غير اللي داخل ورد اليوم خلاص */
     for (var k = 0; k < n; k++) {
       var it = ITEMS[k];
+      if (skip && skip[it.id]) { continue; }
       if (!st.items[it.id]) { return it; }
     }
     return null;
@@ -188,8 +189,9 @@
     });
 
     var queue = [];
-    due.slice(0, CAP_REVIEWS).forEach(function (it) { queue.push({ id: it.id, kind: 'review' }); });
-    var freshPick = freshToday(st);
+    var taken = {};
+    due.slice(0, CAP_REVIEWS).forEach(function (it) { queue.push({ id: it.id, kind: 'review' }); taken[it.id] = true; });
+    var freshPick = freshToday(st, taken);
     if (freshPick) { queue.push({ id: freshPick.id, kind: 'new' }); }
 
     return {
@@ -447,7 +449,7 @@
     var html = '<div class="ward__done"><h2>خلصت ورد اليوم</h2>';
     html += '<p>مفيش جديد ولا مراجعة كمان. الباقي بكرة، من غير ما تحمل همّ حاجة.</p>';
     if (next && next > todayKey()) { html += '<p>أقرب مراجعة: ' + prettyDate(next) + '.</p>'; }
-    html += '<button class="ward__btn ward__btn--ghost" type="button" data-act="again">افتح الصفحة تاني</button>';
+    html += '<button class="ward__btn ward__btn--ghost" type="button" data-act="review-today">راجع حديث النهاردة</button>';
     html += '</div>';
     return html;
   }
@@ -484,14 +486,32 @@
   }
 
   function bindDone(st) {
-    var btn = el.stage.querySelector('[data-act="again"]');
-    if (btn) { btn.addEventListener('click', function () { render(); }); }
+    var btn = el.stage.querySelector('[data-act="review-today"]');
+    if (!btn) { return; }
+    btn.addEventListener('click', function () {
+      var s = load();
+      var q = (s.session && s.session.queue) || [];
+      var last = null;
+      q.forEach(function (x) { if (x.done) { last = x.id; } });
+      if (last && BY_ID[last]) {
+        ui.browse = last;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  }
+
+  function scrollStage() {
+    if (!el.stage) { return; }
+    var top = el.stage.getBoundingClientRect().top + window.scrollY - 8;
+    window.scrollTo({ top: top < 0 ? 0 : top, behavior: 'smooth' });
   }
 
   function setStep(st, session, current, step) {
     current.step = step;
     save(st);
     renderStage(st, session);
+    scrollStage();
   }
 
 
@@ -499,7 +519,7 @@
     var on = !!(load().mem && load().mem[item.id]);
     return '<button class="ward__mem' + (on ? ' is-on' : '') + '" type="button" data-act="mem" data-id="' +
       item.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      (on ? '✓ محفوظ' : 'علّمه محفوظ') + '</button>';
+      (on ? '✓ متحفظ' : 'اتحفظ') + '</button>';
   }
 
   function setMem(id, on) {
@@ -658,7 +678,15 @@
             nxt.scrollIntoView({ block: 'nearest' });
           }
           var left = stage.querySelectorAll('.ward__word.is-hidden').length;
-          btn.textContent = left ? ('الكلمة اللي بعدها ↓ · فاضل ' + ar(left)) : 'خلصت — أخفِ الكل من جديد';
+          btn.textContent = left ? ('الكلمة اللي بعدها ↓ · فاضل ' + ar(left)) : 'أخفِ الكلمات تاني';
+          if (!left) { btn.setAttribute('data-act', 'hide-all'); }
+        } else if (act === 'hide-all') {
+          stage.querySelectorAll('.ward__word').forEach(function (w, k) {
+            w.classList.toggle('is-hidden', k !== 0);
+          });
+          btn.setAttribute('data-act', 'next-word');
+          btn.textContent = 'الكلمة اللي بعدها ↓ · فاضل ' + ar(stage.querySelectorAll('.ward__word.is-hidden').length);
+          window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' });
         } else if (act === 'reveal-all') {
           var hidden = stage.querySelectorAll('.ward__word.is-hidden');
           var allHidden = stage.querySelectorAll('.ward__word').length === hidden.length;
@@ -701,6 +729,7 @@
           ? 'تمام، نشوفها بكرة.'
           : 'تمام، المراجعة الجاية ' + prettyDate(addDays(todayKey(), gap)) + '.';
         render();
+        scrollStage();
       });
     });
   }
