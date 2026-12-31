@@ -138,14 +138,17 @@
   display: inline-block;
   border: 0;
   background: transparent;
-  padding: 0;
-  margin: 0;
+  /* مساحة لمس أوسع للكلمة: حشوة + هامش بين الكلمات عشان الضغط يصيب الكلمة الصح */
+  padding: 0.12em 0.16em;
+  margin: 0 0.06em;
+  min-height: 1.9em;
   font: inherit;
   line-height: inherit;
   color: var(--ink);
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  border-radius: 0.25rem;
+  border-radius: 0.35rem;
 }
 .ward__word:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 3px; }
 .ward__word.is-hidden {
@@ -416,3 +419,21 @@
 .ward__idx-item.is-on .ward__idx-num { background: rgba(10, 123, 69, 0.18); color: #0A7B45; }
 .ward__idx-txt { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--dhikr); }
 .ward__idx-mark { flex: 0 0 auto; color: #0A7B45; font-weight: 700; }
+
+/* زرار «الكلمة اللي بعدها» */
+.ward__nextword {
+  display: block;
+  width: 100%;
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(176, 141, 79, 0.6);
+  background: rgba(197, 164, 109, 0.12);
+  color: #E8D9B5;
+  font-family: var(--ui);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ward__nextword:active { background: rgba(197, 164, 109, 0.24); }

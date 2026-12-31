@@ -163,13 +163,14 @@
     var due = [];
     var fresh = [];
     ITEMS.forEach(function (it) {
-      if (st.mem && st.mem[it.id]) { return; }
       var s = st.items[it.id];
+      var mem = !!(st.mem && st.mem[it.id]);
       if (s && s.due) { if (s.due <= today) { due.push(it); } }
+      else if (mem) { due.push(it); }   /* متعلَّم عليه → مراجعة، مش حفظ جديد */
       else { fresh.push(it); }
     });
     due.sort(function (a, b) {
-      var da = st.items[a.id].due, db = st.items[b.id].due;
+      var da = (st.items[a.id] && st.items[a.id].due) || '', db = (st.items[b.id] && st.items[b.id].due) || '';
       return da < db ? -1 : (da > db ? 1 : 0);
     });
 
@@ -356,6 +357,7 @@
         html += '<button class="ward__word' + (k === 0 ? '' : ' is-hidden') + '" type="button" data-w="' + k + '">' + w + '</button> ';
       });
       html += '</p>';
+      html += '<button class="ward__nextword" type="button" data-act="next-word">الكلمة اللي بعدها ↓</button>';
       html += sourceHtml(item);
       html += explainHtml(item);
       html += '<div class="ward__actions">' +
@@ -550,7 +552,7 @@
           var mid = btn.getAttribute('data-id');
           var on = btn.classList.contains('is-on');
           setMem(mid, !on);
-          ui.toast = !on ? 'تمام، اتحفظ — اتشال من ورد اليوم.' : 'رجّعناه لورد.';
+          ui.toast = !on ? 'تمام، اتحفظ — هيفضل في المراجعة.' : 'رجّعناه للحفظ الجديد.';
           render();
           return;
         }
@@ -569,6 +571,14 @@
               });
             }
           }
+        } else if (act === 'next-word') {
+          var nxt = stage.querySelector('.ward__word.is-hidden');
+          if (nxt) {
+            nxt.classList.remove('is-hidden');
+            nxt.scrollIntoView({ block: 'nearest' });
+          }
+          var left = stage.querySelectorAll('.ward__word.is-hidden').length;
+          btn.textContent = left ? ('الكلمة اللي بعدها ↓ · فاضل ' + ar(left)) : 'خلصت — أخفِ الكل من جديد';
         } else if (act === 'reveal-all') {
           var hidden = stage.querySelectorAll('.ward__word.is-hidden');
           var allHidden = stage.querySelectorAll('.ward__word').length === hidden.length;
