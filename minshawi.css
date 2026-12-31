@@ -1306,3 +1306,15 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
   --mnsh-portrait-bg: radial-gradient(120% 85% at 50% 8%, #223040 0%, #182430 55%, #111a24 100%);
 }
 .mnsh-arch::before { background: var(--mnsh-portrait-bg); }
+
+/* ---------- v88: صورة جامع ورا الصورة + مفيش فراغ تحت الصورة ----------
+   الخلفية: "Istanbul, Blue Mosque" by Arian Zwegers — CC BY 2.0
+   https://www.flickr.com/photos/67769030@N07/6488850547 (via Openverse)
+   الملف: mnsh-mosque-bg.webp (مصغّر ومغمّق شوية) */
+.mnsh-arch {
+  --mnsh-portrait-bg:
+    linear-gradient(180deg, rgba(17, 26, 36, 0.52) 0%, rgba(17, 26, 36, 0.66) 55%, rgba(17, 26, 36, 0.78) 100%),
+    url("mnsh-mosque-bg.webp") center 62% / cover no-repeat;
+}
+/* الصورة تملأ القوس لآخره من غير شريط فاضي تحت — بنسبة الصورة نفسها */
+.mnsh-arch__img { aspect-ratio: 427 / 372; object-position: 50% 100%; transform: scale(0.965); transform-origin: 50% 100%; }
