@@ -296,3 +296,61 @@
 @media (prefers-color-scheme: light) {
   .reader { color-scheme: light; }
 }
+
+/* ---------- شريط التلاوة (tilawa.js) فوق الإذاعة والتاب بار ---------- */
+
+/* .tl بيطلع fixed تحت، والإذاعة (z-index 29) كانت بتغطّيه فيبان كأن
+   زرار «تلاوة السورة» مش شغّال. نرفعه فوقهم ونديله مساحة في آخر الصفحة. */
+body.has-radio .tl {
+  bottom: calc(var(--radio-strip-h, 4.5rem) + env(safe-area-inset-bottom));
+  z-index: 31;
+}
+body.has-radio.has-tabbar .tl {
+  bottom: calc(var(--tabbar-h, 4.875rem) + var(--radio-strip-h, 4.5rem) + env(safe-area-inset-bottom) + 1px);
+}
+body.has-radio.has-tl {
+  padding-bottom: calc(var(--tabbar-h, 4.875rem) + var(--radio-strip-h, 4.5rem) + 5.6rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- شرائح اختيار القارئ على الصفحة الورقية ---------- */
+
+.reader .tl-pick {
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.55rem 0 0.1rem;
+}
+.reader .tl-pick__label {
+  font-size: 0.66rem;
+  color: #8A7F63;
+}
+.reader .tl-pick__btn {
+  padding: 0.24rem 0.6rem;
+  border-color: rgba(23, 39, 74, 0.16);
+  background: rgba(255, 255, 255, 0.6);
+  color: #4A4433;
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+.reader .tl-pick__btn:hover { color: #17274A; border-color: rgba(176, 141, 79, 0.55); background: #fff; }
+.reader .tl-pick__btn.is-on {
+  border-color: rgba(176, 141, 79, 0.7);
+  background: rgba(197, 164, 109, 0.28);
+  color: #17274A;
+}
+.reader .tl-pick__btn:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.8); outline-offset: 2px; }
+
+/* على الموبايل الشريط بيتقسم تلات صفوف: السيك، الاسم، الأزرار — من غير
+   ما اسم السورة يتقصّ ولا السيك يتقطع من فوق. */
+@media (max-width: 47.99rem) {
+  .tl {
+    padding-top: 0.5rem;
+    row-gap: 0.4rem;
+  }
+  .tl__seek { flex: 1 0 100%; }
+  .tl__range { height: 1.1rem; }
+  .tl__row1 { flex: 1 1 100%; }
+  .tl__row3 { flex: 1 1 100%; justify-content: center; }
+  body.has-radio.has-tl {
+    padding-bottom: calc(var(--tabbar-h, 4.875rem) + var(--radio-strip-h, 4.5rem) + 8.4rem + env(safe-area-inset-bottom));
+  }
+}
