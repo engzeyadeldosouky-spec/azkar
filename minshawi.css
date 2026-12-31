@@ -1130,3 +1130,29 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
   outline-offset: 3px;
   border-radius: 8px;
 }
+
+/* ---------- v74: سلوك وصف القسم زي الموقع الرسمي بالظبط ---------- */
+/* التفصيل ظاهر كامل على الديسكتوب، ومختصر على 3 سطور على الموبايل ورا «اقرأ المزيد» */
+.mnsh-desc__more { display: block; }
+@media (max-width: 53.75rem) {
+  .mnsh-desc__more[data-open="false"] {
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    overflow: hidden;
+  }
+}
+
+/* عدّاد التسجيلات: شيب صغير جنب عنوان القسم زي الموقع */
+.mnsh-count-chip {
+  padding: 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(197, 164, 109, 0.07);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mnsh-sechead { flex-wrap: wrap; }

@@ -237,7 +237,7 @@
       if (!box) { return; }
       var open = btn.getAttribute('aria-expanded') === 'true';
       btn.setAttribute('aria-expanded', open ? 'false' : 'true');
-      box.hidden = open;
+      box.setAttribute('data-open', open ? 'false' : 'true');
       btn.textContent = open ? 'اقرأ المزيد' : 'إظهار أقل';
     });
   }
@@ -259,7 +259,7 @@
     if (info) {
       desc = '<p class="mnsh-desc__short">' + info.short + '</p>' +
         (state.section === 'mukhtara' ? HUWAYNI_PHOTO : '') +
-        '<div class="mnsh-desc__more" id="mnsh-desc-more" hidden><p>' + info.long + '</p></div>' +
+        '<div class="mnsh-desc__more" id="mnsh-desc-more" data-open="false"><p>' + info.long + '</p></div>' +
         '<button class="mnsh-desc__toggle" type="button" aria-expanded="false" aria-controls="mnsh-desc-more">اقرأ المزيد</button>';
     } else if (sec && sec.desc) {
       desc = '<p>' + sec.desc + '</p>';
