@@ -1289,14 +1289,14 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 
 /* ---------- v86: هيرو رأسي زي الموقع المرجعي (صورة فوق بعرض الكارت والاسم تحتها) ---------- */
 @media (max-width: 39.99rem) {
-  .mnsh-hero__media { float: none; width: 80%; margin: 2px auto 14px; }
+  .mnsh-hero__media { float: none; width: 92%; margin: 2px auto 14px; }
   .mnsh-hero__kicker { font-size: 15px; }
   .mnsh-hero__name { font-size: 26px; line-height: 1.3; white-space: nowrap; }
   .mnsh-hero__mercy, .mnsh-hero__years { font-size: 12.5px; }
   .mnsh-hero__bio { clear: none; margin-top: 8px; }
 }
 @media (min-width: 62rem) {
-  .mnsh-hero__media { width: 440px; margin-inline-end: 30px; }
+  .mnsh-hero__media { width: 354px; margin-inline-end: 26px; }
 }
 
 /* ---------- v86: خانة خلفية الصورة — تتغيّر بسطر واحد ----------
