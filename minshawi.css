@@ -1054,3 +1054,79 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 }
 .mnsh-desc__toggle:hover { color: var(--ink); }
 .mnsh-desc__toggle:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 3px; }
+
+/* ---------- v73: مطابقة أحجام الموقع الرسمي (alminshawi.com) ---------- */
+/* كل رقم هنا مقيس من الموقع الرسمي نفسه (computed styles) على 1440 و390 */
+
+/* عرض العمود: 849px عند الموقع على 1440 */
+@media (min-width: 62rem) {
+  .mnsh-page { max-width: 59rem; }
+  .mnsh-player__row, .mnsh-player__wave { max-width: 59rem; }
+}
+
+/* السيرة: 18.5px / 1.95 على الديسكتوب، و15px / 1.95 تحت 860px */
+.mnsh-bio__text {
+  font-size: clamp(17px, 1.3vw, 22px);
+  line-height: 1.95;
+  text-align: justify;
+}
+@media (min-width: 62rem) {
+  .mnsh-bio__text { font-size: clamp(17px, 1.3vw, 22px); line-height: 1.95; }
+}
+@media (max-width: 53.75rem) {
+  .mnsh-bio__text { font-size: 15px; line-height: 1.95; }
+}
+
+/* سطر المصدر: 13.5px */
+.mnsh-bio__src { font-size: 13.5px; line-height: 1.6; }
+
+/* اسم الشيخ: 42px على الديسكتوب و32px على الموبايل */
+.mnsh-hero__name { font-size: 32px; line-height: 1.25; }
+@media (min-width: 62rem) {
+  .mnsh-hero__name { font-size: 42px; line-height: 1.25; }
+}
+
+/* عنوان القسم: 32px / 25px */
+#mnsh-list-title { font-size: 25px; line-height: 1.25; }
+@media (min-width: 53.8125rem) {
+  #mnsh-list-title { font-size: 32px; line-height: 1.25; }
+}
+
+/* عدّاد التسجيلات تحت العنوان: 13.5px */
+.mnsh-tilawat__sub { font-size: 13.5px; line-height: 1.6; }
+
+/* وصف القسم: سطر مختصر 13.5px + تفصيل 17px / سطرين */
+.mnsh-desc { font-size: 17px; line-height: 2; display: flow-root; }
+.mnsh-desc__short { font-size: 13.5px; line-height: 1.6; color: var(--ink-faint); }
+.mnsh-desc__more { margin: 6px 0 0; }
+.mnsh-desc__more p { font-size: 17px; line-height: 2; margin: 0; }
+.mnsh-desc__toggle { font-size: 13.5px; line-height: 1.6; }
+
+/* زي الموقع: السطر المختصر مخفي على الموبايل، والتفصيل مختصر على 3 سطور */
+@media (max-width: 53.75rem) {
+  .mnsh-desc__short { display: none; }
+}
+/* وعلى الديسكتوب التفصيل ظاهر كامل من غير زر، زي الموقع */
+@media (min-width: 53.8125rem) {
+  .mnsh-desc__more[hidden] { display: block; }
+  .mnsh-desc__toggle { display: none; }
+}
+
+/* صورة الشيخ أبو إسحاق الحويني في «تلاوات مختارة» — 112px زي الموقع */
+.mnsh-desc__photo {
+  float: inline-start;
+  inline-size: 112px;
+  block-size: 112px;
+  margin: 2px 0 8px;
+  margin-inline-end: 16px;
+}
+.mnsh-desc__photo img {
+  display: block;
+  inline-size: 112px;
+  block-size: 112px;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
+  border-radius: 8px;
+}

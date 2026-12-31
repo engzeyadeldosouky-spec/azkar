@@ -12,6 +12,13 @@
   var SYNC = DATA.sync || {};
 
    
+  /* صورة الشيخ أبو إسحاق الحويني في قسم «تلاوات مختارة» — من الموقع الرسمي نفسه (112/224) */
+  var HUWAYNI_PHOTO = '<picture class="mnsh-desc__photo">' +
+    '<source type="image/webp" srcset="mnsh-huwayni-112.webp 1x, mnsh-huwayni-224.webp 2x">' +
+    '<img src="mnsh-huwayni-112.jpg" srcset="mnsh-huwayni-112.jpg 1x, mnsh-huwayni-224.jpg 2x" ' +
+    'width="112" height="112" loading="lazy" decoding="async" alt="الشيخ أبو إسحاق الحويني رحمه الله">' +
+    '</picture>';
+
   /* أوصاف الأقسام: نصّ الموقع الرسمي نفسه — سطر مختصر + تفصيل مخفي وراء «اقرأ المزيد» */
   var SITE_DESC = {
     murattal: {
@@ -55,7 +62,7 @@
     imgCap: document.getElementById('mnsh-img-cap'),
     more: document.getElementById('mnsh-more'),
     stats: document.getElementById('mnsh-stats'),
-    title: document.getElementById('mnsh-title'),
+    title: document.getElementById('mnsh-list-title'),
     count: document.getElementById('mnsh-count'),
     desc: document.getElementById('mnsh-desc'),
     introImg: document.getElementById('mnsh-intro-img'),
@@ -244,13 +251,14 @@
       return (a.t + ' ' + a.v + ' ' + a.y).indexOf(q) !== -1;
     });
 
-    el.title.textContent = sec ? sec.title : '';
+    if (el.title) { el.title.textContent = sec ? sec.title : 'أحدث التلاوات'; }
     el.count.textContent = ar(rows.length) + ' تسجيلًا';
 
     var info = SITE_DESC[state.section];
     var desc = '';
     if (info) {
       desc = '<p class="mnsh-desc__short">' + info.short + '</p>' +
+        (state.section === 'mukhtara' ? HUWAYNI_PHOTO : '') +
         '<div class="mnsh-desc__more" id="mnsh-desc-more" hidden><p>' + info.long + '</p></div>' +
         '<button class="mnsh-desc__toggle" type="button" aria-expanded="false" aria-controls="mnsh-desc-more">اقرأ المزيد</button>';
     } else if (sec && sec.desc) {
