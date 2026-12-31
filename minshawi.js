@@ -27,6 +27,10 @@
 
   var el = {
     links: document.getElementById('mnsh-links'),
+    secsCount: document.getElementById('mnsh-secs-count'),
+    hero: document.getElementById('mnsh-hero'),
+    imgCap: document.getElementById('mnsh-img-cap'),
+    more: document.getElementById('mnsh-more'),
     stats: document.getElementById('mnsh-stats'),
     title: document.getElementById('mnsh-title'),
     count: document.getElementById('mnsh-count'),
@@ -75,85 +79,34 @@
 
    
 
-  function sidebar() {
-    var html = '<p class="mnsh-links__title">الأقسام</p>';
+  function chips() {
+    var html = '';
     SECTIONS.forEach(function (s) {
-      html += '<button class="mnsh-link" type="button" data-sec="' + s.id + '" aria-current="' +
+      html += '<button class="mnsh-chip" type="button" data-sec="' + s.id + '" aria-current="' +
         (s.id === state.section ? 'true' : 'false') + '">' +
-        '<span class="mnsh-link__t">' + s.title + '</span>' +
-        '<b>' + ar(s.count) + '</b>' +
-        (s.desc ? '<span class="mnsh-link__d">' + s.desc + '</span>' : '') + '</button>';
+        '<span class="mnsh-chip__t">' + s.title + '</span>' +
+        '<span class="mnsh-chip__n">' + ar(s.count) + '</span></button>';
     });
-    html += '<a class="mnsh-link mnsh-link--out" href="https://www.alminshawi.com/%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9" target="_blank" rel="noopener noreferrer">اقرأ السيرة</a>';
     el.links.innerHTML = html;
-    
+    if (el.secsCount) { el.secsCount.textContent = ar(SECTIONS.length) + ' مجموعات'; }
 
- 
-    el.stats.innerHTML =
-      '<span class="mnsh-stat">' +
-        '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-          '<circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
-          '<circle cx="12" cy="12" r="2.6" fill="currentColor"/>' +
-        '</svg>' +
-        '<b>' + ar(ITEMS.length) + '</b> تسجيلًا' +
-      '</span>' +
-      '<span class="mnsh-stat mnsh-stat--soft">في ' + ar(SECTIONS.length) + ' أقسام</span>' +
-      '<span class="mnsh-stat mnsh-stat--soft">الفهرس من موقع الشيخ</span>';
-    paintLiveStats();
-  }
-
-
-  
-
-
- 
-  
- 
-  var CITY_AR = {
-    'Alexandria': 'الإسكندرية', 'Cairo': 'القاهرة', 'Giza': 'الجيزة', 'Nubaria': 'النوبارية',
-    'Al Khuşūş': 'الخصوص', 'Al Khusus': 'الخصوص', 'Idkū': 'إدكو', 'Idku': 'إدكو',
-    'Al Maḩallah al Kubrá': 'المحلة الكبرى', 'Al Mahallah al Kubra': 'المحلة الكبرى',
-    'Ţanţā': 'طنطا', 'Tanta': 'طنطا', 'Damanhūr': 'دمنهور', 'Al Manşūrah': 'المنصورة',
-    'Kafr ad Dawwār': 'كفر الدوار', 'Kafr ad Dawwar': 'كفر الدوار', 'Rashīd': 'رشيد', 'Rashid': 'رشيد',
-    'Al ‘Āshir min Ramaḑān': 'العاشر من رمضان', 'Bilbays': 'بلبيس', 'Banhā': 'بنها',
-    'Ad Dilinjāt': 'الدلنجات', 'Ad Dilinjat': 'الدلنجات', 'Ismailia': 'الإسماعيلية',
-    'Al Ismā‘īlīyah': 'الإسماعيلية', 'Zagāzīq': 'الزقازيق', 'Al Qāhirah': 'القاهرة',
-    'San Jose': 'سان خوسيه', 'San Francisco': 'سان فرانسيسكو', 'New York': 'نيويورك',
-    'Ashburn': 'أشبورن', 'Des Moines': 'دي موين', 'Frankfurt am Main': 'فرانكفورت', 'London': 'لندن', 'Paris': 'باريس',
-    'Amsterdam': 'أمستردام', 'Singapore': 'سنغافورة', 'Mumbai': 'مومباي', 'Istanbul': 'إسطنبول',
-    'Nubariyah': 'النوبارية', 'Tanta': 'طنطا', 'Al Mansurah': 'المنصورة', 'Mansoura': 'المنصورة',
-    'Damanhur': 'دمنهور', 'Kafr el-Sheikh': 'كفر الشيخ', 'Zagazig': 'الزقازيق', 'Banha': 'بنها',
-    'Shubra El Kheima': 'شبرا الخيمة', 'Port Said': 'بورسعيد', 'Suez': 'السويس', 'Ismailia': 'الإسماعيلية',
-    'Luxor': 'الأقصر', 'Aswan': 'أسوان', 'Hurghada': 'الغردقة', 'Asyut': 'أسيوط', 'Sohag': 'سوهاج',
-    'Al Minya': 'المنيا', 'Riyadh': 'الرياض', 'Jeddah': 'جدة', 'Mecca': 'مكة', 'Medina': 'المدينة',
-    'Dubai': 'دبي', 'Doha': 'الدوحة', 'Kuwait City': 'الكويت', 'Amman': 'عمّان', 'Baghdad': 'بغداد',
-    'Casablanca': 'الدار البيضاء', 'Tunis': 'تونس', 'Algiers': 'الجزائر', 'Khartoum': 'الخرطوم'
-  };
-  function cityName(c) {
-    if (!c) { return ''; }
-    return CITY_AR[c] || c;
-  }
-  var COUNTRY_AR = {
-    EG: 'مصر', SA: 'السعودية', AE: 'الإمارات', KW: 'الكويت', QA: 'قطر', BH: 'البحرين', OM: 'عمان',
-    JO: 'الأردن', LB: 'لبنان', SY: 'سوريا', PS: 'فلسطين', IQ: 'العراق', YE: 'اليمن', SD: 'السودان',
-    LY: 'ليبيا', TN: 'تونس', DZ: 'الجزائر', MA: 'المغرب', MR: 'موريتانيا', SO: 'الصومال',
-    TR: 'تركيا', US: 'أمريكا', GB: 'بريطانيا', DE: 'ألمانيا', FR: 'فرنسا', CA: 'كندا',
-    NL: 'هولندا', SE: 'السويد', AU: 'أستراليا', MY: 'ماليزيا', ID: 'إندونيسيا', PK: 'باكستان',
-    IN: 'الهند', NG: 'نيجيريا', ZA: 'جنوب أفريقيا', BR: 'البرازيل', RU: 'روسيا', CN: 'الصين'
-  };
-  function countryName(k) {
-    if (!k) { return ''; }
-    return COUNTRY_AR[String(k).toUpperCase()] || String(k).toUpperCase();
-  }
-   
-  function placeName(c, k) {
-    var city = cityName(c);
-    var country = countryName(k);
-    if (city && country) { return city + '، ' + country; }
-    return city || country || '';
+    if (el.stats) {
+      el.stats.innerHTML =
+        '<span class="mnsh-stat">' +
+          '<svg class="mnsh-stat__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+            '<circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+            '<circle cx="12" cy="12" r="2.6" fill="currentColor"/>' +
+          '</svg>' +
+          '<b>' + ar(ITEMS.length) + '</b> تسجيلًا' +
+        '</span>' +
+        '<span class="mnsh-stat mnsh-stat--soft">في ' + ar(SECTIONS.length) + ' أقسام</span>' +
+        '<span class="mnsh-stat mnsh-stat--soft">الفهرس من موقع الشيخ</span>';
+      paintLiveStats();
+    }
   }
 
   var liveStatsStarted = false;
+
   function paintLiveStats() {
     if (liveStatsStarted || !el.stats || !window.fetch) { return; }
     liveStatsStarted = true;
@@ -227,62 +180,74 @@
   function meta(a) {
     var bits = [];
     if (a.v) { bits.push(a.v); }
-    if (a.y) { bits.push(a.y); }
+    if (a.y) { bits.push(ar(a.y)); }
     return bits.join(' · ');
+  }
+
+  var PAGE = 8;
+
+  function durText(a) {
+    return a.d ? ar(String(a.d)) : '';
+  }
+
+  function savedKey() {
+    try {
+      var st = JSON.parse(window.localStorage.getItem('mnsh-now') || 'null');
+      return (st && st.k) ? st.k : '';
+    } catch (e) { return ''; }
   }
 
   function render() {
     var q = state.q.trim();
+    var sec = sectionById(state.section);
     var rows = ITEMS.filter(function (a) {
       if (a.s !== state.section) { return false; }
       if (!q) { return true; }
       return (a.t + ' ' + a.v + ' ' + a.y).indexOf(q) !== -1;
     });
 
-    var sec = sectionById(state.section);
     el.title.textContent = sec ? sec.title : '';
     el.count.textContent = ar(rows.length) + ' تسجيلًا';
-    el.desc.innerHTML = LONGDESC[state.section] || (sec && sec.desc ? '<p>' + sec.desc + '</p>' : '');
+
+    var desc = LONGDESC[state.section] || (sec && sec.desc ? '<p>' + sec.desc + '</p>' : '');
+    el.desc.innerHTML = q ? '' : desc;
 
     var huw = state.section === 'mukhtara';
-    el.introImg.src = huw ? 'mnsh-huwayni.jpg' : 'mnsh-portrait.jpg';
-    el.introImg.alt = huw ? 'الشيخ أبو إسحاق الحويني' : 'الشيخ محمد صديق المنشاوي';
-    el.introImg.width = huw ? 720 : 541;
-    el.introImg.height = huw ? 540 : 567;
-    el.introImg.classList.toggle('mnsh-intro__img--wide', huw);
-    var bio = document.getElementById('mnsh-bio');
-    var intro = document.querySelector('.mnsh-intro');
-    var media = document.querySelector('.mnsh-intro__media');
-    if (bio && intro && media) {
-      
- 
-      if (huw) {
-        if (media.parentNode !== intro) { intro.insertBefore(media, intro.firstChild); }
-      } else if (media.parentNode !== bio) {
-        var bt = bio.querySelector('.mnsh-bio__text');
-        bio.insertBefore(media, bt || null);
-      }
-      intro.classList.toggle('is-huwayni', huw);
-      bio.hidden = false;
-      bio.classList.toggle('is-huwayni', huw);
+    if (el.introImg) {
+      el.introImg.src = huw ? 'mnsh-huwayni.jpg' : 'mnsh-portrait.jpg';
+      el.introImg.alt = huw ? 'الشيخ أبو إسحاق الحويني' : 'الشيخ محمد صديق المنشاوي';
     }
+    if (el.imgCap) {
+      el.imgCap.textContent = huw ? 'الشيخ أبو إسحاق الحويني' : '';
+      el.imgCap.hidden = !huw;
+    }
+    if (el.hero) { el.hero.classList.toggle('is-huwayni', huw); }
+
+    var limit = q ? rows.length : Math.max(state.limit || PAGE, 1);
+    var key = savedKey();
+    if (key) {
+      for (var k = 0; k < rows.length; k++) {
+        if (rows[k].k === key && k >= limit) { limit = k + 1; }
+      }
+    }
+    var shown = rows.slice(0, limit);
 
     var html = '';
-    rows.forEach(function (a) {
+    shown.forEach(function (a) {
       var num = /^\d+$/.test(String(a.n)) ? ar(a.n) : '·';
+      var m = meta(a) || (sec ? sec.title : '');
       html += '<div class="mnsh-row' + (a.id === state.playing ? ' is-on' : '') + '" data-key="' + a.k + '" data-id="' + a.id + '" data-title="' + a.t + '" role="button" tabindex="0">' +
-        '<span class="mnsh-row__num">' + num + '</span>' +
+        '<span class="mnsh-row__art"><span class="mnsh-row__n">' + num + '</span></span>' +
         '<span class="mnsh-row__body"><span class="mnsh-row__name">' + a.t + '</span>' +
-        '<span class="mnsh-row__meta">' + meta(a) + '</span></span>' +
-        '<span class="mnsh-row__dur">' + (a.d || '') + '</span>' +
+        '<span class="mnsh-row__meta">' + m + '</span></span>' +
+        '<span class="mnsh-row__dur">' + durText(a) + '</span>' +
         '<a class="mnsh-row__dl" href="' + BASE + 'media/index.php?k=' + a.k + '&dl=1" target="_blank" rel="noopener noreferrer" aria-label="تحميل: ' + a.t + '" title="تحميل">⤓</a>' +
         '</div>';
     });
     el.list.innerHTML = html;
     el.empty.hidden = rows.length > 0;
+    if (el.more) { el.more.hidden = q ? true : shown.length >= rows.length; }
   }
-
-   
 
   function loadQuran(cb) {
     if (window.QURAN_DATA) { cb(); return; }
@@ -429,13 +394,14 @@
     var sec = sectionById(asset.s);
     el.pSub.textContent = sec ? sec.title : '';
     el.player.hidden = false;
+    document.body.classList.add('has-player');
     if (el.audio.getAttribute('data-key') !== asset.k) {
       el.audio.setAttribute('data-key', asset.k);
       el.audio.src = BASE + 'media/index.php?k=' + asset.k;
       buildWave(asset.k);
     }
     var p = el.audio.play();
-    if (p && p.catch) { p.catch(function () { el.pPlay.textContent = '▶'; }); }
+    if (p && p.catch) { p.catch(function () { el.pPlay.classList.remove('is-playing'); }); }
 
     Array.prototype.forEach.call(el.list.querySelectorAll('.mnsh-row'), function (row) {
       row.classList.toggle('is-on', row.getAttribute('data-id') === asset.id);
@@ -470,6 +436,7 @@
     var b = ev.target.closest('[data-sec]');
     if (!b) { return; }
     state.section = b.getAttribute('data-sec');
+    state.limit = PAGE;
     previewVerses();
     Array.prototype.forEach.call(el.links.querySelectorAll('[data-sec]'), function (c) {
       c.setAttribute('aria-current', c === b ? 'true' : 'false');
@@ -487,7 +454,8 @@
   el.pFwd.addEventListener('click', function () { el.audio.currentTime = Math.min(el.audio.duration || 0, el.audio.currentTime + 10); });
   el.pMute.addEventListener('click', function () {
     el.audio.muted = !el.audio.muted;
-    el.pMute.textContent = el.audio.muted ? '🔇' : '🔊';
+    el.pMute.classList.toggle('is-muted', el.audio.muted);
+    el.pMute.setAttribute('aria-label', el.audio.muted ? 'إلغاء كتم الصوت' : 'كتم الصوت');
   });
   
  
@@ -509,6 +477,7 @@
     el.audio.removeAttribute('src');
     el.audio.setAttribute('data-key', '');
     el.player.hidden = true;
+    document.body.classList.remove('has-player');
     el.quran.hidden = true;
     state.playing = null;
     Array.prototype.forEach.call(el.list.querySelectorAll('.mnsh-row.is-on'), function (r) { r.classList.remove('is-on'); });
@@ -524,7 +493,7 @@
   });
 
   el.audio.addEventListener('play', function () {
-    el.pPlay.textContent = '❚❚';
+    el.pPlay.classList.add('is-playing');
     el.pPlay.setAttribute('aria-label', 'إيقاف مؤقت');
     
 
@@ -532,7 +501,7 @@
     if (state.timed && !state.stamps.length) { announceAyah(1); }
     markVerse();
   });
-  el.audio.addEventListener('pause', function () { el.pPlay.textContent = '▶'; el.pPlay.setAttribute('aria-label', 'تشغيل'); announceAyah(0); });
+  el.audio.addEventListener('pause', function () { el.pPlay.classList.remove('is-playing'); el.pPlay.setAttribute('aria-label', 'تشغيل'); announceAyah(0); });
   el.audio.addEventListener('loadedmetadata', function () { el.pDur.textContent = mmss(el.audio.duration); });
   el.audio.addEventListener('timeupdate', function () {
     el.pCur.textContent = mmss(el.audio.currentTime);
@@ -556,31 +525,99 @@
 
   
  
-  var narrow = window.matchMedia('(max-width: 61.99rem)');
-  function placeLinks() {
-    if (!el.links || !el.stats) { return; }
-    var intro = document.querySelector('.mnsh-intro');
-    var side = document.querySelector('.mnsh-side');
-    if (!intro || !side || !intro.parentNode) { return; }
-    if (narrow.matches) {
-       
-      intro.parentNode.insertBefore(el.links, intro.nextSibling);
-      el.links.parentNode.insertBefore(el.stats, el.links.nextSibling);
-      el.links.classList.add('mnsh-links--inflow');
-      el.stats.classList.add('mnsh-stats--inflow');
-    } else {
-      side.appendChild(el.links);
-      side.appendChild(el.stats);
-      el.links.classList.remove('mnsh-links--inflow');
-      el.stats.classList.remove('mnsh-stats--inflow');
+  function firstPlayable() {
+    for (var i = 0; i < ITEMS.length; i++) {
+      if (ITEMS[i].s === state.section) { return ITEMS[i]; }
     }
+    return ITEMS[0] || null;
   }
 
-  sidebar();
-  placeLinks();
-  if (narrow.addEventListener) { narrow.addEventListener('change', placeLinks); }
-  else if (narrow.addListener) { narrow.addListener(placeLinks); }
+  function say(text) {
+    if (!el.live) { return; }
+    el.live.textContent = '';
+    window.setTimeout(function () { el.live.textContent = text; }, 30);
+  }
+
+  function wire() {
+    var toggle = document.getElementById('mnsh-search-toggle');
+    var wrap = document.getElementById('mnsh-search-wrap');
+    if (toggle && wrap && el.q) {
+      toggle.addEventListener('click', function () {
+        var open = wrap.hidden;
+        wrap.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) { el.q.focus(); }
+      });
+    }
+
+    var menu = document.getElementById('mnsh-menu');
+    if (menu) {
+      menu.addEventListener('click', function () {
+        var tab = document.getElementById('tab-more');
+        if (tab) { tab.click(); }
+      });
+    }
+
+    var listen = document.getElementById('mnsh-listen');
+    if (listen) {
+      listen.addEventListener('click', function () {
+        var a = firstPlayable();
+        if (a) { play(a); }
+      });
+    }
+
+    if (el.more) {
+      el.more.addEventListener('click', function () {
+        state.limit = (state.limit || PAGE) + 20;
+        render();
+      });
+    }
+
+    var share = document.getElementById('mnsh-share');
+    if (share) {
+      share.addEventListener('click', function () {
+        var url = location.href;
+        if (navigator.share) {
+          navigator.share({ title: document.title, text: 'تلاوات الشيخ محمد صديق المنشاوي — بنيان', url: url })
+            .catch(function () { });
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { say('نُسخ رابط الصفحة'); })
+            .catch(function () { say('انسخ الرابط من شريط العنوان'); });
+        } else {
+          say('انسخ الرابط من شريط العنوان');
+        }
+      });
+    }
+
+    var theme = document.getElementById('mnsh-theme');
+    var themeLbl = document.getElementById('mnsh-theme-lbl');
+    function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+    function paintTheme() {
+      var light = isLight();
+      if (theme) { theme.setAttribute('aria-checked', light ? 'false' : 'true'); }
+      if (themeLbl) { themeLbl.textContent = light ? 'نهاري' : 'ليلي'; }
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) { m.setAttribute('content', light ? '#F5F0E6' : '#18232D'); }
+      var cs = document.querySelector('meta[name="color-scheme"]');
+      if (cs) { cs.setAttribute('content', light ? 'light' : 'dark'); }
+    }
+    if (theme) {
+      theme.addEventListener('click', function () {
+        var light = !isLight();
+        if (light) { document.documentElement.setAttribute('data-theme', 'light'); }
+        else { document.documentElement.removeAttribute('data-theme'); }
+        try { window.localStorage.setItem('binyan.theme.v1', light ? 'light' : 'dark'); } catch (e) { }
+        paintTheme();
+      });
+    }
+    paintTheme();
+  }
+
+  chips();
   render();
+  wire();
   previewVerses();
 })();
 

@@ -32,9 +32,24 @@
 <link rel="stylesheet" href="styles.min.css">
 <link rel="stylesheet" href="radio.css">
 <link rel="preload" href="fonts/kfgqpc-hafs-uthmanic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/amiri-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="minshawi.css">
+<script>
+/* الوضع (نهار/ليل) قبل الرسم، عشان ما يومضش الثيم الغلط. */
+(function () {
+  try {
+    if (window.localStorage.getItem('binyan.theme.v1') === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      var m = document.querySelector('meta[name="color-scheme"]');
+      if (m) { m.setAttribute('content', 'light'); }
+      var t = document.querySelector('meta[name="theme-color"]');
+      if (t) { t.setAttribute('content', '#F5F0E6'); }
+    }
+  } catch (e) { }
+})();
+</script>
 </head>
-<body class="has-tabbar">
+<body class="has-tabbar mnsh">
 <nav class="tabbar" aria-label="أقسام الموقع">
   <div class="tabbar__inner">
     <span class="tabbar__tab tabbar__tab--soon" aria-disabled="true"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.6C10.2 5.3 7.9 4.7 4.6 4.7v12.2c3.3 0 5.6.6 7.4 1.9 1.8-1.3 4.1-1.9 7.4-1.9V4.7c-3.3 0-5.6.6-7.4 1.9Z"/><path d="M12 6.6v12.2"/></svg><span class="tabbar__tag"><span class="tabbar__label" data-i18n="ورد">ورد</span><span class="tabbar__soon">قريبًا</span></span></span><a class="tabbar__tab" href="index.html#morning"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.4 18.4h17.2"/><path d="M7 18.4a5 5 0 0 1 10 0"/><path d="M12 4.4v2.4"/><path d="M5.6 7.9l1.6 1.6"/><path d="M18.4 7.9l-1.6 1.6"/></svg><span class="tabbar__label" data-i18n="أذكار الصباح">أذكار الصباح</span></a><a class="tabbar__tab" href="quran.html"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 4.2h9.4a2.4 2.4 0 0 1 2.4 2.4v13.2H8.8a2.4 2.4 0 0 1-2.4-2.4Z"/><path d="M6.4 17.4h11.8"/><path d="M9.4 4.2v6.4l2.1-1.6 2.1 1.6V4.2"/></svg><span class="tabbar__label" data-i18n="المصحف">المصحف</span></a><a class="tabbar__tab" href="index.html#sections"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.6" y="3.6" width="7" height="7" rx="1.7"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.7"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.7"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.7"/></svg><span class="tabbar__label" data-i18n="الأقسام">الأقسام</span></a><button class="tabbar__tab" type="button" id="tab-more" aria-expanded="false" aria-controls="more-sheet" aria-current="page"><span class="tabbar__mark" aria-hidden="true"></span><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.2" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.8" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg><span class="tabbar__label">المزيد</span></button>
@@ -55,63 +70,102 @@
   </div>
 </div>
 
-<div class="page">
+<div class="page mnsh-page">
 
-  <header class="masthead masthead--mnsh">
-    <h1 class="sr-only">المنشاوي — تلاوات الشيخ محمد صديق المنشاوي</h1>
+  <header class="mnsh-top">
+    <a class="mnsh-top__brand" href="index.html" aria-label="بنيان — الصفحة الرئيسية">
+      <span class="mnsh-top__mark" aria-hidden="true">ب</span>
+      <span class="mnsh-top__name">بنيان</span>
+    </a>
+    <div class="mnsh-top__tools">
+      <button class="mnsh-top__btn" type="button" id="mnsh-search-toggle" aria-expanded="false" aria-controls="mnsh-search-wrap" aria-label="بحث">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.4 15.4 20 20"/></svg>
+      </button>
+      <button class="mnsh-top__btn" type="button" id="mnsh-menu" aria-label="قائمة الموقع" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 7h15.6"/><path d="M4.2 12h15.6"/><path d="M4.2 17h15.6"/></svg>
+      </button>
+    </div>
   </header>
 
-  <main class="panel panel--mnsh">
-    <div class="mnsh-shell">
+  <div class="mnsh-search-wrap" id="mnsh-search-wrap" hidden>
+    <label class="mnsh-search">
+      <svg class="mnsh-search__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.4 15.4 20 20"/></svg>
+      <input type="search" id="mnsh-q" placeholder="ابحث عن سورة أو تلاوة" aria-label="بحث في التلاوات" autocomplete="off">
+    </label>
+  </div>
 
-      <aside class="mnsh-side" aria-label="اختيار القسم">
-        <div class="mnsh-side__id">
-          <p class="mnsh-side__kicker">القارئ</p>
-          <img class="mnsh-side__word" src="mnsh-wordmark.png" alt="الشيخ محمد صديق المنشاوي" width="327" height="254">
-          <p class="mnsh-side__tag">من حَمَلَة القرآن الكريم</p>
-        </div>
-        <label class="mnsh-search">
-          <input type="search" id="mnsh-q" placeholder="ابحث عن سورة أو تلاوة" aria-label="بحث">
-        </label>
-        <nav class="mnsh-links" id="mnsh-links"></nav>
-        <p class="mnsh-stats" id="mnsh-stats"></p>
-      </aside>
-
-      <div class="mnsh-main">
-        <div class="mnsh-sechead">
-          <h2 class="mnsh-sechead__title" id="mnsh-title"></h2>
-          <span class="mnsh-sechead__count" id="mnsh-count"></span>
-        </div>
-
-        <div class="mnsh-intro">
-          <div class="mnsh-intro__text" id="mnsh-desc"></div>
-          <section class="mnsh-bio" id="mnsh-bio" aria-label="سيرة الشيخ">
-            <div class="mnsh-bio__facts">
-              <p class="mnsh-fact"><span class="mnsh-fact__y">١٩٢٠</span><span class="mnsh-fact__l">المولد · سوهاج</span></p>
-              <p class="mnsh-fact"><span class="mnsh-fact__y">١٩٦٩</span><span class="mnsh-fact__l">الوفاة · القاهرة</span></p>
-            </div>
-            <div class="mnsh-intro__media">
-              <img class="mnsh-intro__img" id="mnsh-intro-img" src="mnsh-portrait.jpg" alt="الشيخ محمد صديق المنشاوي" width="415" height="737" loading="lazy">
-            </div>
-<p class="mnsh-bio__text">وُلد بالمنشاة في صعيد مصر سنة ١٩٢٠م لبيتٍ توارث القرآن جيلًا بعد جيل، وحفظ القرآنَ في الثامنة من عمره. لقَّبه الناس «الصوت الباكي»: خشوعٌ يبلغ القلبَ قبل الأذن، وإتقانٌ في القراءات العشر جعل تلاوته مدرسةً قائمة بذاتها. رحل سنة ١٩٦٩م ولمّا يتجاوز التاسعة والأربعين، وبقي صوتُه حيًّا بين الناس تتعلم منه الأجيال.</p>
-            <p class="mnsh-bio__src">النصّ من <a href="https://www.alminshawi.com/" target="_blank" rel="noopener noreferrer">موقع الشيخ المنشاوي</a>، كما هو.</p>
-          </section>
-        </div>
-
-        <section class="mnsh-quran" id="mnsh-quran" hidden aria-label="نصّ الآيات">
-          <div class="mnsh-quran__head">
-            <span class="mnsh-quran__tab" id="mnsh-quran-tab"></span>
-          </div>
-          <div class="mnsh-quran__body" id="mnsh-quran-body"></div>
-          <p class="mnsh-quran__note" id="mnsh-quran-note"></p>
-        </section>
-
-        <div class="mnsh-list" id="mnsh-list"></div>
-        <p class="mnsh-empty" id="mnsh-empty" hidden>لا توجد نتائج مطابقة لبحثك.</p>
-      </div>
-
+  <section class="mnsh-hero" id="mnsh-hero" aria-labelledby="mnsh-name">
+    <div class="mnsh-hero__media">
+      <span class="mnsh-arch">
+        <img class="mnsh-arch__img" id="mnsh-intro-img" src="mnsh-portrait.jpg" alt="الشيخ محمد صديق المنشاوي" width="415" height="737">
+      </span>
+      <span class="mnsh-arch__cap" id="mnsh-img-cap" hidden></span>
     </div>
-  </main>
+    <p class="mnsh-hero__kicker" data-i18n="القارئ الشيخ">القارئ الشيخ</p>
+    <h1 class="mnsh-hero__name" id="mnsh-name">محمد صديق المنشاوي</h1>
+    <p class="mnsh-hero__mercy">رحمه الله</p>
+    <p class="mnsh-hero__years">١٩٢٠ – ١٩٦٩</p>
+    <div class="mnsh-hero__bio" id="mnsh-bio">
+      <p class="mnsh-bio__text">وُلد بالمنشاة في صعيد مصر سنة ١٩٢٠م لبيتٍ توارث القرآن جيلًا بعد جيل، وحفظ القرآنَ في الثامنة من عمره. لقَّبه الناس «الصوت الباكي»: خشوعٌ يبلغ القلبَ قبل الأذن، وإتقانٌ في القراءات العشر جعل تلاوته مدرسةً قائمة بذاتها. رحل سنة ١٩٦٩م ولمّا يتجاوز التاسعة والأربعين، وبقي صوتُه حيًّا بين الناس تتعلم منه الأجيال.</p>
+      <p class="mnsh-bio__src">النصّ من <a href="https://www.alminshawi.com/" target="_blank" rel="noopener noreferrer">موقع الشيخ المنشاوي</a>، كما هو.</p>
+    </div>
+    <div class="mnsh-hero__actions">
+      <button class="mnsh-btn mnsh-btn--gold" type="button" id="mnsh-listen">
+        <span data-i18n="استمع الآن">استمع الآن</span>
+        <svg class="mnsh-btn__ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.4 5.4 18.6 12 8.4 18.6Z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <a class="mnsh-btn" href="https://www.alminshawi.com/%D8%A7%D9%84%D8%B3%D9%8A%D8%B1%D8%A9" target="_blank" rel="noopener noreferrer" data-i18n="اقرأ السيرة">اقرأ السيرة</a>
+      <a class="mnsh-btn mnsh-btn--icon" href="tawasul.html" aria-label="تواصل" title="تواصل">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.6"/><path d="M4.3 7.5 12 13.2l7.7-5.7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="mnsh-secs" aria-labelledby="mnsh-secs-title">
+    <div class="mnsh-sechead">
+      <h2 class="mnsh-sechead__title" id="mnsh-secs-title" data-i18n="الأقسام">الأقسام</h2>
+      <span class="mnsh-sechead__meta" id="mnsh-secs-count"></span>
+    </div>
+    <div class="mnsh-chips" id="mnsh-links" role="group" aria-label="اختيار القسم"></div>
+  </section>
+
+  <section class="mnsh-tilawat" aria-labelledby="mnsh-list-title">
+    <div class="mnsh-sechead">
+      <h2 class="mnsh-sechead__title" id="mnsh-list-title">أحدث التلاوات</h2>
+      <button class="mnsh-more" type="button" id="mnsh-more" data-i18n="المزيد">المزيد</button>
+    </div>
+    <p class="mnsh-tilawat__sub"><span id="mnsh-title"></span><span class="mnsh-tilawat__dot" aria-hidden="true">·</span><span id="mnsh-count"></span></p>
+    <div class="mnsh-desc" id="mnsh-desc"></div>
+    <div class="mnsh-list" id="mnsh-list"></div>
+    <p class="mnsh-empty" id="mnsh-empty" hidden>لا توجد نتائج مطابقة لبحثك.</p>
+  </section>
+
+  <section class="mnsh-quran" id="mnsh-quran" hidden aria-label="نصّ الآيات">
+    <div class="mnsh-quran__head">
+      <span class="mnsh-quran__tab" id="mnsh-quran-tab"></span>
+    </div>
+    <div class="mnsh-quran__body" id="mnsh-quran-body"></div>
+    <p class="mnsh-quran__note" id="mnsh-quran-note"></p>
+  </section>
+
+  <div class="mnsh-tools">
+    <span class="mnsh-lang" role="img" aria-label="اللغة: العربية" title="اللغة: العربية">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M3.7 12h16.6"/><path d="M12 3.6c2.4 2.4 3.6 5.3 3.6 8.4s-1.2 6-3.6 8.4c-2.4-2.4-3.6-5.3-3.6-8.4S9.6 6 12 3.6Z"/></svg>
+      <span>AR</span>
+    </span>
+    <button class="mnsh-tool" type="button" id="mnsh-share" aria-label="مشاركة الصفحة" title="مشاركة">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="17.4" cy="6.2" r="2.6"/><circle cx="6.6" cy="12" r="2.6"/><circle cx="17.4" cy="17.8" r="2.6"/><path d="M9 10.7 15 7.5"/><path d="M9 13.3l6 3.2"/></svg>
+    </button>
+    <button class="mnsh-theme" type="button" id="mnsh-theme" role="switch" aria-checked="true" aria-label="الوضع الليلي">
+      <span class="mnsh-theme__lbl" id="mnsh-theme-lbl">ليلي</span>
+      <span class="mnsh-theme__knob" aria-hidden="true">
+        <svg class="mnsh-theme__moon" viewBox="0 0 24 24" focusable="false"><path d="M19.6 14.6A8.4 8.4 0 0 1 9.4 4.4 8.6 8.6 0 1 0 19.6 14.6Z" fill="currentColor" stroke="none"/></svg>
+        <svg class="mnsh-theme__sun" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6"/></svg>
+      </span>
+    </button>
+  </div>
+
+  <p class="mnsh-stats" id="mnsh-stats"></p>
 
   <footer class="footer">
     <p class="footer__source"><a class="footer__link" href="tawasul.html">تواصل</a></p>
@@ -123,18 +177,19 @@
 <div class="mnsh-player" id="mnsh-player" hidden>
   <div class="mnsh-player__wave" id="mnsh-wave" role="slider" tabindex="0" aria-label="موضع التشغيل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
   <div class="mnsh-player__row">
-    <button class="mnsh-player__btn mnsh-player__btn--main" type="button" id="mnsh-p-play" aria-label="تشغيل">▶</button>
-    <button class="mnsh-player__btn" type="button" id="mnsh-p-back" aria-label="رجوع ١٠ ثوان">↺</button>
-    <button class="mnsh-player__btn" type="button" id="mnsh-p-fwd" aria-label="تقدّم ١٠ ثوان">↻</button>
-    <span class="mnsh-player__time" id="mnsh-p-cur">٠:٠٠</span>
-    <div class="mnsh-player__info">
-      <span class="mnsh-player__title" id="mnsh-p-title"></span>
+    <span class="mnsh-player__info">
+      <span class="mnsh-player__rowtop">
+        <span class="mnsh-player__title" id="mnsh-p-title"></span>
+        <span class="mnsh-player__time"><span id="mnsh-p-cur">٠:٠٠</span><span class="mnsh-player__dot" aria-hidden="true">·</span><span id="mnsh-p-dur">٠:٠٠</span></span>
+      </span>
       <span class="mnsh-player__sub" id="mnsh-p-sub"></span>
-    </div>
-    <span class="mnsh-player__time" id="mnsh-p-dur">٠:٠٠</span>
-    <button class="mnsh-player__btn" type="button" id="mnsh-p-mute" aria-label="الصوت">🔊</button>
-    <button class="mnsh-player__btn" type="button" id="mnsh-p-dl" aria-label="تحميل التلاوة" title="تحميل التلاوة">⤓</button>
-    <button class="mnsh-player__btn" type="button" id="mnsh-p-close" aria-label="إغلاق المشغّل">✕</button>
+    </span>
+    <button class="mnsh-player__btn" type="button" id="mnsh-p-back" aria-label="رجوع ١٠ ثوان"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.4 5.6A7.2 7.2 0 1 1 5 11"/><path d="M11.4 5.6 8.2 8.4"/><path d="M11.4 5.6 8.4 2.9"/></svg></button>
+    <button class="mnsh-player__btn mnsh-player__btn--main" type="button" id="mnsh-p-play" aria-label="تشغيل"><svg class="mnsh-player__play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.4 18.4 12 8.6 18.6Z" fill="currentColor" stroke="none"/></svg><svg class="mnsh-player__pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.2" y="5.6" width="2.9" height="12.8" rx="1.2" fill="currentColor" stroke="none"/><rect x="12.9" y="5.6" width="2.9" height="12.8" rx="1.2" fill="currentColor" stroke="none"/></svg></button>
+    <button class="mnsh-player__btn" type="button" id="mnsh-p-fwd" aria-label="تقدّم ١٠ ثوان"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.6 5.6A7.2 7.2 0 1 0 19 11"/><path d="M12.6 5.6 15.8 8.4"/><path d="M12.6 5.6 15.6 2.9"/></svg></button>
+    <button class="mnsh-player__btn" type="button" id="mnsh-p-mute" aria-label="كتم الصوت"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.6 9.6h3.2L12 5.8v12.4l-4.2-3.8H4.6Z"/><path class="mnsh-player__on" d="M15.4 9.4a3.8 3.8 0 0 1 0 5.2"/><path class="mnsh-player__on" d="M17.8 7a7 7 0 0 1 0 10"/><path class="mnsh-player__off" d="M16 9.8l4.2 4.2"/><path class="mnsh-player__off" d="M20.2 9.8 16 14"/></svg></button>
+    <button class="mnsh-player__btn" type="button" id="mnsh-p-dl" aria-label="تحميل التلاوة" title="تحميل التلاوة"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.6v10"/><path d="M8.2 11.2 12 15l3.8-3.8"/><path d="M5.4 18.6h13.2"/></svg></button>
+    <button class="mnsh-player__btn mnsh-player__btn--close" type="button" id="mnsh-p-close" aria-label="إغلاق المشغّل"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 14.6 12 9l5.6 5.6"/></svg></button>
   </div>
   <audio id="mnsh-audio" preload="none"></audio>
 </div>
