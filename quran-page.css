@@ -1,0 +1,298 @@
+/* صفحة المصحف — الشكل مستوحى من صفحة السورة على surahquran.com:
+   صفحة ورقية بإطار ذهبي مزدوج، نصّ مصحف المدينة (KFGQPC) مضبوط الطرفين
+   وآخر سطر في الوسط، وأرقام الآيات بين قوسين بالأخضر.
+
+   الملف ده بيحمّل بعد styles.min.css فبيغلب عليه بالترتيب، ومش بيلمس
+   نصّ القرآن ولا أي سلوك في quran.js: التغيير كله في الشكل. */
+
+/* ---------- إطار الصفحة الورقية ---------- */
+
+.reader {
+  position: relative;
+  max-width: 34rem;
+  margin: clamp(1rem, 3vw, 1.6rem) auto 0;
+  padding: 0.9rem 0.85rem 0.7rem;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #FBF7EC 0%, #F5EEDD 70%, #F1E8D4 100%);
+  border: 1px solid rgba(176, 141, 79, 0.55);
+  border-radius: 18px;
+  box-shadow: 0 26px 50px -34px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  color: #17274A;
+}
+
+.reader::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(176, 141, 79, 0.38);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
+.reader > * { position: relative; z-index: 1; }
+
+/* ---------- ترويسة السورة ---------- */
+
+.reader__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.15rem 0.15rem 0.5rem;
+  border-bottom: 0;
+  text-align: center;
+}
+
+.reader__title {
+  margin: 0;
+  font-family: var(--dhikr);
+  font-weight: 700;
+  font-size: clamp(1.28rem, 1.05rem + 1.1vw, 1.6rem);
+  line-height: 1.5;
+  color: #17274A;
+}
+
+.reader__latin {
+  margin: 0.05rem 0 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: #8A7F63;
+}
+
+.reader__meta {
+  margin: 0.1rem 0 0;
+  font-size: 0.68rem;
+  line-height: 1.7;
+  color: #6E6650;
+}
+
+.reader__tools {
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+
+.reader .ghost {
+  min-height: 34px;
+  padding: 0.28rem 0.7rem;
+  border-color: rgba(23, 39, 74, 0.16);
+  background: rgba(255, 255, 255, 0.6);
+  color: #4A4433;
+  font-size: 0.71rem;
+  font-weight: 500;
+}
+.reader .ghost:hover { color: #17274A; background: #fff; border-color: rgba(176, 141, 79, 0.5); }
+.reader .ghost--gold {
+  border-color: rgba(176, 141, 79, 0.6);
+  background: rgba(197, 164, 109, 0.22);
+  color: #7A5E22;
+}
+.reader .ghost:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.8); outline-offset: 2px; }
+
+/* زرار حجم الخط */
+.qfs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(23, 39, 74, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.qfs__btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4A4433;
+  font-family: var(--dhikr);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.qfs__btn:hover { background: rgba(197, 164, 109, 0.24); color: #17274A; }
+.qfs__btn:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.8); outline-offset: 1px; }
+.qfs__btn[disabled] { opacity: 0.35; cursor: default; }
+
+/* ---------- البسملة ---------- */
+
+.reader .basmala {
+  margin: 0.55rem 0 0.1rem;
+  font-family: "KFGQPC Hafs", var(--dhikr);
+  font-size: calc(var(--quran-fs, 1.5rem) * 0.78);
+  line-height: 2;
+  color: #17274A;
+  text-align: center;
+  text-wrap: balance;
+}
+.reader .basmala::after {
+  content: "";
+  display: block;
+  width: 6rem;
+  height: 1px;
+  margin: 0.2rem auto 0;
+  background: linear-gradient(90deg, rgba(176, 141, 79, 0), rgba(176, 141, 79, 0.85), rgba(176, 141, 79, 0));
+}
+
+.reader .basmala__tr {
+  margin: 0.15rem 0 0.4rem;
+  font-size: 0.68rem;
+  color: #6E6650;
+  text-align: center;
+}
+
+/* ---------- نصّ المصحف ---------- */
+
+.reader .verses {
+  display: block;
+  margin: 0.35rem 0 0;
+  padding: 0.15rem 0.1rem 0.5rem;
+  list-style: none;
+  text-align: center;
+  font-family: "KFGQPC Hafs", var(--dhikr);
+  font-weight: 400;
+  font-size: var(--quran-fs, 1.6rem);
+  line-height: 2.2;
+  color: #17274A;
+  word-spacing: 0.04em;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.reader .verse {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.reader .verse:hover { background: rgba(197, 164, 109, 0.24); }
+.reader .verse:focus-visible { outline: 2px solid rgba(176, 141, 79, 0.75); outline-offset: 1px; }
+
+.reader .verse__text {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  word-spacing: inherit;
+  text-wrap: pretty;
+}
+
+.reader .ayah__num {
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0 0.06em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--ui);
+  font-size: 0.6em;
+  font-weight: 600;
+  line-height: 1;
+  color: #0A7B45;
+  vertical-align: 0.12em;
+  letter-spacing: 0.01em;
+  font-variant-numeric: normal;
+}
+.reader .ayah__num::before { content: "("; }
+.reader .ayah__num::after { content: ")"; }
+
+.reader .verse.is-marked {
+  border: 0;
+  background: rgba(197, 164, 109, 0.3);
+  box-shadow: inset 0 -2px 0 rgba(176, 141, 79, 0.85);
+}
+.reader .verse.is-marked .ayah__num { color: #0A7B45; }
+
+.reader .verse__tr {
+  display: block;
+  margin: 0.35rem 0;
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: #6E6650;
+  text-align: start;
+}
+
+/* زرار مشاركة الآية (ayah-share.js) بيلزم يفضل موجود، لكن في تدفّق
+   المصحف بيبان كأيقونة صغيرة عند بداية الآية بدل صندوق عايم. */
+.reader .ash__btn {
+  float: none;
+  display: inline;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 0.1em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #9A8F72;
+  font-size: 0.44em;
+  line-height: 1;
+  vertical-align: 0.7em;
+  opacity: 0.65;
+  cursor: pointer;
+}
+.reader .ash__btn:hover { opacity: 1; color: #7A5E22; }
+
+/* ---------- سابق/تالي + موضع القراءة ---------- */
+
+.reader__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed rgba(23, 39, 74, 0.16);
+}
+
+.reader__foot .ghost {
+  flex: 0 1 auto;
+  min-height: 36px;
+  padding: 0.3rem 0.75rem;
+}
+
+.reader__foot .portion__stat {
+  order: -1;
+  flex: 1 0 100%;
+  margin: 0 0 0.35rem;
+  font-size: 0.64rem;
+  color: #8A7F63;
+  text-align: center;
+}
+
+/* ---------- الشاشات الأكبر ---------- */
+
+@media (min-width: 40rem) {
+  .reader { max-width: 38rem; padding: 1.2rem 1.3rem 0.9rem; }
+  .reader .verses { line-height: 2.25; }
+}
+
+@media (min-width: 62rem) {
+  .reader { max-width: 44rem; padding: 1.6rem 2rem 1.1rem; }
+  .reader .verses { font-size: var(--quran-fs, 1.9rem); line-height: 2.35; }
+}
+
+/* الوضع الليلي مش موجود في الصفحة، لكن لو الصفحة اتفتحت من غير الثيم
+   الغامق لأي سبب، الصفحة الورقية تفضل زي ما هي. */
+@media (prefers-color-scheme: light) {
+  .reader { color-scheme: light; }
+}

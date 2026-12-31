@@ -33,6 +33,7 @@
 <meta name="twitter:image:alt" content="بنيان — مكتبة كتب إسلامية وأذكار">
 <link rel="stylesheet" href="styles.min.css">
 <link rel="stylesheet" href="radio.css">
+<link rel="stylesheet" href="quran-page.css">
 </head>
 <body class="has-tabbar">
 <nav class="tabbar" aria-label="أقسام الموقع">
@@ -103,6 +104,11 @@
         <a class="ghost ghost--gold" href="ayat.html">مكان الآيات</a>
         <a class="ghost" href="quran.html" data-i18n="قائمة السور">قائمة السور</a>
         <button class="ghost" type="button" id="bookmark-here" data-i18n="احفظ أول السورة">احفظ أول السورة</button>
+        <div class="qfs" role="group" aria-label="حجم خط المصحف">
+          <button class="qfs__btn" type="button" id="qfs-minus" aria-label="تصغير خط المصحف">أ−</button>
+          <button class="qfs__btn" type="button" id="qfs-plus" aria-label="تكبير خط المصحف">أ+</button>
+        </div>
+        <button class="ghost" type="button" id="quran-share" aria-label="مشاركة السورة">مشاركة</button>
       </div>
     </header>
 
@@ -133,6 +139,7 @@
 <script defer src="i18n.min.js"></script>
 <script defer src="nav.min.js"></script>
 <script defer src="quran.min.js"></script>
+<script defer src="quran-page.js"></script>
 <script defer src="tilawa.min.js"></script>
 <script defer src="ayah-share.js"></script>
 <script defer src="player-bar.min.js"></script>
