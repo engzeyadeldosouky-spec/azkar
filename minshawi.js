@@ -13,7 +13,7 @@
 
    
   var LONGDESC = {
-    mukhtara: '<p>تلاواتٌ اختارها الشيخ أبو إسحاق الحويني رحمه الله من أجود ما سمعه للشيخ المنشاوي.</p>'
+    mukhtara: '<p>نخبةٌ مما كان يحبُّه ويستمع إليه الشيخ أبو إسحاق الحويني رحمه الله من تلاوات المنشاوي.</p>'
   };
 
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -87,7 +87,9 @@
         '<span class="mnsh-chip__n">' + ar(s.count) + '</span></button>';
     });
     el.links.innerHTML = html;
-    if (el.secsCount) { el.secsCount.textContent = ar(SECTIONS.length) + ' مجموعات'; }
+    if (el.secsCount) {
+      el.secsCount.textContent = ar(SECTIONS.length) + ' مجموعات · ' + ar(ITEMS.length) + ' تسجيلًا';
+    }
 
     if (el.stats) {
       el.stats.innerHTML =
@@ -213,7 +215,7 @@
 
     /* صورة الشيخ ثابتة في كل الأقسام — القسم بيتغيّر مش صاحب الصفحة */
     if (el.introImg) {
-      el.introImg.src = 'mnsh-portrait.jpg';
+      el.introImg.src = 'mnsh-portrait.webp';
       el.introImg.alt = 'الشيخ محمد صديق المنشاوي';
     }
     if (el.imgCap) { el.imgCap.textContent = ''; el.imgCap.hidden = true; }

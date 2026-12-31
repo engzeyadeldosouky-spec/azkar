@@ -1029,3 +1029,7 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 
 /* السيرة تحت الصورة والاسم بعرض كامل على كل المقاسات — أنضف من الالتفاف حوالين الصورة */
 .mnsh-hero__bio { clear: both; }
+
+/* السيرة بفقرات: مسافة بين الفقرات والسطر الأخير للمصدر */
+.mnsh-bio__text + .mnsh-bio__text { margin-top: 0.55rem; }
+.mnsh-bio__src { margin-top: 8px; }
