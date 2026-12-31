@@ -48,6 +48,24 @@
   } catch (e) { }
 })();
 </script>
+<script>
+/* v89: ظهور الهيرو أول ما الصفحة تفتح — نفس إحساس الموقع المرجعي */
+(function () {
+  var d = document.documentElement;
+  d.classList.add('mnsh-anim');
+  var done = false;
+  function show() {
+    if (done) return;
+    done = true;
+    d.classList.add('mnsh-anim-in');
+  }
+  function kick() { requestAnimationFrame(function () { requestAnimationFrame(show); }); }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') kick();
+  else document.addEventListener('DOMContentLoaded', kick, { once: true });
+  window.addEventListener('load', show, { once: true });
+  setTimeout(show, 1600); /* أمان: لو أي حاجة وقفت التحميل المحتوى يظهر */
+})();
+</script>
 </head>
 <body class="has-tabbar mnsh">
 <nav class="tabbar" aria-label="أقسام الموقع">
