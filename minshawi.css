@@ -1033,3 +1033,24 @@ html[data-theme="light"] .mnsh-quran { background: linear-gradient(180deg, rgba(
 /* السيرة بفقرات: مسافة بين الفقرات والسطر الأخير للمصدر */
 .mnsh-bio__text + .mnsh-bio__text { margin-top: 0.55rem; }
 .mnsh-bio__src { margin-top: 8px; }
+
+/* وصف القسم: سطر مختصر + تفصيل وراء «اقرأ المزيد» */
+.mnsh-desc__short { margin: 0; }
+.mnsh-desc__more[hidden] { display: none; }
+.mnsh-desc__more { margin: 6px 0 0; }
+.mnsh-desc__more p { margin: 0; }
+.mnsh-desc__toggle {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mnsh-desc__toggle:hover { color: var(--ink); }
+.mnsh-desc__toggle:focus-visible { outline: 2px solid var(--line-gold); outline-offset: 3px; }
